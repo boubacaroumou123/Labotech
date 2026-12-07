@@ -528,7 +528,7 @@ function dpShow(){
   clearInterval(dpTm);if(dp.pl[0]!=='T'&&dp.fn===4&&!dp.on&&DPC[dp.pl][1].cap)dpTm=setInterval(()=>{$('dep').hidden?clearInterval(dpTm):dpShow()},500);
   const opt=(o,sel)=>`<option value="${o[0]}"${o[0]===sel?' selected':''}>${mesc(o[1])}</option>`;
   const pls=`<optgroup label="Sous tension (tensions)">${Object.keys(DPT).map(k=>opt([k,DPT[k][0]],dp.pl)).join('')}</optgroup><optgroup label="Hors tension (composants)">${Object.keys(DPC).map(k=>opt([k,DPC[k][0]],dp.pl)).join('')}</optgroup>`;
-  const sch=`<svg viewBox="0 0 360 70" role="img" aria-label="Schéma synoptique" style="width:100%;display:block;margin:6px 0">${[['Secteur',4,50],['F1',62,28],['Transfo',96,54],['Pont D1–D4',156,60],['C1',222,30],['RS + DZ1',258,58],['Sortie',322,36]].map(([l,x,w])=>`<rect x="${x}" y="12" width="${w}" height="28" rx="5" fill="#fff" stroke="#222" stroke-width="1.5"/><text x="${x+w/2}" y="30" font-size="8.5" text-anchor="middle" fill="#222">${l}</text>`).join('')}${[['T1',58],['T2',94],['T3',152],['T4',218],['T5',254],['T6',320]].map(([l,x])=>`<circle cx="${x}" cy="52" r="7" fill="${dp.pl===l?'#e00000':'#d4a24a'}" stroke="#222" onclick="dpPl('${l}')" style="cursor:pointer"/><text x="${x}" y="68" font-size="9" text-anchor="middle" fill="#222">${l}</text>`).join('')}</svg>`;
+  const sch=`<svg viewBox="0 0 360 70" role="img" aria-label="Schéma synoptique" style="width:100%;display:block;margin:6px 0">${[['Secteur',4,50],['F1',62,28],['Transfo',96,54],['Pont D1–D4',156,60],['C1',222,30],['RS + DZ1',258,58],['Sortie',322,36]].map(([l,x,w])=>`<rect x="${x}" y="12" width="${w}" height="28" rx="5" fill="#fff" stroke="#222" stroke-width="1.5"/>${l[0]==='P'?mqBr(x+w/2,26):`<text x="${x+w/2}" y="30" font-size="8.5" text-anchor="middle" fill="#222">${l}</text>`}`).join('')}${[['T1',58],['T2',94],['T3',152],['T4',218],['T5',254],['T6',320]].map(([l,x])=>`<circle cx="${x}" cy="52" r="7" fill="${dp.pl===l?'#e00000':'#d4a24a'}" stroke="#222" onclick="dpPl('${l}')" style="cursor:pointer"/><text x="${x}" y="68" font-size="9" text-anchor="middle" fill="#222">${l}</text>`).join('')}</svg>`;
   const jr=dp.j.length?`<table style="width:100%;border-collapse:collapse;font-size:90%"><tr><th align="left">Point / composant</th><th align="left">Fonction</th><th align="left">Valeur</th></tr>${dp.j.map(x=>`<tr>${x.map(c=>`<td style="border-top:1px solid var(--line);padding:3px">${mesc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<div class="m">Aucune mesure relevée. Appuie sur « Relever la mesure » pour remplir ta fiche de diagnostic.</div>';
   const cus=[['','— Composant défectueux —']].concat(Object.keys(DPC).map(k=>[k,DPC[k][0]])),nas=[['','— Nature du défaut —'],['coupé','coupé (circuit ouvert)'],['en court-circuit','en court-circuit'],['perdu sa capacité','a perdu sa capacité']];
   const res=dp.res===null?'':dp.res?`<div class="ok"><b>Diagnostic correct</b> en ${dp.j.length} mesure(s).<br>${mesc(f.why)}<br><b>Remède :</b> ${mesc(f.fix)}</div>`:`<div class="ko"><b>Diagnostic incorrect.</b> Revois tes mesures : compare chaque valeur relevée à la valeur normale (T3 = 12 V alternatifs, T5 ≈ 15 V, T6 = 5,1 V). Le défaut n’est pas dévoilé : essaie encore.</div>`;
@@ -842,6 +842,12 @@ MRA.push(
  cle:'Deux transistors saturés en même temps dans un astable : un condensateur de couplage est coupé. Seule la mesure hors circuit dit lequel.'}
 );
 
+/* Pont D1–D4 du schéma synoptique : losange avec les 4 diodes visibles */
+function mqBr(cx,cy){const N=[[cx-16,cy],[cx,cy-11],[cx+16,cy],[cx,cy+11]];
+ const dg=(a,b)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,px=-uy,py=ux,A=3.4,B=2.8,P=(t,w)=>(mx+ux*t+px*w).toFixed(1)+','+(my+uy*t+py*w).toFixed(1);
+  return `<polygon points="${P(-B,-A)} ${P(-B,A)} ${P(B,0)}" fill="#222"/><path d="M${P(B,-A)}L${P(B,A)}" stroke="#222" stroke-width="1.5"/>`};
+ return `<path d="M${N[0]}L${N[1]}L${N[2]}L${N[3]}Z" fill="none" stroke="#222" stroke-width="1.2"/>`+dg(N[0],N[1])+dg(N[2],N[1])+dg(N[3],N[0])+dg(N[3],N[2])
+  +`<text x="${cx-23}" y="${cy-3}" font-size="5.5" text-anchor="middle" fill="#222">D1</text><text x="${cx+23}" y="${cy-3}" font-size="5.5" text-anchor="middle" fill="#222">D2</text><text x="${cx-23}" y="${cy+8}" font-size="5.5" text-anchor="middle" fill="#222">D3</text><text x="${cx+23}" y="${cy+8}" font-size="5.5" text-anchor="middle" fill="#222">D4</text>`}
 let mrs={i:0,ch:'',res:null,sol:0,hint:0};
 function mrGo(i){mrs={i:+i,ch:'',res:null,sol:0,hint:0};dpShow()}
 function mrCh(v){mrs.ch=v}
@@ -1671,7 +1677,7 @@ const GR=`<linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" 
 /* ===== Aspect réel : disjoncteur, encodeur, afficheurs, capteurs… ===== */
 var RKU=0;
 function rkKind(c){const n=(c&&c.n)||'';
- return /^Masse \(/.test(n)?'gnd':/^Neutre \(/.test(n)?'neu':/^Disjoncteur/.test(n)?'brk':/^Encodeur/.test(n)?'enc':/^Afficheur 7/.test(n)?'seg':/^LCD/.test(n)?'lcd':/^Écran OLED/.test(n)?'oled':/^Matrice de LED/.test(n)?'mat':/^Capteur à effet Hall/.test(n)?'hall':/^Clavier matriciel/.test(n)?'key':/^Interrupteur DIP/.test(n)?'dip':/^Tube fluorescent/.test(n)?'tube':/^Capteur d.humidit/.test(n)?'hum':/^Capteur de gaz/.test(n)?'gas':/^Secteur 230/.test(n)?'sec':/^Réseau 230/.test(n)?'ph':/^Lampe-série/.test(n)?'lser':/^Transformateur 230|^Transformateur d.isolement/.test(n)?'xf':/^Moteur triphasé/.test(n)?'m3':/^Wattmètre/.test(n)?'watt':/^Vérificateur d/.test(n)?'vat':/^LM393/.test(n)?'cmp':/^TL431/.test(n)?'tl':/^Régulateur 7[89]|^LM317/.test(n)?'t220':/^(NE555|LM741|LM358|L293D|LM386|CD4017|74HC595|ULN2003)/.test(n)?'dic':/^Arrêt d.urgence/.test(n)?'esb':/^Relais thermique/.test(n)?'rth':/^Interrupteur différentiel/.test(n)?'ddr':''}
+ return (c&&c.f==='pont')||/^Pont de diodes/.test(n)?'pont':/^Masse \(/.test(n)?'gnd':/^Neutre \(/.test(n)?'neu':/^Disjoncteur/.test(n)?'brk':/^Encodeur/.test(n)?'enc':/^Afficheur 7/.test(n)?'seg':/^LCD/.test(n)?'lcd':/^Écran OLED/.test(n)?'oled':/^Matrice de LED/.test(n)?'mat':/^Capteur à effet Hall/.test(n)?'hall':/^Clavier matriciel/.test(n)?'key':/^Interrupteur DIP/.test(n)?'dip':/^Tube fluorescent/.test(n)?'tube':/^Capteur d.humidit/.test(n)?'hum':/^Capteur de gaz/.test(n)?'gas':/^Secteur 230/.test(n)?'sec':/^Réseau 230/.test(n)?'ph':/^Lampe-série/.test(n)?'lser':/^Transformateur 230|^Transformateur d.isolement/.test(n)?'xf':/^Moteur triphasé/.test(n)?'m3':/^Wattmètre/.test(n)?'watt':/^Vérificateur d/.test(n)?'vat':/^LM393/.test(n)?'cmp':/^TL431/.test(n)?'tl':/^Régulateur 7[89]|^LM317/.test(n)?'t220':/^(NE555|LM741|LM358|L293D|LM386|CD4017|74HC595|ULN2003)/.test(n)?'dic':/^Arrêt d.urgence/.test(n)?'esb':/^Relais thermique/.test(n)?'rth':/^Interrupteur différentiel/.test(n)?'ddr':''}
 function symReal(c,noLab){
  const k=rkKind(c);if(!k)return '';
  const id='rk'+(++RKU),I=Math.abs(c.I||0),g=c.on?Math.min(1,I/0.02):0;
@@ -1873,6 +1879,18 @@ function symReal(c,noLab){
   s=sh(46)+a+R(20,-10,40,H+20,3,'#1b1d20',' stroke="#000"')+'<path d="M34-10A6 6 0 0 0 46-10Z" fill="#050505"/><circle cx="26" cy="-3" r="1.6" fill="#555"/>'
    +b+TT(40,H/2+2,ti,ti.length>6?6:7,'#cfd3d6')+GL(20,-10,40,H+20,3);
   labY=H+28;lab=c.lab||'';
+ }else if(k==='pont'){
+  const bd=(c.m&&c.m.b)||[],W='#e8edf0',nd=[[24,10],[40,-8],[56,10],[40,28]];
+  const dg=(x1,y1,x2,y2,i)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,l=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/l,uy=(y2-y1)/l,px=-uy,py=ux,A=4.6,B=3.6,f=bd[i]?'#ff6b5a':W,
+   P=(t,w)=>(mx+ux*t+px*w).toFixed(1)+','+(my+uy*t+py*w).toFixed(1);
+   return `<polygon points="${P(-B,-A)} ${P(-B,A)} ${P(B,0)}" fill="${f}"/><path d="M${P(B,-A)}L${P(B,A)}" stroke="${f}" stroke-width="1.8"/>`};
+  s=sh(70)+LY(0,0,14)+LY(20,0,14)+LY(0,66,80)+LY(20,66,80)+R(12,-17,56,56,3,'#1b1d20',' stroke="#000"')
+   +`<path d="M24 10L40 -8L56 10L40 28Z" stroke="${W}" stroke-width="1.4" fill="none" stroke-linejoin="round"/>`
+   +dg(24,10,40,-8,0)+dg(56,10,40,-8,1)+dg(40,28,24,10,2)+dg(40,28,56,10,3)
+   +TT(17,3,'AC1',4.2,'#9ee7ff','start')+TT(17,25,'AC2',4.2,'#9ee7ff','start')+TT(63,3,'+',6,'#ff9d8a','end')+TT(63,26,'−',6,'#9ee7ff','end')
+   +TT(24,-3,'D1',3.8,'#9aa5ad','end')+TT(56,-3,'D2',3.8,'#9aa5ad','start')+TT(24,24,'D3',3.8,'#9aa5ad','end')+TT(56,24,'D4',3.8,'#9aa5ad','start')
+   +GL(12,-17,56,56,3);
+  labY=52;lab=c.lab||'4 diodes';
  }
  if(0){}
  if(c.burn&&k!=='brk')s+='<text x="40" y="'+(labY-18)+'" text-anchor="middle" font-size="16" fill="#ff6b5a">✕</text>';
@@ -3031,7 +3049,7 @@ function m13(){
   const g=(id,body)=>`<g onclick="mLc('${id}')" style="cursor:pointer" stroke="${hl(id)}" fill="none" stroke-width="2"><rect x="${HB[id][0]}" y="${HB[id][1]}" width="${HB[id][2]}" height="${HB[id][3]}" fill="transparent" stroke="none"/>${body}</g>`;
   const svg=`<svg viewBox="0 0 360 190" style="width:100%;height:auto;background:var(--board);border-radius:10px"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><path d="M45 45 H80 M45 145 H80 M110 40 H130 M110 150 H130 M185 45 H230 M185 150 H300 M230 45 V80 M230 110 V150 M300 45 V70 M300 150 V120 M230 45 H260 M290 45 H300 M185 45 V150"/></g>
   ${g('transformateur','<circle cx="60" cy="75" r="14"/><circle cx="60" cy="100" r="14"/><circle cx="85" cy="75" r="14"/><circle cx="85" cy="100" r="14"/><rect x="40" y="55" width="70" height="65" stroke-dasharray="3 3"/>')}
-  ${g('pont','<path d="M130 70 L160 40 L190 70 L160 100 Z"/><text x="160" y="130" font-size="10" fill="var(--ink)" stroke="none" text-anchor="middle">pont</text>')}
+  ${g('pont','<path d="M130 70 L160 40 L190 70 L160 100 Z"/><g transform=\"translate(145 55) rotate(-50)\"><path d=\"M-5-5V5L5 0ZM5-5V5\" fill=\"var(--ink)\"/></g><g transform=\"translate(175 55) rotate(50)\"><path d=\"M-5-5V5L5 0ZM5-5V5\" fill=\"var(--ink)\"/></g><g transform=\"translate(145 85) rotate(-130)\"><path d=\"M-5-5V5L5 0ZM5-5V5\" fill=\"var(--ink)\"/></g><g transform=\"translate(175 85) rotate(130)\"><path d=\"M-5-5V5L5 0ZM5-5V5\" fill=\"var(--ink)\"/></g><text x="160" y="130" font-size="10" fill="var(--ink)" stroke="none" text-anchor="middle">pont (4 diodes)</text>')}
   ${g('c1','<path d="M215 70 H245 M215 85 H245"/><text x="256" y="82" font-size="10" fill="var(--ink)" stroke="none">+</text>')}
   ${g('rs','<rect x="258" y="38" width="32" height="14"/>')}
   ${g('zener','<path d="M215 120 H245 M230 105 L245 120 L215 120 Z"/>')}
@@ -3333,7 +3351,7 @@ ctc:'<path d="M0 12H10M0 28H10"/><rect x="10" y="4" width="30" height="32"/><pat
 const symOf=k=>FY[k]||FY[FAL[k]||k]||(SIM[k]?FY[FAL[SIM[k].t]||SIM[k].t]:'')||'';
 
 /* Pont de diodes (4 diodes) et transformateur (deux bobines + noyau) */
-const DIO=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-5-5V5L5 0ZM5-5V5" fill="var(--panel,#fff)"/></g>`;
+const DIO=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(1.5)"><path d="M-5-5V5L5 0ZM5-5V5" fill="var(--panel,#fff)"/></g>`;
 FY.pont='<path d="M60 -4L90 24L60 52L30 24Z"/><path d="M0 24H30M90 24H120"/>'+DIO(45,38,-137)+DIO(45,10,-43)+DIO(75,38,-43)+DIO(75,10,-137);
 FY.xfo='<path d="M0 0H30M0 48H30M90 0H120M90 48H120M30 0a8 8 0 0 0 0 16a8 8 0 0 0 0 16a8 8 0 0 0 0 16M90 0a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16M54 -2V50M66 -2V50"/>';
 /* Symbole en miniature pour les boutons de la bibliothèque */
