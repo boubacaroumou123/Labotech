@@ -3885,7 +3885,121 @@ function realRef(){
     });
   }catch(e){}
 }
-try{REAL.push(...AR);realRef();realInit()}catch(e){}
+/* ===== Montages : appareils électroménagers et téléphone ===== */
+const APM=[
+{n:'Électroménager · Ventilateur de table (vitesse lente)',reg:0,mat:'Batterie 12 V · interrupteur · résistance 40 Ω · ventilateur',
+ c:[['b12',20,290,{Ri:0.01}],['sw',30,60,{}],['res',150,60,{R:40,n:'Vitesse lente'}],['fan',150,170,{}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,1]],
+ cab:['+ batterie → interrupteur','interrupteur → résistance 40 Ω','résistance → ventilateur','ventilateur → − batterie'],
+ goal:'Ventilateur : ferme l’interrupteur. À vitesse lente, le courant vaut 12 / (40 + 60) = 120 mA. Pour la vitesse rapide, remplace la résistance par un fil : I = 12 / 60 = 200 mA.',
+ pan:[['w',2,'l’interrupteur est fermé mais le ventilateur reste à l’arrêt.','Mesure la tension aux bornes de la résistance puis du ventilateur.','La liaison résistance → ventilateur est coupée : relie-les.']]},
+{n:'Électroménager · Lampe de chevet 40 W (secteur)',reg:1,mat:'Secteur 230 V · interrupteur · lampe 40 W',
+ c:[['sec',20,290,{}],['sw',30,60,{}],['lser40',170,60,{n:'Lampe 40 W'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1]],
+ cab:['phase → interrupteur','interrupteur → lampe','lampe → neutre'],
+ goal:'Lampe de chevet : l’interrupteur doit toujours couper la phase. Ferme-le : la lampe est à 100 % et le courant vaut P / U = 40 / 230 ≈ 0,17 A.',
+ pan:[['w',1,'l’interrupteur est fermé mais la lampe reste éteinte.','Mesure la tension des deux côtés de l’interrupteur, puis de la lampe.','La liaison interrupteur → lampe est coupée.']]},
+{n:'Électroménager · Fer à repasser 1 000 W (thermostat)',reg:1,mat:'Secteur 230 V · fusible 6 A · thermostat (contact) · résistance chauffante 1 000 W',
+ c:[['sec',20,290,{}],['fus',20,40,{Ib:6,n:'Fusible 6 A'}],['sw',130,40,{closed:true,n:'Thermostat'}],['lser',200,150,{Rb:52.9,Pn:1000,n:'Chauffage 1 000 W',tint:'#ff6a3d'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,1]],
+ cab:['phase → fusible','fusible → thermostat','thermostat → résistance chauffante','résistance chauffante → neutre'],
+ goal:'Fer à repasser : R = U² / P = 230² / 1 000 ≈ 53 Ω, donc I ≈ 4,3 A (le fusible 6 A tient). Lance la simulation puis ouvre le thermostat (touche-le) : la semelle est assez chaude, le chauffage s’arrête.',
+ pan:[['w',1,'le fer reste froid alors que le thermostat est fermé.','Mesure la tension des deux côtés du fusible, puis du thermostat.','La liaison fusible → thermostat est coupée.'],['c',[1,{burn:true}],'le fer reste froid : le montage est-il en panne ?','Vérifie les liaisons, puis regarde l’état du fusible.','Le câblage est correct : c’est le fusible qui est grillé. Cherche la cause avant de le remplacer.']]},
+{n:'Électroménager · Bouilloire électrique 2 000 W',reg:1,mat:'Secteur 230 V · disjoncteur 16 A · interrupteur marche · fusible thermique · résistance 2 000 W',
+ c:[['sec',20,290,{}],['brk',20,40,{Ib:16,n:'Disjoncteur 16 A'}],['sw',130,40,{n:'Marche / arrêt'}],['rth',230,110,{Ib:10,n:'Fusible thermique'}],['lser',130,170,{Rb:26.45,Pn:2000,n:'Chauffage 2 000 W',tint:'#ff6a3d'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0],[4,1,0,1]],
+ cab:['phase → disjoncteur','disjoncteur → interrupteur','interrupteur → fusible thermique','fusible thermique → résistance chauffante','résistance chauffante → neutre'],
+ goal:'Bouilloire : I = P / U = 2 000 / 230 ≈ 8,7 A, donc R ≈ 26,5 Ω (la simulation affiche ≈ 8,5 A à cause de la résistance du réseau). Ferme l’interrupteur : l’eau chauffe. Le fusible thermique (10 A) protège si la bouilloire chauffe à vide.',
+ pan:[['w',3,'l’interrupteur est fermé mais l’eau ne chauffe pas.','Mesure la tension aux bornes du fusible thermique, puis de la résistance.','La liaison fusible thermique → résistance est coupée.']]},
+{n:'Électroménager · Plaque chauffante 2 allures (250 W / 500 W)',reg:1,mat:'Secteur 230 V · interrupteur marche · 2 résistances chauffantes 105,8 Ω · interrupteur d’allure',
+ c:[['sec',20,290,{}],['sw',20,40,{closed:true,n:'Marche'}],['lser',130,40,{Rb:105.8,Pn:500,n:'Chauffage A',tint:'#ff6a3d'}],['lser',130,170,{Rb:105.8,Pn:500,n:'Chauffage B',tint:'#ff6a3d'}],['sw',250,100,{n:'Allure forte'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,1],[2,1,4,0],[4,1,3,1]],
+ cab:['phase → interrupteur marche','interrupteur → résistance A','résistance A → résistance B','résistance B → neutre','interrupteur d’allure en parallèle sur la résistance B'],
+ goal:'Plaque : allure faible, A et B en série (211,6 Ω) : P = 230² / 211,6 = 250 W. Ferme l’interrupteur d’allure : B est court-circuitée, il reste A seule : P = 500 W.',
+ pan:[['w',2,'la plaque reste froide malgré l’interrupteur de marche fermé.','Mesure la tension aux bornes de chaque résistance chauffante.','La liaison résistance A → résistance B est coupée.']]},
+{n:'Électroménager · Réfrigérateur (compresseur, thermostat, lampe)',reg:0,mat:'Secteur 230 V (tension efficace) · thermostat · compresseur 150 W · contact de porte · lampe 15 W',
+ c:[['ph230',20,300,{Ri:0.01,n:'Secteur 230 V'}],['sw',20,30,{closed:true,n:'Thermostat'}],['asy',130,30,{Rm:350,n:'Compresseur 150 W'}],['sw',20,130,{n:'Contact de porte'}],['lser',130,130,{Rb:3527,Pn:15,n:'Lampe 15 W'}]],
+ w:[[0,0,1,0],[0,0,3,0],[1,1,2,0],[3,1,4,0],[2,1,0,1],[4,1,0,1]],
+ cab:['phase → thermostat et → contact de porte','thermostat → compresseur','contact de porte → lampe','compresseur → neutre et lampe → neutre'],
+ goal:'Réfrigérateur (thermostat fermé = trop chaud, contact de porte fermé = porte ouverte) : deux branches indépendantes en parallèle. Le thermostat commande le compresseur (≈ 0,65 A). Touche le contact de porte : la lampe s’allume, mais le compresseur n’en dépend pas.',
+ pan:[['w',2,'il fait chaud dans le réfrigérateur : le compresseur ne démarre pas.','Mesure la tension aux bornes du thermostat puis du compresseur.','La liaison thermostat → compresseur est coupée.']]},
+{n:'Électroménager · Mixeur avec sécurité du couvercle',reg:0,mat:'Secteur 230 V (tension efficace) · contact du couvercle · bouton marche · moteur universel 230 W',
+ c:[['ph230',20,290,{Ri:0.01,n:'Secteur 230 V'}],['sw',20,40,{closed:true,n:'Couvercle'}],['sw',130,40,{n:'Bouton marche'}],['uni',200,150,{Rm:230,n:'Moteur 230 W'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,1]],
+ cab:['phase → contact du couvercle','contact du couvercle → bouton marche','bouton marche → moteur','moteur → neutre'],
+ goal:'Mixeur (couvercle en place = contact fermé) : les deux contacts sont en série (fonction ET). Appuie sur marche : le moteur tourne (≈ 1 A). Ouvre le contact du couvercle : le moteur s’arrête même si marche est fermé.',
+ pan:[['w',1,'couvercle en place et bouton fermé, mais le moteur ne tourne pas.','Mesure la tension des deux côtés du bouton marche.','La liaison contact du couvercle → bouton marche est coupée.']]},
+{n:'Électroménager · Four à micro-ondes (porte, lampe, minuterie)',reg:1,mat:'Secteur 230 V · contact de porte · lampe 15 W · minuterie · magnétron 1 200 W',
+ c:[['sec',20,300,{}],['sw',20,30,{closed:true,n:'Porte'}],['lser',130,30,{Rb:3527,Pn:15,n:'Lampe 15 W'}],['sw',20,140,{n:'Minuterie'}],['lser',130,140,{Rb:44.1,Pn:1200,n:'Magnétron 1 200 W',tint:'#ffb0f0'}]],
+ w:[[0,0,1,0],[1,1,2,0],[1,1,3,0],[2,1,0,1],[3,1,4,0],[4,1,0,1]],
+ cab:['phase → contact de porte','contact de porte → lampe et → minuterie','minuterie → magnétron','lampe → neutre et magnétron → neutre'],
+ goal:'Micro-ondes (porte fermée = contact fermé) : la lampe est en parallèle avec la minuterie et le magnétron. Porte fermée, touche la minuterie : le magnétron chauffe (≈ 5,2 A). Ouvre la porte : tout s’arrête, c’est la sécurité.',
+ pan:[['w',3,'la minuterie est lancée mais le magnétron ne chauffe pas.','Mesure la tension aux bornes de la minuterie puis du magnétron.','La liaison minuterie → magnétron est coupée.']]},
+{n:'Téléphone · Charge par câble USB en bon état (0,3 Ω)',reg:0,mat:'Chargeur USB 5 V · câble USB (0,3 Ω) · téléphone en charge (équivalent 4,7 Ω)',
+ c:[['usb',20,280,{Ri:0.01}],['res',30,60,{R:0.3,n:'Câble 0,3 Ω'}],['res',170,60,{R:4.7,n:'Téléphone',out:true}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1]],
+ cab:['+ chargeur → câble USB','câble USB → téléphone','téléphone → − chargeur'],
+ goal:'Charge : I = 5 / (0,3 + 4,7) = 1 A. Le câble perd 0,3 V, le téléphone reçoit 4,7 V. Mesure ces deux tensions avec le multimètre.',
+ pan:[['w',1,'le téléphone n’indique aucune charge.','Mesure la tension aux bornes du câble puis du téléphone.','La liaison câble → téléphone est coupée : le connecteur est mal enfoncé.']]},
+{n:'Téléphone · Charge lente avec câble usé (1,5 Ω)',reg:0,mat:'Chargeur USB 5 V · câble usé (1,5 Ω) · téléphone en charge (équivalent 4,7 Ω)',
+ c:[['usb',20,280,{Ri:0.01}],['res',30,60,{R:1.5,n:'Câble usé 1,5 Ω'}],['res',170,60,{R:4.7,n:'Téléphone',out:true}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1]],
+ cab:['+ chargeur → câble usé','câble usé → téléphone','téléphone → − chargeur'],
+ goal:'Câble usé : I = 5 / (1,5 + 4,7) ≈ 0,8 A. Le câble perd 1,2 V et le téléphone ne reçoit que 3,8 V : la charge est lente. Compare avec le montage du câble en bon état.'},
+{n:'Téléphone · Lampe torche (LED blanche)',reg:0,mat:'Batterie Li-ion 3,7 V · interrupteur · résistance 33 Ω · LED blanche',
+ c:[['bat',20,280,{E:3.7,Ri:0.01,n:'Batterie 3,7 V'}],['sw',30,60,{}],['res',130,60,{R:33}],['ledw',230,150,{}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,1]],
+ cab:['+ batterie → interrupteur','interrupteur → résistance 33 Ω','résistance → LED blanche (+)','LED (−) → − batterie'],
+ goal:'Torche : R = (3,7 − 3,2) / 0,015 ≈ 33 Ω. Ferme l’interrupteur : la LED blanche s’allume avec ≈ 15 mA.',
+ pan:[['w',2,'l’interrupteur est fermé mais la LED reste éteinte.','Mesure la tension aux bornes de la résistance puis de la LED.','La liaison résistance → LED est coupée.']]},
+{n:'Téléphone · Écran OLED sur batterie 3,7 V',reg:0,mat:'Batterie Li-ion 3,7 V · bouton marche · résistance 22 Ω · écran OLED 3,3 V',
+ c:[['bat',20,280,{E:3.7,Ri:0.01,n:'Batterie 3,7 V'}],['sw',30,60,{n:'Bouton marche'}],['res',130,60,{R:22,n:'R protection'}],['oled',200,170,{}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,1]],
+ cab:['+ batterie → bouton marche','bouton marche → résistance 22 Ω','résistance → écran OLED','écran OLED → − batterie'],
+ goal:'Écran : appuie sur le bouton marche. L’écran (165 Ω) forme un diviseur avec les 22 Ω : U ≈ 3,3 V, I ≈ 20 mA. Mesure la tension aux bornes de l’écran.',
+ pan:[['w',1,'on appuie sur le bouton mais l’écran reste noir.','Mesure la tension des deux côtés du bouton marche.','La liaison bouton → résistance est coupée.']]},
+{n:'Téléphone · Vibreur (moteur) et sonnerie',reg:0,mat:'Batterie Li-ion 3,7 V · interrupteur · moteur vibreur 30 Ω · buzzer (sonnerie)',
+ c:[['bat',20,280,{E:3.7,Ri:0.01,n:'Batterie 3,7 V'}],['sw',30,60,{n:'Appel entrant'}],['mot',150,60,{Rm:30,n:'Moteur vibreur'}],['buz',150,170,{n:'Sonnerie'}]],
+ w:[[0,0,1,0],[1,1,2,0],[1,1,3,0],[2,1,0,1],[3,1,0,1]],
+ cab:['+ batterie → interrupteur « appel entrant »','interrupteur → vibreur et → sonnerie','vibreur → − batterie','sonnerie → − batterie'],
+ goal:'Appel entrant : le vibreur et la sonnerie sont en parallèle sous 3,7 V. Ferme l’interrupteur : I vibreur = 3,7 / 30 ≈ 123 mA, I sonnerie = 3,7 / 60 ≈ 62 mA, soit ≈ 185 mA au total.',
+ pan:[['w',3,'appel entrant : le vibreur tourne mais la sonnerie reste muette.','Compare la tension aux bornes du vibreur et de la sonnerie.','La liaison sonnerie → − batterie est coupée.']]},
+{n:'Téléphone · Capteur de luminosité (diviseur de tension)',reg:0,mat:'Alimentation 3,3 V · résistance 10 kΩ · photorésistance',
+ c:[['lab',20,280,{E:3.3}],['res',30,60,{R:10000}],['ldr',150,60,{L:50,out:true}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1]],
+ cab:['+ 3,3 V → résistance 10 kΩ','résistance → photorésistance','photorésistance → − 3,3 V'],
+ goal:'Luminosité automatique : la tension aux bornes de la photorésistance change avec la lumière. Déplace le curseur de lumière et mesure cette tension : le téléphone l’utilise pour régler la luminosité de l’écran.'}
+];
+/* ===== Explications pédagogiques « Comprendre l’appareil » ===== */
+const EXPL={
+'Ventilateur de table':{p:'Un ventilateur est un petit moteur à courant continu qui entraîne des pales. Sa vitesse dépend du courant qui le traverse. Une résistance en série limite ce courant : le ventilateur tourne plus lentement. Dans un vrai ventilateur, un commutateur choisit entre plusieurs résistances (vitesses 1, 2, 3).',r:[['Batterie 12 V','fournit l’énergie'],['Interrupteur','ferme ou ouvre le circuit (marche / arrêt)'],['Résistance 40 Ω','réduit le courant : vitesse lente'],['Ventilateur','transforme l’énergie électrique en mouvement']],s:'Ne mets jamais les doigts dans les pales, même à l’arrêt : un contact accidentel peut relancer le moteur.',q:[['Quel est le courant en vitesse lente ?','I = 12 / (40 + 60) = 0,12 A = 120 mA.'],['Que se passe-t-il si on supprime la résistance ?','Le courant monte à 12 / 60 = 200 mA : le ventilateur tourne à pleine vitesse.'],['Pourquoi la résistance est-elle en série et non en parallèle ?','En série, elle partage la tension avec le moteur et limite le courant. En parallèle, elle ne changerait rien à la vitesse du moteur.']]},
+'Lampe de chevet 40 W':{p:'La lampe de chevet est une résistance qui s’échauffe et éclaire. L’interrupteur doit toujours couper la phase (fil dangereux, à 230 V par rapport à la terre) et non le neutre. Ainsi, lampe éteinte, aucune partie de la douille n’est sous tension.',r:[['Secteur 230 V','phase (fil sous tension) et neutre (retour)'],['Interrupteur','coupe la phase'],['Lampe 40 W','transforme l’énergie électrique en lumière et en chaleur']],s:'Avant de changer l’ampoule : ouvre l’interrupteur et débranche l’appareil. Un interrupteur qui coupe le neutre laisse la phase présente dans la douille.',q:[['Quel est le courant dans la lampe ?','I = P / U = 40 / 230 ≈ 0,17 A.'],['Quelle est la résistance du filament en fonctionnement ?','R = U² / P = 230² / 40 ≈ 1 322 Ω.'],['Pourquoi couper la phase et non le neutre ?','Sinon la phase reste présente sur la douille : risque d’électrisation même lampe éteinte.']]},
+'Fer à repasser 1 000 W':{p:'Le fer chauffe par effet Joule : une résistance de 53 Ω dissipe P = U² / R = 1 000 W. Le thermostat est un contact commandé par un bilame : quand la semelle atteint la température réglée, il s’ouvre et coupe le chauffage ; en refroidissant, il se referme. Le fusible protège contre un court-circuit.',r:[['Fusible 6 A','coupe en cas de surintensité'],['Thermostat','régule la température de la semelle'],['Résistance chauffante','produit la chaleur (effet Joule)']],s:'Un fer branché et oublié est une cause d’incendie. Débranche-le après usage et ne remplace jamais un fusible par un calibre supérieur.',q:[['Calcule la résistance chauffante.','R = U² / P = 230² / 1 000 ≈ 53 Ω.'],['Quel est le courant et pourquoi un fusible de 6 A convient-il ?','I = 1 000 / 230 ≈ 4,3 A, inférieur à 6 A : il ne fond pas en fonctionnement normal.'],['Que fait le thermostat quand la semelle est chaude ?','Il s’ouvre : le courant s’annule et la semelle refroidit.']]},
+'Bouilloire électrique 2 000 W':{p:'La résistance chauffante de 26,5 Ω donne 2 000 W. Un fusible thermique protège la bouilloire : si elle chauffe à vide (sans eau), il fond définitivement et coupe le circuit. Le disjoncteur 16 A de l’installation protège la ligne.',r:[['Disjoncteur 16 A','protège la ligne contre la surcharge'],['Interrupteur','marche / arrêt'],['Fusible thermique','sécurité contre la surchauffe à vide'],['Résistance 2 000 W','chauffe l’eau']],s:'Une bouilloire de 2 000 W consomme près de 9 A : ne la branche pas sur une rallonge fine ou une multiprise déjà chargée.',q:[['Quel est le courant absorbé ?','I = P / U = 2 000 / 230 ≈ 8,7 A.'],['Quelle énergie pour 3 minutes de chauffe ?','E = 2 000 × 180 = 360 000 J = 0,1 kWh.'],['Pourquoi un fusible thermique et non un fusible ordinaire ?','Le courant reste normal quand la bouilloire chauffe à vide : seul un capteur de température détecte le danger.']]},
+'Plaque chauffante 2 allures':{p:'Deux résistances de 105,8 Ω sont en série : R = 211,6 Ω donc P = 230² / 211,6 = 250 W (allure faible). L’interrupteur d’allure court-circuite la résistance B : il reste 105,8 Ω donc P = 500 W (allure forte). Les plaques de cuisson et les radiateurs fonctionnent selon ce principe.',r:[['Marche','alimente la plaque'],['Chauffage A et B','deux résistances de 500 W chacune'],['Allure forte','met B en court-circuit']],s:'Ne court-circuite jamais une résistance sans en connaître l’effet : la puissance double. Ici le montage est prévu pour cela.',q:[['Pourquoi la puissance double-t-elle quand on ferme l’allure ?','La résistance totale est divisée par 2, et P = U² / R double.'],['Quel est le courant à l’allure faible ?','I = 230 / 211,6 ≈ 1,09 A.'],['Quel est le courant à l’allure forte ?','I = 230 / 105,8 ≈ 2,17 A.']]},
+'Réfrigérateur (compresseur, thermostat, lampe)':{p:'Le réfrigérateur comporte deux circuits en parallèle. Le thermostat mesure la température : trop chaud, il ferme le circuit du compresseur, qui comprime un gaz et évacue la chaleur. La lampe est commandée par un contact de porte, indépendant du compresseur. Branchés en parallèle, chaque circuit reçoit 230 V.',r:[['Thermostat','démarre le compresseur quand il fait trop chaud'],['Compresseur','moteur qui fait circuler le fluide frigorigène'],['Contact de porte','allume la lampe porte ouverte'],['Lampe 15 W','éclaire l’intérieur']],s:'Après une coupure, attends quelques minutes avant de rebrancher : le compresseur démarre mal contre une pression élevée.',q:[['Pourquoi la lampe et le compresseur sont-ils en parallèle ?','Pour que chacun reçoive 230 V et fonctionne sans dépendre de l’autre.'],['Quel est le courant total quand tout fonctionne ?','Environ 0,66 + 0,065 ≈ 0,72 A (lois des nœuds).'],['La lampe s’allume-t-elle quand le compresseur est arrêté ?','Oui, si la porte est ouverte : les deux branches sont indépendantes.']]},
+'Mixeur avec sécurité du couvercle':{p:'Le moteur universel du mixeur ne démarre que si deux conditions sont réunies : le couvercle est en place (contact 1 fermé) ET le bouton marche est appuyé (contact 2 fermé). Deux contacts en série réalisent la fonction logique ET. Cette sécurité évite que les lames tournent couvercle ouvert.',r:[['Contact du couvercle','sécurité : fermé seulement si le couvercle est en place'],['Bouton marche','commande l’utilisateur'],['Moteur 230 W','entraîne les lames']],s:'Débranche toujours le mixeur avant de toucher aux lames ou de nettoyer le bol.',q:[['Quelle fonction logique réalisent deux contacts en série ?','La fonction ET : il faut que les deux soient fermés.'],['Quel est le courant du moteur ?','I = P / U = 230 / 230 = 1 A.'],['Que se passe-t-il si le contact du couvercle est soudé fermé (défaut) ?','La sécurité est perdue : le moteur tourne même sans couvercle. D’où l’importance de remplacer un contact défectueux.']]},
+'Four à micro-ondes (porte, lampe, minuterie)':{p:'Le magnétron produit les micro-ondes qui chauffent les aliments. Il ne doit fonctionner que porte fermée : le contact de porte est en série avec tout. La lampe s’allume quand la porte est fermée et le four allumé, en parallèle avec la minuterie et le magnétron. Un vrai four utilise aussi un transformateur haute tension, ici représenté par une résistance équivalente.',r:[['Contact de porte','coupe tout si la porte s’ouvre'],['Lampe 15 W','éclaire l’intérieur'],['Minuterie','règle la durée de chauffe'],['Magnétron 1 200 W','génère les micro-ondes']],s:'Ne neutralise jamais le contact de porte. Les condensateurs et le transformateur d’un four gardent une haute tension dangereuse même débranché.',q:[['Quel est le courant du magnétron ?','I = 1 200 / 230 ≈ 5,2 A.'],['Pourquoi le contact de porte est-il avant la minuterie ?','Pour que porte ouverte, rien ne soit alimenté, quelle que soit la position de la minuterie.'],['La minuterie est ouverte, porte fermée : la lampe est-elle allumée ?','Oui : elle est en parallèle avec la minuterie et le magnétron.']]},
+'Charge par câble USB en bon état':{p:'Un câble n’est pas un conducteur parfait : il a une petite résistance. Le courant qui traverse le câble provoque une chute de tension U = R × I. Plus le câble est résistant, moins le téléphone reçoit de tension et plus la charge est lente.',r:[['Chargeur USB 5 V','source de 5 V'],['Câble 0,3 Ω','relie le chargeur au téléphone, avec une petite perte'],['Téléphone','équivalent à une résistance de 4,7 Ω en charge']],s:'Utilise un chargeur et un câble de qualité : un câble très résistant chauffe et peut s’abîmer.',q:[['Quel est le courant de charge ?','I = 5 / (0,3 + 4,7) = 1 A.'],['Quelle tension reçoit le téléphone ?','U = 4,7 × 1 = 4,7 V.'],['Quelle puissance est perdue dans le câble ?','P = R × I² = 0,3 × 1² = 0,3 W, qui échauffe le câble.']]},
+'Charge lente avec câble usé':{p:'Avec un câble usé (conducteurs cassés, oxydation), la résistance augmente. Pour la même source de 5 V, le courant baisse et la chute de tension dans le câble augmente : le téléphone charge plus lentement.',r:[['Chargeur USB 5 V','source de 5 V'],['Câble usé 1,5 Ω','perte plus importante'],['Téléphone','équivalent à 4,7 Ω']],s:'Un câble qui chauffe, qui plie ou qui montre un fil dénudé doit être remplacé.',q:[['Quel est le courant avec ce câble ?','I = 5 / (1,5 + 4,7) ≈ 0,8 A.'],['Quelle tension reçoit le téléphone ?','U = 4,7 × 0,8 ≈ 3,8 V, contre 4,7 V avec le bon câble.'],['Pourquoi la charge est-elle plus lente ?','Le courant est plus faible : la puissance reçue par le téléphone passe d’environ 4,7 W à 3 W.']]},
+'Lampe torche (LED blanche)':{p:'Une LED blanche a une tension de seuil d’environ 3,2 V. Sur une batterie de 3,7 V, il faut une résistance en série pour limiter le courant. La résistance absorbe la différence : 3,7 − 3,2 = 0,5 V.',r:[['Batterie 3,7 V','alimentation du téléphone'],['Interrupteur','allume la torche'],['Résistance 33 Ω','limite le courant dans la LED'],['LED blanche','produit la lumière']],s:'Sans résistance, le courant dans la LED serait énorme : elle grillerait en une fraction de seconde.',q:[['Comment calcule-t-on la résistance ?','R = (3,7 − 3,2) / 0,015 ≈ 33 Ω pour 15 mA.'],['Quel est le sens de branchement de la LED ?','L’anode (+) côté résistance, la cathode (−) vers le − de la batterie.'],['Que se passe-t-il si on retire la résistance ?','Le courant n’est plus limité : la LED est détruite.']]},
+'Écran OLED sur batterie 3,7 V':{p:'L’écran OLED demande environ 3,3 V alors que la batterie fournit 3,7 V. Une résistance en série, avec l’écran, forme un diviseur de tension : U écran = 3,7 × 165 / (165 + 22) ≈ 3,3 V. Dans un vrai téléphone, un régulateur électronique fait ce travail.',r:[['Batterie 3,7 V','alimentation'],['Bouton marche','allume l’écran'],['R protection 22 Ω','abaisse la tension'],['Écran OLED','affiche l’image']],s:'Une surtension abîme l’écran : respecte toujours la tension nominale d’un composant.',q:[['Quelle tension reçoit l’écran ?','U = 3,7 × 165 / 187 ≈ 3,3 V.'],['Quel est le courant ?','I = 3,7 / 187 ≈ 20 mA.'],['Pourquoi cette résistance est-elle utile ?','Elle ramène la tension de la batterie à celle que l’écran supporte.']]},
+'Vibreur (moteur) et sonnerie':{p:'Quand un appel arrive, le téléphone active deux récepteurs en parallèle : un petit moteur à masselotte qui vibre, et un buzzer ou haut-parleur qui sonne. En parallèle, chacun reçoit la tension de la batterie et les courants s’additionnent.',r:[['Appel entrant','contact qui déclenche l’alerte'],['Moteur vibreur','fait vibrer le téléphone'],['Sonnerie','produit le son']],s:'Le vibreur et la sonnerie consomment beaucoup par rapport à l’écran : ils déchargent vite la batterie.',q:[['Quel est le courant total ?','I = 3,7 / 30 + 3,7 / 60 ≈ 123 + 62 = 185 mA.'],['Les deux appareils reçoivent-ils la même tension ?','Oui : 3,7 V, car ils sont en parallèle.'],['Si le vibreur est débranché, la sonnerie fonctionne-t-elle ?','Oui : chaque branche est indépendante.']]},
+'Capteur de luminosité (diviseur de tension)':{p:'Une photorésistance (LDR) voit sa résistance baisser quand la lumière augmente. Placée en série avec une résistance fixe, elle forme un diviseur de tension : la tension à ses bornes dépend de la lumière. Le téléphone mesure cette tension pour régler automatiquement la luminosité de l’écran.',r:[['Alimentation 3,3 V','source du circuit'],['Résistance 10 kΩ','résistance fixe du diviseur'],['Photorésistance','change de valeur avec la lumière']],s:'Ce circuit ne présente pas de danger, mais ne mesure jamais la tension en court-circuitant les bornes avec le multimètre en mode ampèremètre.',q:[['Que se passe-t-il à la tension de la LDR quand la lumière augmente ?','Sa résistance diminue, donc sa tension diminue.'],['Quelle formule utilise-t-on ?','U LDR = 3,3 × R LDR / (10 000 + R LDR).'],['Pourquoi ce circuit est-il utile dans un téléphone ?','Il permet d’adapter la luminosité de l’écran : moins de lumière ambiante, écran moins lumineux, économie de batterie.']]}
+};
+(function(){
+  const key=n=>{const t=n.replace(/^(Électroménager|Téléphone) · /,'');return t};
+  APM.forEach(m=>{const e=EXPL[key(m.n)]||Object.entries(EXPL).find(([k])=>key(m.n).startsWith(k))?.[1];if(e)m.exp=e});
+  const show=()=>{
+    const r=REAL[+$('real').value],g=$('rg');if(!r||!r.exp||!g)return;
+    const e=r.exp;
+    g.insertAdjacentHTML('beforeend',`<details style="margin-top:8px" open><summary><b>Comprendre l’appareil</b></summary><div class="m" style="margin:6px 0"><b>Principe de fonctionnement</b><br>${e.p}</div><div class="m" style="margin:6px 0"><b>Rôle de chaque composant</b><ul style="margin:4px 0 0 18px;padding:0">${e.r.map(x=>`<li><b>${x[0]}</b> : ${x[1]}</li>`).join('')}</ul></div><div class="m" style="margin:6px 0"><b>Sécurité</b><br>${e.s}</div><div class="m" style="margin:6px 0"><b>Questions</b><ol style="margin:4px 0 0 18px;padding:0">${e.q.map(x=>`<li>${x[0]}<details><summary style="color:var(--acc);cursor:pointer">Voir la réponse</summary>${x[1]}</details></li>`).join('')}</ol></div></details>`);
+  };
+  const ri=window.realInfo,rg=window.realGo;
+  window.realInfo=function(){ri.apply(this,arguments);show()};
+  window.realGo=function(w,f){rg.apply(this,arguments);if(!f)show()};
+})();
+try{REAL.push(...AR,...APM);APM.forEach(m=>{if(m.pan)PAN[REAL.indexOf(m)]=m.pan});realRef();realInit()}catch(e){}
 window.arShow=function(){const s=g('arex');if(s.options.length)return;
   Object.keys(EX).forEach((n,i)=>s.add(new Option(n,n)));
   s.onchange=()=>{g('arsrc').value=EX[s.value];g('arm').textContent='Montage : onglet Montage › Réalisations d’appareils › « Arduino : '+EXM[s.value]+' » › Montage prêt.';arStop()};s.onchange()};
@@ -3906,6 +4020,331 @@ G.forEach((g,i)=>{SPC.push(g.np===2?100:50);LBL.push('U'+(i+1))});
 const sel=document.getElementById('sc');if(sel){const og=document.createElement('optgroup');og.label='Autres composants des fiches ('+G.length+')';
  G.forEach((g,i)=>{const o=document.createElement('option');o.value=21+i;o.textContent=g.n+(g.pins>4?' ('+g.pins+' broches, 4 à souder)':'');og.appendChild(o)});sel.appendChild(og)}
 })();
+</script>
+<script>
+/* ===== Explications de compréhension des montages ===== */
+(function(){
+const E={};
+const A=(n,p,r,k)=>{E[n]={p,r,k}};
+const G=(sym,eq,txt,tv)=>A('26-15 · Porte '+sym+' (portes logiques)',
+ 'Une porte logique est un circuit intégré qui compare ses deux entrées A et B (0 V = niveau 0, 5 V = niveau 1) et fournit une sortie Y. Ici Y = '+eq+' : '+txt,
+ ['Interrupteurs A et B : ferment = envoient 5 V (niveau 1) sur l’entrée ; ouverts = pas de tension.',
+  'Résistances 10 kΩ : « rappel au 0 V ». Quand l’interrupteur est ouvert, elles tirent l’entrée à 0 V ; sans elles l’entrée flotterait et la sortie serait imprévisible.',
+  'Porte '+sym+' : calcule la sortie selon sa table de vérité ('+tv+').',
+  'Résistance 330 Ω + LED : la LED s’allume quand Y = 1 ; la résistance limite le courant (≈ 10 mA).'],
+ 'Table de vérité '+sym+' : '+tv+'. Une entrée ne doit jamais rester « en l’air » : on impose toujours un niveau.');
+G('ET','A · B','la sortie vaut 1 seulement si A ET B valent 1.','1 seulement si A=1 et B=1');
+G('OU','A + B','la sortie vaut 1 dès qu’une des deux entrées vaut 1.','0 seulement si A=0 et B=0');
+G('NAND','complément de A · B','c’est un ET suivi d’une inversion : la sortie ne vaut 0 que si les deux entrées sont à 1.','0 seulement si A=1 et B=1');
+G('NOR','complément de A + B','c’est un OU suivi d’une inversion : la sortie ne vaut 1 que si les deux entrées sont à 0.','1 seulement si A=0 et B=0');
+G('XOR','A ⊕ B','la sortie vaut 1 quand les deux entrées sont différentes (OU exclusif).','1 si A ≠ B');
+
+A('Lampe de poche',
+ 'C’est le circuit électrique le plus simple : une boucle fermée. Le courant sort du + de la pile, traverse l’interrupteur, la lampe, puis revient au − de la pile. Interrupteur ouvert, la boucle est coupée : plus de courant, la lampe est éteinte.',
+ ['Pile 3,7 V : le générateur, elle « pousse » le courant dans la boucle.','Interrupteur : ouvre ou ferme la boucle.','Lampe : transforme l’énergie électrique en lumière et en chaleur.'],
+ 'Il faut une boucle fermée pour qu’un courant circule. Le courant est le même en tout point de la boucle (circuit en série).');
+A('Veilleuse automatique',
+ 'La photorésistance (LDR) change de valeur avec la lumière : forte résistance dans le noir, faible en pleine lumière. Avec la résistance de 22 kΩ, elle forme un diviseur de tension qui alimente la base du transistor. De jour, la LDR a une faible résistance : elle « court-circuite » la base vers le −, la tension de base reste sous 0,7 V et le transistor est bloqué. De nuit, la résistance de la LDR est grande : la base reçoit assez de courant par les 22 kΩ, le transistor conduit et la LED s’allume.',
+ ['22 kΩ + LDR : diviseur de tension qui « mesure » la lumière.','Transistor NPN : interrupteur commandé. Un petit courant de base laisse passer un grand courant collecteur–émetteur.','330 Ω : limite le courant de la LED.','LED : témoin lumineux.'],
+ 'Un transistor NPN conduit quand sa base est à environ 0,7 V au-dessus de l’émetteur. Ici la lumière commande cette tension de base.');
+A('Alarme de température',
+ 'La CTN est une thermistance dont la résistance diminue quand la température monte. Avec la 470 Ω elle forme un diviseur de tension relié à la base du transistor. À froid, la CTN a une grande résistance : la tension de base est trop faible, le transistor est bloqué et le buzzer est muet. En chauffant, la résistance de la CTN chute, la tension de base dépasse 0,7 V, le transistor conduit et le buzzer sonne (vers 40 °C).',
+ ['CTN : capteur de température (résistance qui baisse quand il fait chaud).','470 Ω : résistance du bas du diviseur, fixe le seuil de déclenchement.','Transistor NPN : amplifie le signal du capteur et commande le buzzer.','Buzzer : signal sonore d’alarme.'],
+ 'Un capteur résistif + une résistance fixe = diviseur de tension. Le transistor transforme ce petit signal en commande de puissance.');
+A('Clignotant à NE555',
+ 'Le NE555 monté en oscillateur astable fabrique un signal carré tout seul. Le condensateur se charge à travers R1 + R2, puis se décharge à travers R2. Quand sa tension atteint 2/3 de la tension d’alimentation, le NE555 fait passer la sortie à 0 et décharge le condensateur ; quand elle redescend à 1/3, la sortie repasse à 1 et un nouveau cycle commence. La LED s’allume et s’éteint à chaque cycle.',
+ ['R1 et R2 : fixent la durée de charge et de décharge.','Condensateur 10 µF : mémorise la tension, c’est lui qui rythme le cycle.','NE555 : comparateurs internes qui surveillent 1/3 et 2/3 de la tension d’alimentation.','330 Ω + LED : visualise la sortie.'],
+ 'Fréquence f ≈ 1,44 / ((R1 + 2·R2) · C) ≈ 1,5 Hz. Augmenter R2 ou C ralentit le clignotement.');
+A('Alimentation 5 V régulée',
+ 'Le régulateur 7805 reçoit une tension d’entrée comprise entre 7 et 25 V et fournit toujours 5 V en sortie, tant que l’entrée reste supérieure d’environ 2 V à la sortie. Il « absorbe » l’excédent de tension sous forme de chaleur. La lampe reçoit donc 5 V, que l’alimentation donne 8 V ou 20 V.',
+ ['Alimentation réglable : tension d’entrée variable.','7805 : 3 broches IN (entrée), GND (masse commune), OUT (sortie 5 V).','Lampe 5 V : charge qui prouve que la tension reste stable.'],
+ 'La puissance perdue dans le régulateur vaut P = (Uin − 5 V) × I : plus l’écart est grand, plus il chauffe.');
+A('Commande de moteur',
+ 'Le moteur demande plus de courant que le bouton ne peut en supporter. Le transistor NPN joue le rôle d’interrupteur de puissance : le bouton envoie un petit courant dans la base (limité par 1 kΩ), ce qui laisse passer le gros courant du moteur entre collecteur et émetteur. À l’arrêt, la bobine du moteur génère une surtension ; la diode en parallèle (« diode de roue libre ») l’absorbe et protège le transistor.',
+ ['Bouton : commande à faible courant.','1 kΩ : limite le courant de base.','Transistor NPN : commute le courant du moteur.','Diode en inverse sur le moteur : évacue la surtension à la coupure.'],
+ 'Toute charge inductive (moteur, relais, bobine) demande une diode de roue libre en parallèle, trait vers le +.');
+A('Ventilateur thermostatique',
+ 'Même principe que l’alarme de température : une CTN et une résistance de 470 Ω forment un diviseur de tension qui commande la base d’un transistor NPN. Quand la température dépasse environ 40 °C, la résistance de la CTN a assez diminué pour que le transistor conduise et alimente le ventilateur. Quand ça refroidit, le transistor se bloque et le ventilateur s’arrête.',
+ ['CTN : capteur de température.','470 Ω : fixe le seuil.','Transistor NPN : interrupteur qui alimente le ventilateur.','Ventilateur : la charge commandée.'],
+ 'Le capteur ne commande jamais directement la charge de puissance : le transistor sert d’intermédiaire.');
+A('Détecteur d’humidité du sol',
+ 'Le sol humide conduit mieux : la résistance du capteur est faible. Quand le sol sèche, sa résistance augmente. Avec la 220 kΩ, le capteur forme un diviseur de tension. Les deux transistors du Darlington multiplient leurs gains : le très faible courant qui traverse le sol suffit à commander la LED. Sol sec : la tension sur la base monte, le Darlington conduit, la LED s’allume (humidité sous 30 %).',
+ ['Capteur d’humidité : résistance qui dépend de l’eau dans le sol.','220 kΩ : très forte valeur, pour ne laisser passer qu’un courant minuscule.','Darlington : deux transistors en cascade, gain très élevé (β1 × β2).','330 Ω + LED : signal lumineux « arroser ».'],
+ 'Un capteur très résistif demande un gain très élevé : c’est le rôle du Darlington.');
+A('Alarme de porte',
+ 'Le contact magnétique est fermé quand la porte est fermée : il relie la base du transistor au − de la pile, donc la base reste à 0 V et le transistor est bloqué, le buzzer est muet. Quand la porte s’ouvre, le contact s’ouvre : la résistance de 10 kΩ amène alors du courant dans la base, le transistor conduit et le buzzer sonne.',
+ ['Contact magnétique : fermé = porte fermée.','10 kΩ : alimente la base quand le contact s’ouvre.','Transistor NPN : commande le buzzer.','Buzzer : alarme sonore.'],
+ 'Montage à sécurité positive : un fil coupé ou un contact ouvert déclenche l’alarme.');
+A('Testeur de continuité',
+ 'Le fusible est un simple conducteur qui doit laisser passer le courant. Si le fusible est bon, la boucle pile → résistance → LED → fusible est fermée : la LED s’allume. S’il est grillé, la boucle est coupée : la LED reste éteinte.',
+ ['Pile 4,5 V : source du courant de test.','220 Ω : limite le courant dans la LED (≈ 10 mA).','LED : témoin de continuité.','Fusible : la pièce testée.'],
+ 'Un testeur de continuité se fait toujours hors tension, sur un composant isolé du reste du circuit.');
+A('Variateur de lumière',
+ 'Le potentiomètre est utilisé comme résistance variable en série avec l’ampoule. Plus sa résistance est grande, plus le courant est faible (loi d’Ohm I = U / (R + Rampoule)), donc plus la tension aux bornes de l’ampoule baisse et plus elle est faible.',
+ ['Potentiomètre : résistance réglable qui limite le courant.','Ampoule 9 V : charge dont la luminosité dépend du courant.','Pile 9 V : source.'],
+ 'Ce variateur est simple mais gaspille de l’énergie sous forme de chaleur dans le potentiomètre. Les vrais variateurs utilisent un TRIAC.');
+A('Chargeur USB 5 V',
+ 'Chaîne complète d’alimentation : le transformateur (ici remplacé par un générateur 12 V alternatif) abaisse la tension, le pont de diodes redresse (les alternances négatives deviennent positives), le condensateur lisse la tension, et le régulateur 7805 fixe une sortie stable à 5 V pour la charge.',
+ ['Générateur 12 V / 50 Hz : joue le rôle du secondaire du transformateur.','Pont de diodes : redressement double alternance.','Condensateur 470 µF : filtrage, comble les creux entre deux alternances.','7805 : régulation à 5 V.','330 Ω + LED : charge témoin.'],
+ 'Ordre de la chaîne : transformer → redresser → filtrer → réguler.');
+A('Redresseur à pont de diodes',
+ 'Un courant alternatif change de sens 100 fois par seconde. Le pont de 4 diodes oriente toujours le courant dans le même sens dans la charge : quand l’alternance est positive, deux diodes conduisent ; quand elle est négative, les deux autres conduisent. La tension de la résistance reste donc toujours positive, mais elle pulse encore (0 à 17 V crête).',
+ ['Pont de diodes : 4 diodes montées en pont.','Résistance 1 kΩ : charge qui montre la tension redressée.'],
+ 'Chaque alternance traverse 2 diodes en série : on perd environ 2 × 0,7 = 1,4 V.');
+A('Pont à 4 diodes (discret)',
+ 'C’est le même redresseur que le pont tout fait, mais construit avec quatre diodes séparées. Alternance positive : D1 et D3 conduisent. Alternance négative : D2 et D4 conduisent. Dans les deux cas le courant traverse la charge dans le même sens. Si tu retires une diode, une alternance sur deux est perdue : c’est un redressement simple alternance.',
+ ['4 diodes : deux conduisent pendant que les deux autres bloquent.','Résistance 1 kΩ : charge.'],
+ 'Double alternance : 100 impulsions par seconde (à 50 Hz). Simple alternance : 50 seulement.');
+A('Transformateur abaisseur',
+ 'Le transformateur transfère l’énergie du primaire au secondaire par induction magnétique, sans contact électrique. La tension secondaire dépend du rapport de transformation m = Us / Up = Ns / Np. Avec m = 0,5, la tension de sortie est deux fois plus petite. Il ne fonctionne qu’en alternatif.',
+ ['Primaire : bobinage relié à la source.','Secondaire : bobinage qui alimente la charge, isolé du primaire.','Résistance 100 Ω : charge.'],
+ 'Us = m × Up. Le transformateur ne crée pas de puissance : si la tension baisse, le courant monte (P ≈ constante).');
+A('Alimentation : transformateur + pont',
+ 'Trois étages en série : le transformateur adapte la tension, le pont de diodes redresse, le condensateur de 470 µF se charge sur les pointes de tension et restitue du courant pendant les creux. La tension aux bornes de la charge devient presque continue. Sans condensateur, on retrouve les bosses du redressement seul.',
+ ['Transformateur : adapte la tension.','Pont de diodes : redresse.','Condensateur : réservoir d’énergie qui lisse.','Résistance 330 Ω : charge.'],
+ 'Ondulation ΔV ≈ I / (2 · f · C) : plus C est grand ou plus I est petit, plus la tension est stable.');
+A('A · Circuit simple : mesurer U et I',
+ 'Une lampe branchée sur une alimentation 12 V. La tension U se mesure en parallèle de la lampe (multimètre en voltmètre, sans ouvrir le circuit). Le courant I se mesure en série (le multimètre en ampèremètre doit être intercalé dans la boucle). La puissance consommée vaut P = U × I.',
+ ['Alimentation 12 V : source de tension.','Interrupteur : ferme la boucle.','Lampe 12 V / 5 W : charge, I = P / U ≈ 0,42 A.'],
+ 'Voltmètre en parallèle, ampèremètre en série. Ne jamais brancher un ampèremètre en parallèle : c’est un court-circuit.');
+A('B · Loi d’Ohm',
+ 'La loi d’Ohm relie tension, courant et résistance : U = R × I. Pour une résistance fixe de 100 Ω, le courant est proportionnel à la tension : 6 V donne 60 mA, 12 V donne 120 mA. Doubler la tension double le courant.',
+ ['Alimentation réglable : fait varier U.','Résistance 100 Ω : composant dont on étudie la relation U / I.'],
+ 'U = R × I ; I = U / R ; R = U / I. La puissance dissipée est P = R × I² = U² / R.');
+A('B · Résistances en série',
+ 'En série, les résistances sont traversées par le même courant. Les résistances s’additionnent : Réq = R1 + R2 = 3 kΩ. Le courant vaut I = 9 V / 3 kΩ = 3 mA. La tension se répartit proportionnellement : U1 = R1 × I = 3 V, U2 = R2 × I = 6 V. La somme U1 + U2 = 9 V (loi des mailles).',
+ ['R1 = 1 kΩ : reçoit 1/3 de la tension.','R2 = 2 kΩ : reçoit 2/3 de la tension.','Pile 9 V : source.'],
+ 'Série : même courant, tensions qui s’additionnent. C’est le principe du diviseur de tension.');
+A('B · Résistances en parallèle',
+ 'En parallèle, les résistances reçoivent la même tension (9 V) et le courant se partage : I1 = 9 V / 1 kΩ = 9 mA, I2 = 9 V / 2 kΩ = 4,5 mA. Le courant total est la somme (loi des nœuds) : 13,5 mA. La résistance équivalente 1 / Réq = 1 / R1 + 1 / R2 donne 667 Ω, plus petite que chaque résistance.',
+ ['R1 = 1 kΩ : branche qui prend le plus de courant.','R2 = 2 kΩ : branche qui en prend moins.','Pile 9 V : source.'],
+ 'Parallèle : même tension, courants qui s’additionnent. Ajouter une branche diminue la résistance totale.');
+A('B · Charge d’un condensateur (τ = RC)',
+ 'Le générateur envoie un signal carré. À la montée, le condensateur se charge à travers la résistance : sa tension monte progressivement vers 5 V selon une courbe exponentielle. À la descente, il se décharge. La vitesse dépend de la constante de temps τ = R × C = 1 kΩ × 0,1 µF = 100 µs. Au bout de 5 τ, il est chargé à 99 %.',
+ ['Générateur carré : alterne charge et décharge.','Résistance : limite le courant, impose la vitesse.','Condensateur : stocke l’énergie sous forme de charge électrique.'],
+ 'À τ : 63 % de la charge. À 5 τ : charge complète. Plus R ou C est grand, plus la charge est lente.');
+A('C · Condensateur en alternatif (XC)',
+ 'En alternatif, le condensateur se charge et se décharge sans arrêt : il se comporte comme une résistance dépendant de la fréquence, la réactance XC = 1 / (2π f C). Aux basses fréquences il laisse peu passer le courant (XC grand), aux hautes fréquences il le laisse passer (XC petit). Le courant est en avance de 90° sur la tension.',
+ ['Condensateur 0,1 µF : XC ≈ 1,6 kΩ à 1 kHz.','Résistance 1 kΩ : permet de lire le courant et forme un diviseur avec XC.','Générateur : fréquence réglable.'],
+ 'Condensateur : bloque le continu, laisse passer les hautes fréquences. Il sert de filtre passe-haut.');
+A('C · Bobine en alternatif (XL)',
+ 'La bobine s’oppose aux variations du courant : XL = 2π f L. Aux basses fréquences elle laisse passer le courant (XL petit), aux hautes fréquences elle le freine (XL grand). Le courant est en retard de 90° sur la tension.',
+ ['Bobine 10 mH : XL ≈ 63 Ω à 1 kHz.','Résistance 100 Ω : limite le courant, forme un diviseur avec XL.','Générateur : fréquence réglable.'],
+ 'Bobine : laisse passer le continu, bloque les hautes fréquences. Inverse du condensateur.');
+A('D · Circuit RLC série : résonance',
+ 'Dans un circuit RLC série, la bobine et le condensateur ont des effets opposés : XL augmente avec la fréquence, XC diminue. À la fréquence de résonance fr = 1 / (2π √(LC)) ≈ 1 kHz, XL = XC : ils s’annulent, l’impédance est minimale (Z = R) et le courant est maximal. La tension aux bornes de la résistance (image du courant) passe par un maximum.',
+ ['Bobine 10 mH.','Condensateur 2,5 µF.','Résistance 22 Ω : limite le courant à la résonance et sert à le lire.','Générateur : on fait varier sa fréquence.'],
+ 'À la résonance : XL = XC, Z = R, courant maximal, tension et courant en phase.');
+A('E · Générateur réel : résistance interne',
+ 'Un générateur réel n’est pas parfait : il a une résistance interne r en série avec sa f.é.m. E. La tension à ses bornes vaut U = E − r × I. Plus la charge demande de courant, plus la tension aux bornes chute. Avec une charge de 100 Ω : I = 9 / 105 ≈ 86 mA, U ≈ 8,6 V.',
+ ['Générateur E = 9 V, r = 5 Ω : source réelle.','Potentiomètre : charge variable qui fait varier I.'],
+ 'Rendement η = U / E. Il diminue quand le courant augmente, car la résistance interne dissipe de la puissance.');
+A('E · Récepteur : moteur et énergie',
+ 'Un récepteur transforme l’énergie électrique en une autre forme : ici, en énergie mécanique (plus un peu de chaleur). La puissance absorbée vaut P = U × I, et l’énergie consommée sur une durée t vaut E = P × t (en Wh ou en joules).',
+ ['Alimentation 12 V.','Interrupteur : démarre le moteur.','Moteur : récepteur. Mesure U et I pour calculer sa puissance.'],
+ 'P = U × I (en W) ; E = P × t (en Wh). 1 kWh = 1 000 W pendant 1 heure.');
+A('G · Bloc d’alimentation régulé par Zener',
+ 'Après redressement et filtrage, la tension est continue mais ondulée et dépend du secteur. La diode Zener, montée en inverse, impose une tension fixe à ses bornes (5,1 V) dès qu’elle est polarisée au-dessus de son seuil. La résistance RS absorbe la différence entre la tension d’entrée et 5,1 V. La charge en parallèle de la Zener voit donc 5,1 V stables.',
+ ['Transformateur : abaisse la tension.','Pont de diodes : redresse.','Condensateur 470 µF : filtre.','RS 330 Ω : limite le courant dans la Zener.','Zener 5,1 V : stabilise la tension.','Charge 1 kΩ : montre la tension régulée.'],
+ 'RS = (Uentrée − UZ) / (IZ + Icharge). La Zener doit toujours rester traversée par un courant minimal.');
+A('H · Amplificateur à transistor (émetteur commun)',
+ 'Les résistances 47 kΩ et 10 kΩ polarisent la base : elles fixent un point de repos en continu. Le condensateur de liaison laisse passer le signal alternatif vers la base tout en bloquant le continu. Une petite variation du courant de base provoque une grande variation du courant de collecteur : le signal est amplifié. Comme plus le courant de collecteur monte, plus la tension de collecteur baisse, la sortie est inversée (déphasage 180°).',
+ ['Pile 9 V : alimente le montage.','47 kΩ / 10 kΩ : pont de polarisation de la base.','Condensateur 10 µF : liaison, bloque le continu.','470 Ω : résistance de collecteur, transforme le courant en tension.','Transistor NPN : élément amplificateur.'],
+ 'Gain en tension Av = Vsortie / Ventrée (négatif pour l’émetteur commun). Sans polarisation correcte, le signal est déformé.');
+A('I · Gradateur à TRIAC (basse tension)',
+ 'Le TRIAC est un interrupteur à gâchette qui conduit dans les deux sens une fois amorcé. Le potentiomètre règle l’instant, dans chaque alternance, où le TRIAC reçoit son courant de gâchette : c’est l’angle d’amorçage α. Plus la résistance est grande, plus l’amorçage est tardif : la lampe n’est alimentée que pendant la fin de l’alternance, donc elle brille moins. Une fois amorcé, le TRIAC reste passant jusqu’à ce que le courant revienne à zéro.',
+ ['TRIAC : interrupteur alternatif commandé par la gâchette.','Potentiomètre : règle le courant de gâchette, donc α.','Lampe 12 V : charge dont la puissance dépend de α.'],
+ 'Montage à basse tension uniquement. Sur secteur 230 V, ce type de montage est dangereux et se réalise en armoire isolée.');
+A('26-10 · Régulateur à Zener 15 V → 5,1 V (cas n°1)',
+ 'La résistance RS reçoit 15 V et alimente deux branches en parallèle : la Zener et la charge. La Zener impose 5,1 V à ses bornes (elle conduit en sens inverse au-delà de son seuil). RS voit donc 15 − 5,1 = 9,9 V, ce qui donne le courant total I = 9,9 / 330 = 30 mA. La charge en prend 20 mA, la Zener absorbe le reste : IZ = 30 − 20 = 10 mA.',
+ ['RS 330 Ω : absorbe l’excédent de tension et fixe le courant total.','Zener 5,1 V : tension de référence, absorbe le courant que la charge ne prend pas.','Charge 255 Ω : 5,1 V / 255 Ω = 20 mA.'],
+ 'IZ = Itotal − Icharge. Si la charge demande plus de courant, la Zener en prend moins ; la tension reste à 5,1 V tant que IZ > 0.');
+A('26-10 · Amplificateur émetteur commun complet (cas n°2)',
+ 'En continu, R1 et R2 polarisent la base à environ 2,1 V ; RE fixe le courant d’émetteur (VE ≈ 1,4 V, IE ≈ 1,4 mA) ; RC fixe la tension de collecteur à environ 7,4 V. En alternatif, C1 amène le signal sur la base sans toucher à la polarisation, et C2 sort le signal amplifié sans le continu. CE met RE « en court-circuit » en alternatif : le gain est alors maximal. Sans CE, le gain tombe à Av ≈ − RC / RE.',
+ ['R1 / R2 : pont diviseur de polarisation de base.','RE : stabilise le point de repos, mais réduit le gain.','CE : découple RE en alternatif, redonne tout le gain.','C1 / C2 : condensateurs de liaison entrée / sortie.','RC : convertit le courant collecteur en tension de sortie.'],
+ 'Deux régimes à distinguer : le continu (point de repos) et l’alternatif (signal amplifié). Les condensateurs les séparent.');
+A('26-10 · Amplificateur : point de repos (continu)',
+ 'En continu, un condensateur est comme un circuit ouvert : seul le réseau de polarisation compte. R1 et R2 forment un pont diviseur : VB = 12 × 10 / 57 ≈ 2,1 V. La tension d’émetteur vaut VE = VB − 0,7 ≈ 1,4 V, donc IE = VE / RE = 1,4 mA. Ce courant traverse aussi RC : VC = 12 − 3,3 kΩ × 1,4 mA ≈ 7,4 V. Le transistor est au milieu de sa plage : il pourra amplifier sans écrêter.',
+ ['R1 / R2 : fixent VB.','RE : convertit VE en courant.','RC : fixe VC.','Transistor : VBE ≈ 0,7 V.'],
+ 'Méthode : VB → VE = VB − 0,7 → IE = VE / RE → VC = Vcc − RC × IC. Mesure ces trois tensions au multimètre.');
+A('26-10 · Gradateur à TRIAC et DIAC (cas n°3)',
+ 'Le potentiomètre et le condensateur forment un circuit de retard (RC) : la tension sur le condensateur suit le secteur avec un retard qui dépend de la résistance. Quand cette tension atteint le seuil du DIAC (≈ 32 V), le DIAC devient conducteur et envoie une impulsion de courant dans la gâchette du TRIAC, qui s’amorce. Plus le potentiomètre est grand, plus le retard est long, plus α est grand, moins la lampe reçoit de puissance. Au-delà de ≈ 35 kΩ, le DIAC n’amorce plus jamais : la lampe reste éteinte.',
+ ['Potentiomètre + condensateur 0,1 µF : retard réglable.','DIAC : seuil de déclenchement symétrique à 32 V.','TRIAC : interrupteur de puissance.','Lampe 40 V : charge.'],
+ 'Le DIAC rend l’amorçage net et reproductible. Montage à basse tension uniquement.');
+A('26-24 · Bloc 5,1 V avec fusible F1 (étude de cas)',
+ 'Chaîne d’alimentation complète : le secondaire 12 V alimente le fusible F1 (protection), le pont redresse, C1 filtre, RS limite le courant et la Zener fixe 5,1 V pour la charge de 20 mA. Si la sortie est à 0 V, il faut raisonner par ordre : fusible, pont, condensateur, RS, Zener. Un fusible grillé coupe tout dès l’entrée.',
+ ['F1 0,5 A : protège l’installation en cas de court-circuit.','Pont de diodes : redressement.','C1 2 200 µF : filtrage.','RS : limite le courant.','Zener 5,1 V : régulation.'],
+ 'Dépannage méthodique : commence par l’amont (fusible, entrée) puis avance vers l’aval jusqu’à trouver où la tension disparaît.');
+A('26-25 · E1 Alimentation 9 V régulée (7809)',
+ 'Le pont redresse, le condensateur de 220 µF filtre, le régulateur 7809 stabilise à 9 V. Comme le condensateur se décharge dans la charge entre deux alternances, la tension d’entrée du régulateur ondule : ΔV = I / (2 f C) = 0,05 / (2 × 50 × 220·10⁻⁶) ≈ 2,3 V. Pour que le 7809 régule, son entrée doit rester au-dessus de 11 V en permanence (9 V + 2 V de chute minimale).',
+ ['Pont de diodes : redressement double alternance.','Condensateur 220 µF : filtre, détermine l’ondulation.','7809 : régulateur 9 V.','Charge 180 Ω : 9 V / 180 Ω = 50 mA.'],
+ 'Condition : le minimum de la tension filtrée doit rester supérieur à Usortie + 2 V (tension de déchet).');
+A('26-09 · Redresseur et filtre : ondulation (220 µF)',
+ 'Le condensateur se charge à la crête de chaque alternance redressée, puis se décharge dans la charge jusqu’à l’alternance suivante. Ce cycle crée une ondulation. Sa valeur est ΔV ≈ I / (2 × f × C). Avec 50 mA, 50 Hz et 220 µF, ΔV ≈ 2,3 V. Doubler C divise l’ondulation par deux.',
+ ['Pont de diodes : redresse.','Condensateur : réservoir d’énergie.','Charge 300 Ω : consomme le courant et décharge le condensateur.'],
+ 'Ondulation ΔV = I / (2 f C). Pour réduire l’ondulation : augmenter C ou diminuer I.');
+A('26-10 · Redressement commandé à thyristor',
+ 'Le thyristor (SCR) est une diode commandée : il ne conduit qu’après avoir reçu un courant de gâchette, et seulement dans le sens anode → cathode. Il laisse passer une seule alternance, et seulement à partir de l’angle d’amorçage α fixé par le potentiomètre. Une fois amorcé, il reste passant jusqu’à ce que le courant s’annule. Plus α est grand, plus la valeur moyenne est faible.',
+ ['Thyristor : interrupteur commandé, un seul sens.','Potentiomètre : règle α.','Lampe 12 V : charge.'],
+ 'U_moy = U_max × (1 + cos α) / (2π). À α = 0 on retrouve le simple alternance ; à α = 180° la tension moyenne est nulle.');
+A('26-13 · Diviseur de tension (12 V, 10 kΩ / 5 kΩ)',
+ 'Deux résistances en série partagent la tension de la source proportionnellement à leur valeur. Le courant est I = 12 / 15 kΩ = 0,8 mA. La tension aux bornes de R2 vaut U2 = R2 × I = 5 kΩ × 0,8 mA = 4 V, soit 12 × 5 / 15. Le reste, 8 V, tombe aux bornes de R1.',
+ ['R1 = 10 kΩ : prend 8 V.','R2 = 5 kΩ : prend 4 V (tension de sortie).'],
+ 'U2 = U × R2 / (R1 + R2). Valable à vide : si on branche une charge sur R2, la tension de sortie baisse.');
+A('26-13 · Loi des mailles (12 V, 100 Ω + 200 Ω)',
+ 'La loi des mailles dit que la somme des tensions dans une boucle fermée est nulle : la tension de la source est égale à la somme des tensions des récepteurs. Ici 12 V = U1 + U2. Le courant vaut I = 12 / 300 = 40 mA, donc U1 = 100 × 0,04 = 4 V et U2 = 200 × 0,04 = 8 V. On vérifie 4 + 8 = 12 V.',
+ ['R1 = 100 Ω : 4 V.','R2 = 200 Ω : 8 V.','Source 12 V : fournit toute la tension.'],
+ 'Loi des mailles : E = U1 + U2 + … Dans une maille, on additionne les tensions en tenant compte du sens.');
+A('26-13 · LED et résistance de limitation (9 V, 470 Ω)',
+ 'Une LED ne limite pas son propre courant : au-dessus de son seuil (≈ 2 V pour une LED rouge), elle laisse passer un courant qui augmente très vite et la détruit. La résistance en série impose le courant : elle encaisse la tension restante, 9 − 2 = 7 V. Avec 470 Ω : I = 7 / 470 ≈ 15 mA, courant normal pour une LED.',
+ ['Pile 9 V : source.','Résistance 470 Ω : limite le courant.','LED rouge : tension de seuil ≈ 2 V.'],
+ 'R = (U − UF) / I. Toujours mettre une résistance en série avec une LED. Avec 100 Ω, I = 70 mA : la LED grille.');
+A('26-15 · ET : deux contacts en série',
+ 'Deux interrupteurs en série forment une seule boucle : le courant ne passe que si les deux sont fermés. C’est la fonction ET : S = A · B. La lampe n’est allumée que dans le cas A = 1 et B = 1.',
+ ['Interrupteur A et interrupteur B : entrées logiques (fermé = 1).','Lampe : sortie S (allumée = 1).'],
+ 'Table : 00→0 ; 01→0 ; 10→0 ; 11→1. Série = ET.');
+A('26-15 · OU : deux contacts en parallèle',
+ 'Deux interrupteurs en parallèle offrent deux chemins au courant : il suffit qu’un des deux soit fermé pour que la lampe s’allume. C’est la fonction OU : S = A + B.',
+ ['Interrupteur A et interrupteur B : deux chemins possibles.','Lampe : sortie S.'],
+ 'Table : 00→0 ; 01→1 ; 10→1 ; 11→1. Parallèle = OU.');
+A('26-15 · NON : contact normalement fermé',
+ 'Un contact normalement fermé (NF) laisse passer le courant au repos et le coupe quand on l’actionne. La lampe est donc allumée quand A = 0 et éteinte quand A = 1 : c’est l’inversion, S = Ā.',
+ ['Contact NF : conduit au repos.','Lampe : sortie S.'],
+ 'Table : 0→1 ; 1→0. Le NON inverse toujours l’entrée.');
+A('26-15 · Alarme S = A · (P + F)',
+ 'L’équation combine deux fonctions : P + F (OU) puis ET avec A. Les interrupteurs de porte P et de fenêtre F sont en parallèle (l’un OU l’autre). Cet ensemble est en série avec l’interrupteur d’armement A. Le buzzer ne sonne que si le système est armé (A = 1) ET qu’une ouverture est détectée (P ou F = 1).',
+ ['A : interrupteur d’armement.','P et F : contacts de porte et de fenêtre, en parallèle.','Buzzer : sortie S.'],
+ 'Du schéma à l’équation : série = ET (·), parallèle = OU (+). Les 8 combinaisons de A, P et F donnent 3 cas où le buzzer sonne.');
+A('26-15 · Auto-maintien : marche / arrêt (relais K1)',
+ 'Un appui sur S1 (marche) alimente la bobine de K1. Le contact de K1, câblé en parallèle sur S1, se ferme et maintient l’alimentation même quand on relâche S1 : c’est l’auto-maintien, le circuit « se souvient ». S0 (arrêt, normalement fermé) est en série : l’ouvrir coupe l’alimentation, K1 retombe et ne repart que sur un nouvel appui sur S1.',
+ ['S1 : bouton de marche.','S0 : bouton d’arrêt, normalement fermé.','Relais K1 : bobine + contact d’auto-maintien.','LED témoin : indique que K1 est enclenché.'],
+ 'K1 = S0 · (S1 + K1). C’est la base de toutes les commandes de moteur par contacteur. Le relais est ici une mémoire.');
+A('26-15 · Porte NON (portes logiques)',
+ 'La porte NON (inverseur) a une seule entrée A et une sortie Y = Ā. Interrupteur ouvert : l’entrée est tirée à 0 V par la 10 kΩ, la sortie passe à 1 et la LED s’allume. Interrupteur fermé : l’entrée reçoit 5 V (1), la sortie passe à 0 et la LED s’éteint.',
+ ['Interrupteur : entrée A.','10 kΩ : rappel au 0 V (entrée jamais flottante).','Porte NON : inverse le niveau.','330 Ω + LED : visualise la sortie.'],
+ 'Table : 0→1 ; 1→0.');
+A('Comparateur LM393 : détecteur de lumière',
+ 'Un comparateur compare deux tensions : si IN+ est supérieure à IN−, sa sortie est libre (haute) ; sinon elle est tirée à 0 V. Ici la LDR et la résistance de 10 kΩ forment un diviseur dont la tension dépend de la lumière ; la référence fixe est de 2,5 V. Avec beaucoup de lumière, la tension passe sous 2,5 V : la sortie est à 0 V et la LED, câblée vers le + 5 V, s’allume. Dans l’obscurité, la tension dépasse 2,5 V : la LED s’éteint.',
+ ['LDR + 10 kΩ : mesure la lumière sous forme de tension.','Référence 2,5 V : seuil de décision.','LM393 : sortie à collecteur ouvert, bascule nette.','330 Ω + LED : indication.'],
+ 'Avantage du comparateur sur le transistor seul : le seuil est précis et le basculement est net, sans zone intermédiaire.');
+A('TL431 : référence 2,5 V',
+ 'Le TL431 est une référence de tension programmable. Quand sa broche REF est reliée à la cathode K, il maintient exactement 2,5 V entre K et A et absorbe le courant nécessaire pour y arriver. La résistance de 1 kΩ fixe le courant : (12 − 2,5) / 1 000 ≈ 9,5 mA.',
+ ['TL431 : référence stable en température.','Résistance 1 kΩ : limite le courant.'],
+ 'Le TL431 se comporte comme une Zener ajustable et beaucoup plus précise. Courant minimal de fonctionnement : 1 mA.');
+A('Régulateur négatif 7905',
+ 'Le 7905 est le « miroir » du 7805 : il fournit −5 V par rapport à la masse. Sa broche d’entrée reçoit une tension négative (−12 V), la sortie reste à −5 V. La charge de 100 Ω reçoit donc 5 V avec une polarité inversée, et un courant de 50 mA.',
+ ['Alimentation 12 V à polarité inversée : donne −12 V à l’entrée.','7905 : régulateur de tension négative.','Charge 100 Ω : I = 5 / 100 = 50 mA.'],
+ 'Les séries 78xx fournissent des tensions positives, les séries 79xx des tensions négatives. On les associe pour obtenir une alimentation symétrique ± 5 V.');
+A('Lampe-série : appareil sain',
+ 'La lampe-série est un outil de sécurité : elle est placée en série entre le secteur et l’appareil à tester. Si l’appareil est sain, sa résistance est grande, il prend presque toute la tension : le courant est faible, la lampe reste éteinte ou à peine rouge. On peut alors alimenter l’appareil directement.',
+ ['Secteur 230 V.','Lampe-série 100 W : limite le courant en cas de défaut.','Appareil à tester : ici 5 kΩ, sans défaut.'],
+ 'Lampe éteinte = pas de court-circuit franc. La lampe-série protège l’installation et la personne pendant le test.');
+A('Lampe-série : appareil en court-circuit',
+ 'L’appareil a un court-circuit : sa résistance est presque nulle (2 Ω). Toute la tension se retrouve alors aux bornes de la lampe-série, qui brille à pleine puissance et limite le courant à environ 0,43 A (au lieu de plusieurs dizaines d’ampères sans elle). Aucun disjoncteur ne saute, l’appareil n’est pas détruit.',
+ ['Lampe-série : sacrifiée, elle encaisse le défaut.','Appareil : court-circuit franc (2 Ω).'],
+ 'Lampe à pleine luminosité = court-circuit. On coupe, on débranche, et on cherche le défaut hors tension.');
+A('Transformateur d’isolement 230/230 V',
+ 'Un transformateur d’isolement a le même nombre de spires au primaire et au secondaire : la tension reste 230 V, mais le secondaire est électriquement isolé du réseau et de la terre. Il n’y a donc plus de chemin de retour par le sol : toucher un seul point du circuit secondaire ne fait pas passer de courant dangereux dans le corps. Cela rend le dépannage d’appareils branchés sur secteur beaucoup plus sûr.',
+ ['Secteur 230 V : primaire.','Transformateur d’isolement : coupe le lien avec la terre.','Lampe-série : sécurité complémentaire.','Appareil : alimenté depuis le secondaire isolé.'],
+ 'Isolement ≠ protection totale : toucher les deux bornes du secondaire en même temps reste dangereux (une seule main sur le montage).');
+A('Transformateur 230/12 V',
+ 'Le rapport de transformation vaut 12 / 230 ≈ 0,052 : la tension de sortie est 19 fois plus petite. Le secondaire donne 12 V efficaces, soit environ 17 V de crête (12 × √2). La résistance de 100 Ω reçoit I = 12 / 100 = 120 mA, ce qui correspond à 1,4 W de puissance.',
+ ['Secteur 230 V : primaire.','Transformateur 230/12 V : abaisse et isole.','Résistance 100 Ω : charge.'],
+ 'Valeur efficace = valeur crête / √2. Un voltmètre en alternatif lit la valeur efficace.');
+A('Wattmètre : puissance d’une lampe',
+ 'Le wattmètre mesure à la fois la tension (en parallèle) et le courant (en série) et en déduit la puissance active P = U × I × cos φ. Pour une lampe à incandescence, qui est purement résistive, cos φ = 1 : le courant est en phase avec la tension et P = U × I = 230 V × 0,43 A ≈ 100 W.',
+ ['Secteur 230 V.','Wattmètre : mesure U et I, affiche P.','Lampe 100 W : charge résistive.'],
+ 'Pour une charge inductive (moteur), cos φ < 1 : la puissance active est plus petite que U × I (puissance apparente).');
+A('VAT : vérifier l’absence de tension',
+ 'La VAT (vérificateur d’absence de tension) est l’appareil qui garantit qu’une installation est bien hors tension avant d’y travailler. Interrupteur fermé : elle indique « tension présente ». Une fois ouvert, elle doit indiquer « absence de tension ». Le test de la VAT sur une source connue avant et après garantit qu’elle fonctionne.',
+ ['Interrupteur (disjoncteur) : coupe l’alimentation.','VAT : indique présence ou absence de tension.'],
+ 'Procédure : 1. consigner, 2. tester la VAT sur source connue, 3. vérifier l’absence de tension, 4. re-tester la VAT. Un multimètre n’est pas une VAT.');
+A('Moteur triphasé 5,5 kW (une phase)',
+ 'Un moteur triphasé est alimenté par trois phases. On étudie ici une seule phase avec 230 V. La puissance absorbée est P = √3 × U × I × cos φ avec U la tension composée (400 V). Avec P = 5,5 kW et un cos φ d’environ 0,85 : I = 5 500 / (1,73 × 400 × 0,85) ≈ 9,3 A par phase.',
+ ['Réseau 230 V par phase (tension simple).','Moteur triphasé : récepteur inductif, cos φ < 1.'],
+ 'En triphasé : P = √3 × U × I × cos φ (avec U = tension entre phases). Chaque phase porte le même courant si le système est équilibré.');
+
+const AR={
+'LED clignotante':['Le programme Arduino allume la broche D2 (HIGH = 5 V), attend, l’éteint (LOW = 0 V), attend, et recommence. La broche joue le rôle d’interrupteur : quand elle est à 5 V, un courant traverse la résistance de 330 Ω puis la LED, qui s’allume.',['Broche D2 : sortie numérique commandée par le programme.','Résistance 330 Ω : limite le courant à environ 10 mA (la broche supporte 40 mA maximum).','LED : s’allume quand D2 = HIGH.'],'pinMode(D2, OUTPUT) configure la broche en sortie ; digitalWrite() lui donne le niveau ; delay() règle la durée.'],
+'4 LED (chenillard, compteur binaire)':['Chaque LED a sa propre broche (D2 à D5) et sa propre résistance. Le programme allume les LED une par une pour un chenillard, ou affiche un nombre en binaire : D2 = 1, D3 = 2, D4 = 4, D5 = 8, ce qui permet de compter de 0 à 15.',['D2 à D5 : quatre sorties indépendantes.','4 × 330 Ω : une résistance par LED.','4 LED : affichent l’état de chaque bit.'],'4 bits donnent 2⁴ = 16 combinaisons. Une boucle for parcourt les broches.'],
+'Feu tricolore':['Trois LED (rouge, orange, vert) sont commandées par trois broches. Le programme enchaîne les phases : vert, orange, rouge, avec des durées imposées par delay(). À chaque instant, une seule LED est allumée. C’est une machine à états : le feu passe d’un état au suivant au bout d’un temps donné.',['3 broches de sortie : une par couleur.','3 résistances 330 Ω.','3 LED rouge, orange, vert.'],'Une séquence = une suite d’états + des durées. Jamais deux feux verts en même temps dans un vrai carrefour.'],
+'Bouton + LED (résistance de rappel)':['Le bouton est relié à VCC d’un côté et à l’entrée D6 de l’autre. La résistance de 10 kΩ relie D6 au GND : c’est une résistance de rappel (pull-down). Bouton relâché, D6 est tirée à 0 V (LOW). Bouton appuyé, D6 reçoit 5 V (HIGH). Le programme lit D6 avec digitalRead() et allume la LED quand le bouton est appuyé.',['Bouton : relie D6 à VCC quand il est appuyé.','10 kΩ pull-down : impose un 0 V franc au repos.','Broche D6 : entrée numérique.','LED sur D2 : sortie.'],'Sans résistance de rappel, l’entrée « flotte » et lit des valeurs au hasard.'],
+'Bouton INPUT_PULLUP + LED':['L’Arduino possède des résistances de rappel internes : avec pinMode(D6, INPUT_PULLUP) elles relient l’entrée au +5 V. Le bouton est alors câblé entre D6 et GND, sans résistance externe. Au repos D6 = HIGH ; appuyé, D6 = LOW. La logique est inversée : LOW signifie « appuyé ».',['Bouton entre D6 et GND.','Pull-up interne : remplace la résistance externe.','LED sur D2 : s’allume quand D6 = LOW.'],'INPUT_PULLUP économise un composant mais inverse la logique : bouton appuyé = LOW.'],
+'Veilleuse (photorésistance)':['La photorésistance et une résistance forment un diviseur de tension relié à l’entrée analogique A0. Le convertisseur analogique-numérique transforme la tension (0 à 5 V) en un nombre de 0 à 1023 avec analogRead(). Le programme compare ce nombre à un seuil : si la lumière est faible, il allume la LED.',['LDR + résistance : diviseur de tension.','Entrée A0 : mesure analogique sur 10 bits.','LED : s’allume sous le seuil de luminosité.'],'analogRead() renvoie 0 à 1023 (soit 5 V / 1023 ≈ 4,9 mV par pas). Le seuil se règle dans le programme.'],
+'Réglage → barre de 4 LED':['Un potentiomètre branché en diviseur de tension donne sur A0 une tension variable de 0 à 5 V. Le programme lit la valeur (0 à 1023) et la convertit en un niveau de 0 à 4 : plus on tourne, plus de LED s’allument, comme un indicateur de niveau.',['Potentiomètre : tension réglable sur A0.','4 broches de sortie.','4 LED + 4 résistances.'],'map() transforme une plage de valeurs en une autre : ici 0–1023 vers 0–4.'],
+'Buzzer (bip)':['Le buzzer est relié à une broche de sortie. Quand elle passe à 5 V, il sonne. En alternant rapidement HIGH et LOW, ou avec tone(), le programme impose la fréquence du son : plus elle est élevée, plus le son est aigu.',['Broche de sortie : commande le buzzer.','Résistance : limite le courant.','Buzzer : transforme le signal en son.'],'La hauteur du son dépend de la fréquence (440 Hz = la note la). La durée dépend du temps pendant lequel on l’émet.'],
+'Servomoteur':['Un servomoteur reçoit une impulsion toutes les 20 ms. La largeur de cette impulsion fixe l’angle : environ 1 ms donne 0°, 1,5 ms donne 90°, 2 ms donne 180°. Le servo contient un petit circuit qui compare l’angle réel à celui demandé et corrige tout seul : c’est un asservissement.',['Fil de signal : une broche de l’Arduino.','Fil rouge : alimentation 5 V.','Fil noir : GND.'],'Commande par modulation de largeur d’impulsion (MLI / PWM). Servo.write(angle) génère l’impulsion à ta place.'],
+'Radar de recul (HC-SR04 + LED)':['Le capteur à ultrasons émet une courte salve sonore sur TRIG et mesure sur ECHO le temps que met l’écho à revenir. La distance vaut d = vitesse du son × temps / 2, avec 340 m/s, soit environ d (cm) = durée (µs) / 58. Le programme allume la LED quand la distance passe sous un seuil.',['TRIG : déclenche l’émission.','ECHO : durée de l’aller-retour.','LED : alerte d’obstacle proche.'],'On divise par 2 car le son fait l’aller et le retour.'],
+'Moteur DC (transistor, PWM)':['Une broche Arduino ne peut pas fournir le courant d’un moteur : le transistor sert d’interrupteur de puissance. Le signal PWM de la broche est un signal carré dont on règle le rapport cyclique. Plus il est haut, plus le moteur reçoit de puissance moyenne, plus il tourne vite. La diode protège le transistor des surtensions de la bobine.',['Broche PWM : signal de commande.','Résistance de base : limite le courant de base.','Transistor : commute le courant du moteur.','Diode de roue libre : protège le transistor.'],'analogWrite(broche, 0 à 255) règle la vitesse : 0 = arrêt, 255 = vitesse maximale.'],
+'Détecteur de mouvement (PIR + LED)':['Le capteur PIR détecte les variations de rayonnement infrarouge, donc le mouvement d’une personne. Sa sortie passe à HIGH quand il détecte un mouvement. Le programme lit cette sortie avec digitalRead() et allume la LED.',['Capteur PIR : alimenté en 5 V, sortie numérique.','Entrée numérique : lit le capteur.','LED : indique la détection.'],'Un PIR ne détecte que les corps chauds en mouvement. Il a un délai de maintien réglable.'],
+'Thermomètre (DHT22 + LED)':['Le DHT22 mesure la température et l’humidité et envoie les valeurs sous forme numérique sur un seul fil. L’Arduino lit ces données et compare la température à un seuil : au-dessus, la LED s’allume comme un témoin de chaleur.',['DHT22 : capteur numérique température + humidité.','Broche de données : une seule broche suffit.','LED : alerte de dépassement.'],'Un capteur numérique donne directement la mesure : pas de conversion analogique à faire.'],
+'Domotique : éclairage automatique (PIR + lumière)':['Deux conditions doivent être réunies pour allumer : il y a du mouvement (PIR) ET il fait sombre (photorésistance sur A0). Le programme combine les deux avec un ET logique. On évite ainsi d’allumer en plein jour.',['PIR : détecte la présence.','LDR : mesure la lumière ambiante.','LED : représente l’éclairage.'],'if (mouvement && sombre) : le && est le ET logique du programme.'],
+'Domotique : alarme de porte (contact)':['Le contact magnétique signale l’ouverture de la porte. Le programme lit son état et déclenche l’alarme (buzzer et LED) quand la porte s’ouvre, si le système est armé.',['Contact magnétique : porte fermée ou ouverte.','Buzzer : sirène.','LED : témoin d’alarme.'],'On se sert souvent d’une résistance de rappel interne (INPUT_PULLUP) pour lire un contact.'],
+'Domotique : arrosage automatique (humidité)':['Le capteur d’humidité donne une tension qui dépend de l’eau dans le sol. Le programme lit cette valeur sur A0 et la compare à un seuil. Sol trop sec : il active la sortie qui commande la pompe ou la vanne. Sol assez humide : il l’arrête.',['Capteur d’humidité : entrée analogique A0.','Sortie : commande la pompe (via transistor).','LED : état de l’arrosage.'],'Un seuil unique peut faire clignoter la commande : on utilise souvent deux seuils (hystérésis).'],
+'Domotique : thermostat (DHT22 + chauffage)':['Le DHT22 mesure la température. Le programme compare avec la consigne : en dessous, il met le chauffage en marche ; au-dessus, il l’arrête. Pour éviter d’allumer et d’éteindre sans arrêt autour de la consigne, on prévoit une petite marge (hystérésis).',['DHT22 : mesure de température.','Sortie chauffage : commande de puissance.','LED : indique que le chauffage est actif.'],'Régulation « tout ou rien » avec hystérésis, comme un thermostat d’ambiance.'],
+'Domotique : détecteur de gaz (alarme)':['Le capteur de gaz délivre une tension qui augmente avec la concentration de gaz. L’Arduino la lit sur A0. Au-dessus du seuil de danger, le programme déclenche l’alarme sonore et lumineuse.',['Capteur de gaz : sortie analogique.','Buzzer : alarme sonore.','LED : alarme visuelle.'],'Le capteur a besoin d’un temps de préchauffage avant de donner une mesure fiable.'],
+'Domotique : lampe sur relais (basse tension)':['Une broche Arduino ne peut pas commander une lampe directement. Le transistor alimente la bobine du relais, dont le contact commande la lampe. Le relais isole électriquement la commande de la puissance. La diode de roue libre protège le transistor quand la bobine est coupée.',['Broche : signal de commande.','Transistor : alimente la bobine.','Relais : interrupteur isolé.','Diode : protège contre la surtension de la bobine.'],'La partie 230 V ne se câble jamais sur la plaque de montage : ici la lampe est en basse tension.'],
+'Domotique : vanne d’arrosage (électrovanne)':['L’électrovanne contient une bobine qui ouvre la vanne quand elle est alimentée. Comme un relais, c’est une charge inductive : un transistor la commande, une diode de roue libre protège le transistor. Le programme ouvre la vanne pour une durée donnée.',['Broche : signal de commande.','Transistor : commute le courant de la bobine.','Diode : absorbe la surtension à la coupure.','Électrovanne : ouvre ou ferme l’eau.'],'Toute bobine (moteur, relais, électrovanne) demande une diode de roue libre.']
+};
+Object.keys(AR).forEach(k=>{const v=AR[k];A('Arduino : '+k,v[0],v[1],v[2])});
+
+
+A('Exemple : LED + résistance',
+ 'C’est le montage de base de l’électronique : une pile alimente une LED à travers une résistance. Le courant sort du + de la pile, traverse la résistance, puis la LED (dans le sens passant : anode côté +), et revient au −. La LED est une diode : au-dessus de son seuil (≈ 2 V) son courant n’est plus limité par elle-même. C’est la résistance qui l’impose : I = (Upile − UF) / R. Sans résistance, la LED grille.',
+ ['Pile : source de tension.','Résistance : limite le courant dans la LED.','LED : ne conduit que dans un sens, s’allume quand elle est traversée par un courant.'],
+ 'Toujours une résistance en série avec une LED. Si la LED ne s’allume pas, vérifie le sens (anode vers le +) et que la boucle est bien fermée.');
+A('Exemple : filtre RC',
+ 'Le générateur envoie un signal sinusoïdal ; la sortie se prend aux bornes du condensateur. Le condensateur laisse mal passer les basses fréquences vers la masse (XC grand) et court-circuite de mieux en mieux les hautes fréquences (XC petit). Avec la résistance, il forme un diviseur de tension qui dépend de la fréquence : les basses fréquences passent, les hautes sont atténuées. C’est un filtre passe-bas.',
+ ['Générateur : fournit le signal d’entrée, fréquence réglable.','Résistance 1 kΩ : avec le condensateur, fixe la fréquence de coupure.','Condensateur 0,1 µF : sa réactance XC = 1 / (2π f C) diminue quand f augmente.'],
+ 'Fréquence de coupure fc = 1 / (2π R C) ≈ 1,6 kHz : à fc, la tension de sortie vaut 70 % de l’entrée (−3 dB). Au-dessus, elle chute.');
+window.explSet=A;
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+window.explHtml=function(name){
+  const e=E[name];if(!e)return'';
+  return '<details class="gd" id="rexp" style="margin:8px 0 0" open><summary>💡 Comprendre le montage</summary>'
+   +'<h3>Comment ça marche</h3><p>'+esc(e.p)+'</p>'
+   +'<h3>Rôle des composants</h3><ul>'+e.r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+   +'<div class="m" style="margin:8px 0 2px"><b>À retenir :</b> '+esc(e.k)+'</div></details>';
+};
+window.explCount=()=>Object.keys(E).length;
+window.explHas=n=>!!E[n];
+
+function slot(){
+  let w=document.getElementById('rexw');
+  if(!w){const bw=document.getElementById('bw');if(!bw)return null;
+    w=document.createElement('div');w.id='rexw';w.style.cssText='margin-top:10px';bw.insertAdjacentElement('afterend',w)}
+  return w;
+}
+function setExpl(h){const w=slot();if(w)w.innerHTML=h||''}
+window.explClear=()=>setExpl('');
+function addExpl(){
+  try{
+    if(typeof PF!=='undefined'&&PF){setExpl('');return} /* exercice de panne : on ne dévoile pas la solution */
+    const r=REAL[+document.getElementById('real').value];if(!r){setExpl('');return}
+    setExpl(explHtml(r.n));
+  }catch(e){}
+}
+const _ri=window.realInfo, _rg=window.realGo;
+window.realInfo=function(){const x=_ri.apply(this,arguments);addExpl();return x};
+window.realGo=function(){const x=_rg.apply(this,arguments);addExpl();return x};
+
+const showEx=(name,mat)=>{try{
+  const rg=document.getElementById('rg');if(!rg)return;
+  const sc=document.getElementById('rsch');if(sc)sc.innerHTML='';
+  rg.innerHTML='<b>Matériel</b> : '+mat;
+  setExpl(explHtml(name));
+}catch(e){}};
+const _ex=window.ex,_exRC=window.exRC,_pan=window.pan;
+window.ex=function(){const x=_ex.apply(this,arguments);showEx('Exemple : LED + résistance','Pile · résistance · LED');return x};
+window.exRC=function(){const x=_exRC.apply(this,arguments);showEx('Exemple : filtre RC','Générateur · résistance 1 kΩ · condensateur 0,1 µF');return x};
+window.pan=function(){const x=_pan.apply(this,arguments);setExpl('');return x};
+const _clr=window.clr,_rest=window.rest;
+if(_clr)window.clr=function(){const x=_clr.apply(this,arguments);setExpl('');return x};
+if(_rest)window.rest=function(){const x=_rest.apply(this,arguments);setExpl('');return x};
+try{window.realInfo()}catch(e){}
+})();
+
 </script>
 </body>
 </html>
