@@ -414,7 +414,7 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <div id="tw"><button id="tmb" type="button" onclick="tmT()" aria-haspopup="true" aria-expanded="false">☰ Menu : <b id="tml">Montage</b></button><div class="tabs" id="tabs"><button id="t1" class="p" onclick="tab(0)">Montage</button><button id="t2" onclick="tab(1)">Soudure</button><button id="t3" onclick="tab(2)">Oscilloscope</button><button id="t4" onclick="tab(3)">Maintenance</button><button id="t5" onclick="tab(4)">Fiches</button><button id="t6" onclick="tab(5)">Multimètre</button><button id="t7" onclick="tab(6)">Dépannage</button><button id="t8" onclick="tab(7)">Alimentation</button><button id="t9" onclick="tab(8)">Couleurs</button><button id="t10" onclick="tab(9)">Calcul</button><button id="t11" onclick="tab(10)">Logique</button><button id="t12" onclick="tab(11)">GBF</button><button id="t13" onclick="tab(12)">Sécurité</button><button id="t14" onclick="tab(13)">Fiche</button><button id="t15" onclick="tab(14)">Arduino</button><button id="t16" onclick="tab(15)">Circuit imprimé</button><button id="t17" onclick="tab(16)">Solaire</button><button id="t18" onclick="tab(17)">Analyse</button><button id="t19" onclick="tab(18)">Cours</button><button id="t20" onclick="tab(19)">Bâtiment</button></div></div>
 <div id="mont"><p class="sub" id="goal"></p>
 <div id="sdbar"><button id="sdb" type="button" onclick="sdT()" aria-pressed="false"></button><button id="smb" type="button" onclick="smT()" aria-pressed="false"></button></div>
-<div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
+<div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
 <button id="simb" class="p" onclick="simT()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">▶ Lancer la simulation</button>
 <div class="acts" style="margin-top:6px"><label style="flex:1 1 60%">Mouvement (simulation en cours) <select id="flm" onchange="FL.mode=this.value;draw()" style="width:100%;margin-top:4px"><option value="both">Courant (rouge) et électrons (bleu)</option><option value="conv">Courant conventionnel (+ vers −)</option><option value="elec">Électrons (− vers +)</option><option value="off">Aucun</option></select></label><label style="flex:1 1 35%;align-self:end"><input type="checkbox" id="flv" checked onchange="FL.volt=this.checked;draw()"> Tensions</label></div>
 <div class="acts"><label style="flex:1 1 100%;display:block">Régime de fonctionnement <select id="reg" onchange="regSet(+this.value)" style="width:100%;margin-top:4px"><option value="0">Continu (permanent)</option><option value="1">Alternatif sinusoïdal (permanent)</option><option value="2">Transitoire (mise sous tension, signal carré)</option></select></label><label id="twl" hidden style="flex:1 1 100%;display:block">Durée simulée <select id="tw" onchange="upd()" style="width:100%;margin-top:4px"><option value="0">Automatique (4 périodes du générateur)</option><option value="0.0001">0,1 ms</option><option value="0.001">1 ms</option><option value="0.01">10 ms</option><option value="0.1">100 ms</option><option value="1">1 s</option></select></label><button onclick="exRC()" style="flex:1 1 100%">Exemple : filtre RC (générateur, résistance, condensateur)</button></div><div id="wv"></div>
@@ -5123,15 +5123,73 @@ function toPng(cb){
 }
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())};
 $('beI').onclick=()=>toPng(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='montage-labotech-'+stamp()+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say2('Image PNG enregistrée.')});
+window.lbElec=()=>{try{if(!comps.some(c=>c.t!=='gnd'))return'';
+  const s=schemaSvg(null,null,true).replace('max-height:340px','max-height:100mm;max-width:100%');
+  return '<div style="margin-top:10px;break-inside:avoid;text-align:center"><div style="font-weight:700;font-size:13px;text-align:left;color:#00277e;margin-bottom:3px">Schéma électrique du montage</div><div style="border:1px solid #00277e;background:#fff">'+s+'</div></div>'}catch(e){return''}};
+window.lbPrintWhenReady=fn=>{const o=document.getElementById('fchp'),im=o?[...o.querySelectorAll('img')]:[];
+  Promise.all(im.map(i=>(i.complete&&i.naturalWidth)?Promise.resolve():new Promise(r=>{i.onload=i.onerror=()=>r()}).then(()=>i.decode?i.decode().catch(()=>{}):0)))
+   .then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(fn)};
 window.bfPdf=()=>toPng((b,cv)=>{
   const o=document.getElementById('fchp')||(()=>{const x=document.createElement('div');x.id='fchp';document.body.appendChild(x);return x})();
   const old=o.innerHTML;
-  o.innerHTML='<div style="font-family:Arial,sans-serif;padding:14mm"><h2 style="margin:0 0 4mm;color:#00277e">LABOTECH Électronique · Schéma de montage</h2><img alt="Montage" style="max-width:100%;height:auto;border:1px solid #00277e" src="'+cv.toDataURL('image/png')+'"></div>';
+  o.innerHTML='<div style="font-family:Arial,sans-serif;padding:14mm"><h2 style="margin:0 0 4mm;color:#00277e">LABOTECH Électronique · Schéma de montage</h2><img alt="Montage" style="max-width:100%;height:auto;border:1px solid #00277e" src="'+cv.toDataURL('image/png')+'">'+lbElec()+'</div>';
   const back=()=>{o.innerHTML=old;window.removeEventListener('afterprint',back)};
   window.addEventListener('afterprint',back);
-  try{window.print()}catch(e){back();say2('Impression indisponible : utilise le bouton PNG.')}
+  lbPrintWhenReady(()=>{try{window.print()}catch(e){back();say2('Impression indisponible : utilise le bouton PNG.')}});
 });
 $('beF').onclick=()=>window.bfPdf();
+
+/* ---------- Vue 3D (perspective inclinée) : aperçu, PNG et PDF ---------- */
+(()=>{
+let K=0.62,last=null;
+function tilt(cv,a){
+  const W=cv.width,H=cv.height,ky=.62,ss=[];let tot=0;
+  for(let v=0;v<H;v++){const z=1+(1/a-1)*(1-(v+.5)/H),s=1/z;ss.push(s);tot+=s*ky}
+  const pad=30,edge=16,Wo=Math.round(W+pad*2),Ho=Math.round(tot+pad*2+edge+14);
+  const o=document.createElement('canvas');o.width=Wo;o.height=Ho;const g=o.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,Wo,Ho);
+  const gr=g.createLinearGradient(0,0,0,Ho);gr.addColorStop(0,'#eef3f9');gr.addColorStop(1,'#cfd9e6');g.fillStyle=gr;g.fillRect(0,0,Wo,Ho);
+  let y=pad;const cx=Wo/2,bw=W;
+  /* ombre */
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(cx,pad+tot+edge+6,bw*.52,9,0,0,7);g.fill();
+  /* tranche épaisse sous la plaque */
+  g.fillStyle='#14442f';g.fillRect(cx-bw/2,pad+tot,bw,edge);
+  g.fillStyle='#0d2e20';g.fillRect(cx-bw/2,pad+tot+edge-4,bw,4);
+  /* plaque : une bande par ligne source, élargie selon la profondeur */
+  for(let v=0;v<H;v++){const s=ss[v],w=W*s,h=s*ky;
+    g.drawImage(cv,0,v,W,1,cx-w/2,y,w,h+1);y+=h}
+  /* bords latéraux et liseré */
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();g.moveTo(cx-W*a/2,pad);g.lineTo(cx+W*a/2,pad);g.stroke();
+  g.strokeStyle='#0d2e20';g.lineWidth=2;g.beginPath();g.moveTo(cx-W*a/2,pad);g.lineTo(cx-bw/2,pad+tot);g.moveTo(cx+W*a/2,pad);g.lineTo(cx+bw/2,pad+tot);g.stroke();
+  return o;
+}
+const m=document.createElement('div');m.id='v3m';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vue 3D');
+m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto';
+m.innerHTML='<div style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;width:100%;max-width:720px;margin:auto"><h2 style="margin:0 0 8px;font-size:18px;color:var(--acc)">🧊 Vue 3D de la plaque</h2><div id="v3i" style="text-align:center;min-height:120px"></div><label style="display:block;margin:10px 0 2px;font-weight:600;font-size:13px">Inclinaison <input type="range" id="v3k" min="35" max="90" value="62" style="width:100%"></label><div class="m" style="font-size:12px">Vers la gauche : plus incliné. Vers la droite : vue de dessus.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="v3x" style="flex:1 1 30%;padding:11px 8px;font-weight:700">Fermer</button><button type="button" id="v3p" style="flex:1 1 30%;padding:11px 8px;font-weight:700">🖼 PNG</button><button type="button" id="v3f" class="p" style="flex:1 1 30%;padding:11px 8px;font-weight:700">🖨 PDF</button></div></div>';
+const st=document.createElement('style');st.textContent='@media print{#v3m{display:none!important}}';document.head.appendChild(st);
+document.body.appendChild(m);
+const g=id=>document.getElementById(id);
+let src=null;
+function render(){if(!src)return;last=tilt(src,K);
+  g('v3i').innerHTML='';last.style.cssText='max-width:100%;height:auto;border-radius:8px';g('v3i').appendChild(last)}
+g('be3').onclick=()=>{
+  g('v3i').textContent='Préparation de la vue 3D…';m.hidden=false;
+  toPng((b,cv)=>{src=cv;render()});
+};
+g('v3k').oninput=()=>{K=+g('v3k').value/100;render()};
+g('v3x').onclick=()=>{m.hidden=true};
+m.addEventListener('click',e=>{if(e.target===m)m.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)m.hidden=true});
+g('v3p').onclick=()=>{if(!last)return;last.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='montage-3d-'+stamp()+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say2('Image 3D enregistrée.')},'image/png')};
+g('v3f').onclick=()=>{if(!last)return;
+  const o=document.getElementById('fchp')||(()=>{const x=document.createElement('div');x.id='fchp';document.body.appendChild(x);return x})();
+  const old=o.innerHTML;
+  o.innerHTML='<div style="font-family:Arial,sans-serif;padding:14mm"><h2 style="margin:0 0 4mm;color:#00277e">LABOTECH Électronique · Vue 3D du montage</h2><img alt="Vue 3D du montage" style="max-width:100%;height:auto;border:1px solid #00277e" src="'+last.toDataURL('image/png')+'"></div>';
+  const back=()=>{o.innerHTML=old;window.removeEventListener('afterprint',back)};
+  window.addEventListener('afterprint',back);
+  lbPrintWhenReady(()=>{try{window.print()}catch(e){back();say2('Impression indisponible : utilise le bouton PNG.')}});
+};
+})();
 /* ---------- Devis en GNF ---------- */
 (()=>{
 const LP='electrolab:prix',LD='electrolab:devis';
@@ -5213,7 +5271,7 @@ g('dvG').onclick=()=>{
   const back=()=>{o.innerHTML=old;window.removeEventListener('afterprint',back)};
   window.addEventListener('afterprint',back);
   close();
-  try{window.print()}catch(e){back();m.hidden=false;say2('Impression indisponible ici.')}
+  lbPrintWhenReady(()=>{try{window.print()}catch(e){back();m.hidden=false;say2('Impression indisponible ici.')}})
 };
 })();
 /* ---------- Rapport de TP (PDF) ---------- */
@@ -5263,7 +5321,7 @@ function html(img){
 <div style="text-align:center;font-size:15px;font-weight:700;margin-bottom:8px">${E(T.titre)||'TP d’électronique — montage sur plaque'}</div>
 <table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="${th};width:20%">Élève</th><td style="${td}">${E(T.nom)||'&nbsp;'}</td><th style="${th};width:14%">Classe</th><td style="${td}">${E(T.cls)||'&nbsp;'}</td></tr><tr><th style="${th}">Date</th><td style="${td}" colspan="3">${ds}</td></tr></table>
 ${H('1. Objectif du TP')}${box(goal,10)}
-${H('2. Schéma du montage')}<div style="text-align:center"><img alt="Schéma du montage" src="${img}" style="max-width:100%;max-height:105mm;border:1px solid #00277e"></div><div style="font-size:11px;color:#444;margin-top:3px">${wires.length} liaison(s) · ${comps.filter(c=>c.t!=='gnd').length} composant(s)</div>${window.lbQRh||''}
+${H('2. Schéma du montage')}<div style="text-align:center"><img alt="Schéma du montage" src="${img}" style="max-width:100%;max-height:105mm;border:1px solid #00277e">${window.lbElec?window.lbElec():''}</div><div style="font-size:11px;color:#444;margin-top:3px">${wires.length} liaison(s) · ${comps.filter(c=>c.t!=='gnd').length} composant(s)</div>${window.lbQRh||''}
 <div style="break-inside:avoid">${H('3. Nomenclature')}<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="${th};width:18%">Repère</th><th style="${th}">Désignation</th><th style="${th};width:20%">Valeur</th><th style="${th};width:9%;text-align:center">Qté</th></tr>${nrows||`<tr><td style="${td}" colspan="4">Aucun composant</td></tr>`}</table></div>
 ${sim?'<div style="break-inside:avoid">'+H('4. Résultats de la simulation')+sim+'</div>':''}
 ${H((sim?'5':'4')+'. Observations et mesures')}${box(T.obs,28)}
@@ -5296,7 +5354,7 @@ g('tpG').onclick=()=>{
     const back=()=>{o.innerHTML=old;window.removeEventListener('afterprint',back)};
     window.addEventListener('afterprint',back);
     close();
-    try{window.print()}catch(e){back();m.hidden=false;g('tpM').textContent='Impression indisponible ici : utilise le bouton PNG.'}
+    lbPrintWhenReady(()=>{try{window.print()}catch(e){back();m.hidden=false;g('tpM').textContent='Impression indisponible ici : utilise le bouton PNG.'}})
   });
 };
 })();
