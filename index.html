@@ -414,7 +414,7 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <div id="tw"><button id="tmb" type="button" onclick="tmT()" aria-haspopup="true" aria-expanded="false">☰ Menu : <b id="tml">Montage</b></button><div class="tabs" id="tabs"><button id="t1" class="p" onclick="tab(0)">Montage</button><button id="t2" onclick="tab(1)">Soudure</button><button id="t3" onclick="tab(2)">Oscilloscope</button><button id="t4" onclick="tab(3)">Maintenance</button><button id="t5" onclick="tab(4)">Fiches</button><button id="t6" onclick="tab(5)">Multimètre</button><button id="t7" onclick="tab(6)">Dépannage</button><button id="t8" onclick="tab(7)">Alimentation</button><button id="t9" onclick="tab(8)">Couleurs</button><button id="t10" onclick="tab(9)">Calcul</button><button id="t11" onclick="tab(10)">Logique</button><button id="t12" onclick="tab(11)">GBF</button><button id="t13" onclick="tab(12)">Sécurité</button><button id="t14" onclick="tab(13)">Fiche</button><button id="t15" onclick="tab(14)">Arduino</button><button id="t16" onclick="tab(15)">Circuit imprimé</button><button id="t17" onclick="tab(16)">Solaire</button><button id="t18" onclick="tab(17)">Analyse</button><button id="t19" onclick="tab(18)">Cours</button><button id="t20" onclick="tab(19)">Bâtiment</button></div></div>
 <div id="mont"><p class="sub" id="goal"></p>
 <div id="sdbar"><button id="sdb" type="button" onclick="sdT()" aria-pressed="false"></button><button id="smb" type="button" onclick="smT()" aria-pressed="false"></button></div>
-<div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
+<div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button><button type="button" id="be3d" title="Plaque en 3D : tourne et zoome avec le doigt">🌐 3D tournable</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
 <button id="simb" class="p" onclick="simT()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">▶ Lancer la simulation</button>
 <div class="acts" style="margin-top:6px"><label style="flex:1 1 60%">Mouvement (simulation en cours) <select id="flm" onchange="FL.mode=this.value;draw()" style="width:100%;margin-top:4px"><option value="both">Courant (rouge) et électrons (bleu)</option><option value="conv">Courant conventionnel (+ vers −)</option><option value="elec">Électrons (− vers +)</option><option value="off">Aucun</option></select></label><label style="flex:1 1 35%;align-self:end"><input type="checkbox" id="flv" checked onchange="FL.volt=this.checked;draw()"> Tensions</label></div>
 <div class="acts"><label style="flex:1 1 100%;display:block">Régime de fonctionnement <select id="reg" onchange="regSet(+this.value)" style="width:100%;margin-top:4px"><option value="0">Continu (permanent)</option><option value="1">Alternatif sinusoïdal (permanent)</option><option value="2">Transitoire (mise sous tension, signal carré)</option></select></label><label id="twl" hidden style="flex:1 1 100%;display:block">Durée simulée <select id="tw" onchange="upd()" style="width:100%;margin-top:4px"><option value="0">Automatique (4 périodes du générateur)</option><option value="0.0001">0,1 ms</option><option value="0.001">1 ms</option><option value="0.01">10 ms</option><option value="0.1">100 ms</option><option value="1">1 s</option></select></label><button onclick="exRC()" style="flex:1 1 100%">Exemple : filtre RC (générateur, résistance, condensateur)</button></div><div id="wv"></div>
@@ -5112,7 +5112,7 @@ function exportData(){
   let inner=SVGB.innerHTML.replace(/<rect[^>]*stroke="#ffe27a"[^>]*stroke-dasharray="[^"]*"[^>]*\/>/g,'').replace(/var\((--[a-zA-Z0-9-]+)\)/g,(m,n)=>(root.getPropertyValue(n)||'#888').trim());
   const foot=26,H=h+foot,d=new Date(),ds=d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const xml=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x0} ${y0} ${w} ${H}" width="${Math.round(w*2)}" height="${Math.round(H*2)}" font-family="Inter,Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${w}" height="${H}" fill="#2f7a5e"/>${inner}<rect x="${x0}" y="${y0+h}" width="${w}" height="${foot}" fill="#00277e"/><text x="${x0+10}" y="${y0+h+17}" font-size="11" font-weight="700" fill="#fff">LABOTECH Électronique · Montage</text><text x="${x0+w-10}" y="${y0+h+17}" font-size="10" text-anchor="end" fill="#ffe27a">${ds}</text></svg>`;
-  return {xml,W:Math.round(w*2),H:Math.round(H*2)};
+  return {xml,W:Math.round(w*2),H:Math.round(H*2),x0,y0,w,h};
 }
 function toPng(cb){
   let d;try{d=exportData()}catch(e){say2('Export impossible.');return}
@@ -5138,6 +5138,91 @@ window.bfPdf=()=>toPng((b,cv)=>{
   lbPrintWhenReady(()=>{try{window.print()}catch(e){back();say2('Impression indisponible : utilise le bouton PNG.')}});
 });
 $('beF').onclick=()=>window.bfPdf();
+
+/* ---------- 3D tournable : moteur canvas léger (aucune bibliothèque) ---------- */
+(()=>{
+const SC=2,st={yaw:-.5,pit:.95,zoom:1};let D=null,IMG=null,cur=null,raf=0;
+const hh=c=>/bat|pile/i.test(c.t)?22:/gnd|mass/i.test(c.t)?6:/sw|inter/i.test(c.t)?14:12;
+const m=document.createElement('div');m.id='v3d';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vue 3D tournable');
+m.style.cssText='position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto';
+m.innerHTML='<div style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;width:100%;max-width:720px;margin:auto"><h2 style="margin:0 0 8px;font-size:18px;color:var(--acc)">🌐 Montage en 3D</h2><canvas id="v3dc" width="720" height="540" style="width:100%;height:auto;border-radius:8px;touch-action:none;cursor:grab;display:block;background:#dfe7f1"></canvas><div class="m" style="font-size:12px;margin-top:6px">Glisse pour tourner · pince ou curseur pour zoomer</div><label style="display:block;margin:6px 0 0;font-weight:600;font-size:13px">Zoom <input type="range" id="v3dz" min="60" max="220" value="100" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="v3dx" style="flex:1 1 22%;padding:11px 6px;font-weight:700">Fermer</button><button type="button" id="v3dr" style="flex:1 1 22%;padding:11px 6px;font-weight:700">↺ Vue</button><button type="button" id="v3dn" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖼 PNG</button><button type="button" id="v3df" class="p" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖨 PDF</button></div></div>';
+const sty=document.createElement('style');sty.textContent='@media print{#v3d{display:none!important}}';document.head.appendChild(sty);
+document.body.appendChild(m);
+const $$=id=>document.getElementById(id),cv=$$('v3dc');
+function tri(g,s0,s1,s2,d0,d1,d2){
+  const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*.7,p[1]+dy/l*.7]};
+  const a=ex(d0),b=ex(d1),c=ex(d2);
+  const ux=s1[0]-s0[0],uy=s1[1]-s0[1],vx=s2[0]-s0[0],vy=s2[1]-s0[1],det=ux*vy-uy*vx;if(Math.abs(det)<1e-9)return;
+  const px=d1[0]-d0[0],py=d1[1]-d0[1],qx=d2[0]-d0[0],qy=d2[1]-d0[1];
+  const A=(px*vy-qx*uy)/det,B=(-px*vx+qx*ux)/det,C=(py*vy-qy*uy)/det,Dd=(-py*vx+qy*ux)/det;
+  const tx=d0[0]-A*s0[0]-B*s0[1],ty=d0[1]-C*s0[0]-Dd*s0[1];
+  g.save();g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.closePath();g.clip();
+  g.setTransform(A,C,B,Dd,tx,ty);g.drawImage(IMG,0,0);g.restore();
+}
+function render(c,hq){
+  const g=c.getContext('2d'),Wc=c.width,Hc=c.height;g.setTransform(1,0,0,1,0,0);
+  const bg=g.createLinearGradient(0,0,0,Hc);bg.addColorStop(0,'#f3f7fc');bg.addColorStop(1,'#c9d5e4');g.fillStyle=bg;g.fillRect(0,0,Wc,Hc);
+  if(!D||!IMG)return;
+  const R=Math.hypot(D.w,D.h),k=.9*Wc/R*st.zoom,Dist=1.6*R,cyS=Hc*.52,ox=D.x0+D.w/2,oz=D.y0+D.h/2;
+  const cs=Math.cos(st.yaw),sn=Math.sin(st.yaw),cp=Math.cos(st.pit),sp=Math.sin(st.pit);
+  const P=(px,py,y)=>{const X=px-ox,Z=py-oz,x1=X*cs+Z*sn,z1=-X*sn+Z*cs,up=-z1*sp+y*cp,dep=Dist-(z1*cp+y*sp),s=Dist/dep;return[Wc/2+x1*k*s,cyS-up*k*s,dep]};
+  const im=(px,py)=>[(px-D.x0)*SC,(py-D.y0)*SC];
+  const poly=(pts,fill)=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=fill;g.fill()};
+  const tex=(c4,y,nu,nv)=>{const bl=(u,v)=>{const t=[c4[0][0]*(1-u)*(1-v)+c4[1][0]*u*(1-v)+c4[2][0]*u*v+c4[3][0]*(1-u)*v,c4[0][1]*(1-u)*(1-v)+c4[1][1]*u*(1-v)+c4[2][1]*u*v+c4[3][1]*(1-u)*v];return t};
+    const pr=[],sr=[];for(let j=0;j<=nv;j++){pr[j]=[];sr[j]=[];for(let i=0;i<=nu;i++){const t=bl(i/nu,j/nv);pr[j][i]=P(t[0],t[1],y);sr[j][i]=im(t[0],t[1])}}
+    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){tri(g,sr[j][i],sr[j][i+1],sr[j+1][i+1],pr[j][i],pr[j][i+1],pr[j+1][i+1]);tri(g,sr[j][i],sr[j+1][i+1],sr[j+1][i],pr[j][i],pr[j+1][i+1],pr[j+1][i])}};
+  const sides=(c4,y0,y1,cols)=>{const f=[];for(let i=0;i<4;i++){const a=c4[i],b=c4[(i+1)%4],q=[P(a[0],a[1],y0),P(b[0],b[1],y0),P(b[0],b[1],y1),P(a[0],a[1],y1)];f.push({q,d:(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4,c:cols[i]})}
+    f.sort((u,v)=>v.d-u.d).forEach(s=>{poly(s.q,s.c);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke()})};
+  const T=Math.max(8,R*.03),N=hq?18:8;
+  const pl=[[D.x0,D.y0],[D.x0+D.w,D.y0],[D.x0+D.w,D.y0+D.h],[D.x0,D.y0+D.h]];
+  /* ombre portée sur le sol */
+  poly(pl.map(q=>P(q[0]+T*1.2,q[1]+T*1.2,-T)),'rgba(0,0,0,.18)');
+  sides(pl,-T,0,['#14442f','#0f3624','#0d2e20','#12402b']);
+  tex(pl,0,N,N);
+  /* composants : blocs surélevés, face supérieure texturée */
+  const L=[];(comps||[]).forEach(c=>{try{const h=hh(c),H=HT(c),c4=[[12,-17],[68,-17],[68,H+17],[12,H+17]].map(([a,b])=>{const q=rotP(c,a,b);return[c.x+q[0],c.y+q[1]]});L.push({c,h,c4,d:P(c.x,c.y,h/2)[2]})}catch(e){}});
+  L.forEach(o=>poly(o.c4.map(q=>P(q[0]+4,q[1]+5,.3)),'rgba(0,0,0,.28)'));
+  L.sort((a,b)=>b.d-a.d).forEach(o=>{sides(o.c4,0,o.h,['#3b434d','#2c333b','#242a31','#333a43']);tex(o.c4,o.h,hq?4:2,hq?4:2)});
+}
+function draw(hq){render(cv,hq)}
+function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw(false)})}
+function open(){
+  $$('v3dz').value=Math.round(st.zoom*100);m.hidden=false;draw(false);
+  try{D=exportData()}catch(e){say2('Export impossible.');m.hidden=true;return}
+  const img=new Image(),url=URL.createObjectURL(new Blob([D.xml],{type:'image/svg+xml;charset=utf-8'}));
+  img.onload=()=>{const t=document.createElement('canvas');t.width=D.W;t.height=D.H;t.getContext('2d').drawImage(img,0,0,D.W,D.H);URL.revokeObjectURL(url);IMG=t;draw(true)};
+  img.onerror=()=>{URL.revokeObjectURL(url);say2('Vue 3D impossible dans ce navigateur.')};
+  img.src=url;
+}
+$$('be3d').onclick=open;
+$$('v3dx').onclick=()=>{m.hidden=true};
+m.addEventListener('click',e=>{if(e.target===m)m.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)m.hidden=true});
+$$('v3dr').onclick=()=>{st.yaw=-.5;st.pit=.95;st.zoom=1;$$('v3dz').value=100;draw(true)};
+$$('v3dz').oninput=()=>{st.zoom=+$$('v3dz').value/100;draw(false)};
+$$('v3dz').onchange=()=>draw(true);
+/* gestes : 1 doigt = tourner, 2 doigts = zoomer */
+const ptr=new Map();let d0=0,z0=1;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const a=[...ptr.values()];d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);z0=st.zoom}cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+  if(ptr.size===1){st.yaw+=(e.clientX-o[0])*.01;st.pit=Math.max(.26,Math.min(1.5708,st.pit+(e.clientY-o[1])*.006))}
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(d0>0){st.zoom=Math.max(.6,Math.min(2.2,z0*d/d0));$$('v3dz').value=Math.round(st.zoom*100)}}
+  sched()});
+const up=e=>{ptr.delete(e.pointerId);cv.style.cursor='grab';if(!ptr.size)draw(true)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(.6,Math.min(2.2,st.zoom*(e.deltaY<0?1.08:.93)));$$('v3dz').value=Math.round(st.zoom*100);sched()},{passive:false});
+function big(){const c=document.createElement('canvas');c.width=1400;c.height=1050;render(c,true);return c}
+$$('v3dn').onclick=()=>{if(!IMG)return;big().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='montage-3d-tournable-'+stamp()+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say2('Image 3D enregistrée.')},'image/png')};
+$$('v3df').onclick=()=>{if(!IMG)return;
+  const o=document.getElementById('fchp')||(()=>{const x=document.createElement('div');x.id='fchp';document.body.appendChild(x);return x})();
+  const old=o.innerHTML;
+  o.innerHTML='<div style="font-family:Arial,sans-serif;padding:14mm"><h2 style="margin:0 0 4mm;color:#00277e">LABOTECH Électronique · Montage en 3D</h2><img alt="Montage en 3D" style="max-width:100%;height:auto;border:1px solid #00277e" src="'+big().toDataURL('image/png')+'">'+lbElec()+'</div>';
+  const back=()=>{o.innerHTML=old;window.removeEventListener('afterprint',back)};
+  window.addEventListener('afterprint',back);
+  lbPrintWhenReady(()=>{try{window.print()}catch(e){back();say2('Impression indisponible : utilise le bouton PNG.')}});
+};
+})();
 
 /* ---------- Vue 3D (perspective inclinée) : aperçu, PNG et PDF ---------- */
 (()=>{
