@@ -2036,6 +2036,12 @@ function sym1(c){
 }
 const GR=`<linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/><stop offset=".7" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient><linearGradient id="gMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".45" stop-color="#b9c0c5"/><stop offset="1" stop-color="#6d767c"/></linearGradient><radialGradient id="gDm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>`;
 
+/* ===== Écrans : police de chiffres 5×7 (pixels), chiffres 7 segments, valeurs mesurées ===== */
+const G57={'0':'01110 10001 10011 10101 11001 10001 01110','1':'00100 01100 00100 00100 00100 00100 01110','2':'01110 10001 00001 00010 00100 01000 11111','3':'11110 00001 00001 01110 00001 00001 11110','4':'00010 00110 01010 10010 11111 00010 00010','5':'11111 10000 11110 00001 00001 10001 01110','6':'00110 01000 10000 11110 10001 10001 01110','7':'11111 00001 00010 00100 01000 01000 01000','8':'01110 10001 10001 01110 10001 10001 01110','9':'01110 10001 10001 01111 00001 00010 01100','.':'00000 00000 00000 00000 00000 01100 01100','=':'00000 00000 11111 00000 11111 00000 00000','-':'00000 00000 00000 11111 00000 00000 00000','U':'10001 10001 10001 10001 10001 10001 01110','I':'01110 00100 00100 00100 00100 00100 01110','V':'10001 10001 10001 10001 10001 01010 00100','A':'01110 10001 10001 11111 10001 10001 10001','m':'00000 00000 11010 10101 10101 10101 10101'};
+function g57(t,x,y,pw,ph,adv){const o=[];let cx=x;for(const ch of String(t)){const gl=G57[ch];if(gl)gl.split(' ').forEach((row,r)=>{for(let q=0;q<5;q++)if(row[q]==='1')o.push([cx+q*pw,y+r*ph,pw,ph])});cx+=adv}return o}
+const SEGR=[['a',31,-17,18,3.6],['b',49.4,-13.5,3.6,12],['c',49.4,1.5,3.6,12],['d',31,13.4,18,3.6],['e',27,1.5,3.6,12],['f',27,-13.5,3.6,12],['g',31,-1.8,18,3.6]];
+const SEGD={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg'};
+function dspVals(c){const I=Math.abs(c.I||0),V=Math.abs(c.V||0);return{I:I,V:V,vs:V<10?V.toFixed(2):V.toFixed(1),is:I<1?(I*1000).toFixed(1):I.toFixed(2),iu:I<1?'mA':'A'}}
 /* ===== Aspect réel : disjoncteur, encodeur, afficheurs, capteurs… ===== */
 var RKU=0;
 function rkKind(c){const n=(c&&c.n)||'';
@@ -2085,26 +2091,26 @@ function symReal(c,noLab){
    +GL(24,-16,32,32,3);
   lab=p?'appuyé':'relâché';
  }else if(k==='seg'){
-  const on=g>0&&!c.burn,A=on?'#ff3b30':'#4a1c1c',O='#4a1c1c';
+  const on=g>0&&!c.burn,O='#4a1c1c',dgt=on?Math.floor(Date.now()/1000)%10:-1,mk=SEGD[dgt]||'';
   s=sh(40)+L(0,22)+L(58,80)+R(22,-23,36,46,3,'#17191c',' stroke="#000"')+R(24,-21,32,42,2,'#222629')
-   +(on?`<ellipse cx="40" cy="-15" rx="16" ry="7" fill="#ff3b30" opacity="${(g*.5).toFixed(2)}"/>`:'')
-   +R(31,-17,18,3.6,1.5,A)+R(31,-1.8,18,3.6,1.5,O)+R(31,13.4,18,3.6,1.5,O)
-   +R(27,-13.5,3.6,12,1.5,O)+R(27,1.5,3.6,12,1.5,O)+R(49.4,-13.5,3.6,12,1.5,O)+R(49.4,1.5,3.6,12,1.5,O)
+   +(on?`<ellipse cx="40" cy="0" rx="17" ry="20" fill="#ff3b30" opacity="${(g*.22).toFixed(2)}"/>`:'')
+   +SEGR.map(a=>R(a[1],a[2],a[3],a[4],1.5,mk.indexOf(a[0])>=0?'#ff3b30':O)).join('')
    +`<circle cx="54.5" cy="16" r="1.9" fill="${O}"/>`+GL(22,-23,36,46,3);
-  lab=c.burn?'grillé':on?'segment a allumé':'éteint';
+  lab=c.burn?'grillé':on?'chiffres 0 à 9':'éteint';
  }else if(k==='lcd'){
   const on=g>0&&!c.burn,bl=c.col||'#8be9ff';
   let cells='',pads='';
   for(let r=0;r<2;r++)for(let i=0;i<16;i++)cells+=`<rect x="${(14.6+i*3.3).toFixed(1)}" y="${r?-.8:-8.6}" width="2.8" height="5.4" fill="#0a2a4a" opacity="${on?.38:.14}"/>`;
   for(let i=0;i<16;i++)pads+=`<rect x="${(14+i*3.4).toFixed(1)}" y="13" width="1.8" height="3.5" fill="#d4a24a"/>`;
+  let dtx='';if(on){const v=dspVals(c);let dd='';[['U='+v.vs+'V',-8.6],['I='+v.is+v.iu,-.8]].forEach(a=>g57(a[0],14.6,a[1],.56,.77,3.3).forEach(p=>{dd+='M'+p[0].toFixed(2)+' '+p[1].toFixed(2)+'h'+p[2]+'v'+p[3]+'h-'+p[2]+'z'}));dtx='<path d="'+dd+'" fill="#0a2a4a"/>'}
   s=sh(70)+L(0,6)+L(74,80)+R(6,-19,68,38,3,'#1f6b3a',' stroke="#0d3b1f"')+pads
    +R(11,-14,58,24,2,'#101214')+R(13,-12,54,20,1.5,on?bl:'#8aa08f')
    +(on?`<rect x="13" y="-12" width="54" height="20" rx="1.5" fill="#fff" opacity=".25"/><ellipse cx="40" cy="-2" rx="40" ry="20" fill="${bl}" opacity="${(g*.35).toFixed(2)}"/>`:'')
-   +cells+'<circle cx="9" cy="-15.5" r="1.4" fill="#d4a24a"/><circle cx="71" cy="-15.5" r="1.4" fill="#d4a24a"/>'+GL(6,-19,68,38,3);
+   +cells+dtx+'<circle cx="9" cy="-15.5" r="1.4" fill="#d4a24a"/><circle cx="71" cy="-15.5" r="1.4" fill="#d4a24a"/>'+GL(6,-19,68,38,3);
   lab=c.burn?'grillé':on?'rétroéclairé':'éteint';
  }else if(k==='oled'){
   const gg=c.burn?0:Math.min(1,I*I*(c.Rb||165)/(c.Pn||.066)),t=c.tint||'#c9f0ff';
-  let px='';if(gg>.03)[[19,-9,18],[19,-4.5,28],[19,0,12],[44,-9,14],[34,0,20]].forEach(a=>{px+=`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="2.6" fill="${t}" opacity="${Math.min(1,.3+gg*.7).toFixed(2)}"/>`});
+  let px='';if(gg>.03){const v=dspVals(c);let dd='';g57(v.vs+'V',19.5,-11,1.2,1.2,7.2).concat(g57(v.is+v.iu,19.5,-0.5,.9,.9,5.4)).forEach(p=>{dd+='M'+p[0].toFixed(2)+' '+p[1].toFixed(2)+'h'+p[2]+'v'+p[3]+'h-'+p[2]+'z'});px='<path d="'+dd+'" fill="'+t+'" opacity="'+Math.min(1,.4+gg*.6).toFixed(2)+'"/>'}
   s=sh(56)+L(0,12)+L(68,80)+R(12,-17,56,34,3,'#1d3f93',' stroke="#0b1d4d"')+R(16,-13,48,22,2,'#050507')
    +(gg>.03?`<rect x="16" y="-13" width="48" height="22" rx="2" fill="${t}" opacity="${(gg*.18).toFixed(2)}"/>`:'')+px
    +[28,34,40,46].map(x=>`<rect x="${x}" y="11.5" width="3" height="3.6" fill="#d4a24a"/>`).join('')+GL(12,-17,56,34,3);
@@ -5611,6 +5617,13 @@ function render(c,hq){
   const bad=q=>q[1]>q[0]*1.25&&q[1]>q[2]*1.05;
   (comps||[]).forEach(c=>{try{
     const w=(x,y)=>{const q=rotP(c,x,y);return[c.x+q[0],c.y+q[1]]},H=HT(c),vpf=vp(c),lpf=vpf?null:lp(c);
+    {const kdp=rkKind(c);
+    if(/^(seg|lcd|oled)$/.test(kdp)){
+      const fp=kdp==='seg'?[22,-23,58,23]:kdp==='lcd'?[6,-19,74,19]:[12,-17,68,17],hd=kdp==='oled'?4.6:8;
+      const c4=[[fp[0],fp[1]],[fp[2],fp[1]],[fp[2],fp[3]],[fp[0],fp[3]]].map(q=>w(q[0],q[1])),mc=[(c4[0][0]+c4[2][0])/2,(c4[0][1]+c4[2][1])/2];
+      items.push({k:'b',c,h:hd,c4,w,z0:lift,cc:[30,34,40],tex:false,dsp:kdp,d:P(mc[0],mc[1],lift+hd/2)[2]});
+      for(let i=0;i<NPn(c);i++){const q=tp(c,i),lc=pl(c,i),t=w(lc[0]<40?fp[0]:fp[2],lc[1]);items.push({k:'p',q,t,top:lift+2,d:P(q[0],q[1],1)[2]})}
+      return}}
     if(vpf){
       const cen=w(40,H/2),zr=Math.max(...vpf.pts.map(q=>q[1])),hmax=vpf.pts[vpf.pts.length-1][0]||Math.max(...vpf.pts.map(q=>q[0]));
       let cc=ac.get(c);if(!cc){cc=vpf.dark?[30,34,40]:smp(cen[0],cen[1]);if(bad(cc))cc=[150,155,160];ac.set(c,cc)}
@@ -5687,6 +5700,58 @@ function render(c,hq){
     const top=pts[pts.length-1];if(top[1]>.5){const Q=[];for(let f=0;f<F;f++)Q.push(pt(top,f/F*6.2832));fs.push({Q,d:P(o.cx,o.cy,lift+top[0])[2]-.01,c:shade(cc,o.dark?1.5:1.12)})}
     fs.sort((u,v)=>v.d-u.d).forEach(f=>{poly(f.Q,f.c);g.strokeStyle=f.c;g.lineWidth=.6;g.stroke()});
     if(o.mark){const a=P(o.cx,o.cy,lift+pts[pts.length-1][0]+.3),b=P(o.cx+6.2,o.cy,lift+pts[pts.length-1][0]+.3);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineWidth=Math.max(1.5,2*k*(Dist/a[2]));g.lineCap='round';g.strokeStyle='#f4f6f8';g.stroke()}};
+  /* écrans en relief : afficheur 7 segments, LCD 16×2, OLED — chiffres extrudés qui s'allument */
+  const hx=q=>{q=String(q||'#8be9ff').replace('#','');if(q.length===3)q=q.split('').map(h=>h+h).join('');const n=parseInt(q,16)||0;return[(n>>16)&255,(n>>8)&255,n&255]};
+  const drawD=o=>{
+    const c=o.c,w=o.w,kk=o.dsp,z0=lift,I=Math.abs(c.I||0),gl=SIMON&&c.on?Math.min(1,I/0.02):0;
+    const rgba=(a,al)=>'rgba('+a[0]+','+a[1]+','+a[2]+','+al+')';
+    const W=(x,y,z)=>{const q=w(x,y);return P(q[0],q[1],z)};
+    const flat=(x0,y0,x1,y1,z,fill)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(q=>W(q[0],q[1],z)),fill);
+    const drawB=b=>{const cs=[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]],fs=[];
+      for(let i=0;i<4;i++){const a=cs[i],e=cs[(i+1)%4],q=[W(a[0],a[1],b.za),W(e[0],e[1],b.za),W(e[0],e[1],b.zb),W(a[0],a[1],b.zb)];
+        fs.push({q,d:(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4,c:shade(b.side,[.8,.55,.45,.65][i])})}
+      fs.sort((u,v)=>v.d-u.d).forEach(f=>{poly(f.q,f.c);g.strokeStyle=f.c;g.lineWidth=.5;g.stroke()});
+      poly(cs.map(q=>W(q[0],q[1],b.zb)),shade(b.top,1))};
+    const lay=(x0,y0,x1,y1,za,zb,top,side)=>drawB({x0,y0,x1,y1,za,zb,top,side});
+    const fine=[],pix=(x0,y0,x1,y1,za,zb,top,side)=>fine.push({x0,y0,x1,y1,za,zb,top,side,d:W((x0+x1)/2,(y0+y1)/2,zb)[2]});
+    const flush=()=>fine.sort((u,v)=>v.d-u.d).forEach(drawB);
+    const halo=(col,al,rx)=>{const r=[];for(let i=0;i<22;i++){const a=i/22*6.2832;r.push(W(40+Math.cos(a)*rx,Math.sin(a)*rx*.62,.35))}poly(r,rgba(col,al))};
+    const gold=[212,162,74],goldS=[140,100,40];
+    if(kk==='seg'){
+      const on=SIMON&&!c.burn&&gl>0,dg=on?Math.floor(performance.now()/1000)%10:-1,mk=SEGD[dg]||'';
+      if(on)halo([255,59,48],.28*gl,46);
+      lay(22,-23,58,23,z0,z0+8,[34,38,41],[23,25,28]);
+      lay(24,-21,56,21,z0+8,z0+8.4,[26,29,32],[18,20,22]);
+      SEGR.forEach(a=>{const lit=mk.indexOf(a[0])>=0;pix(a[1],a[2],a[1]+a[3],a[2]+a[4],z0+8.4,z0+8.4+(lit?2.4:.6),lit?[255,92,78]:[78,32,32],lit?[196,40,32]:[48,22,22])});
+      pix(53.2,14.4,56.2,17.4,z0+8.4,z0+9,[78,32,32],[48,22,22]);
+      flush();
+      if(on)flat(24,-21,56,21,z0+11,rgba([255,70,55],.14*gl));
+      flat(24,-21,40,-8,z0+11.2,'rgba(255,255,255,.07)');
+    }else if(kk==='lcd'){
+      const on=SIMON&&!c.burn&&gl>0,bl=hx(c.col);
+      if(on)halo(bl,.32*gl,50);
+      lay(6,-19,74,19,z0,z0+3,[31,107,58],[13,59,31]);
+      for(let i=0;i<16;i++)pix(14+i*3.4,13,15.8+i*3.4,16.5,z0+3,z0+3.35,gold,goldS);
+      lay(11,-14,69,10,z0+3,z0+8,[16,18,20],[10,11,13]);
+      lay(13,-12,67,8,z0+8,z0+8.25,on?bl:[138,160,143],[60,70,62]);
+      for(let r=0;r<2;r++)for(let i=0;i<16;i++)flat(14.6+i*3.3,r?-.8:-8.6,17.4+i*3.3,r?4.6:-3.2,z0+8.3,'rgba(10,42,74,'+(on?.34:.13)+')');
+      if(on){const v=dspVals(c);[['U='+v.vs+'V',-8.6],['I='+v.is+v.iu,-.8]].forEach(a=>g57(a[0],14.6,a[1],.56,.77,3.3).forEach(p=>pix(p[0],p[1],p[0]+p[2]*.92,p[1]+p[3]*.92,z0+8.25,z0+9.2,[10,42,74],[4,22,44])))}
+      flush();
+      if(on)flat(13,-12,67,8,z0+9.5,rgba(bl,.12*gl));
+      flat(13,-12,36,-4,z0+9.6,'rgba(255,255,255,.12)');
+    }else{
+      const gg=SIMON&&!c.burn?Math.min(1,I*I*(c.Rb||165)/(c.Pn||.066)):0,on=gg>.03,t=hx(c.tint||'#c9f0ff');
+      if(on)halo(t,.26*gg,42);
+      lay(12,-17,68,17,z0,z0+3,[29,63,147],[11,29,77]);
+      lay(16,-13,64,9,z0+3,z0+4.6,[5,5,7],[3,3,5]);
+      [28,34,40,46].forEach(x=>pix(x,11.5,x+3,15.1,z0+3,z0+3.4,gold,goldS));
+      if(on){const v=dspVals(c),br=.4+.6*gg,col=t.map(q=>Math.round(q*br)),sd=t.map(q=>Math.round(q*br*.5));
+        g57(v.vs+'V',19.5,-11,1.2,1.2,7.2).concat(g57(v.is+v.iu,19.5,-.5,.9,.9,5.4)).forEach(p=>pix(p[0],p[1],p[0]+p[2]*.92,p[1]+p[3]*.92,z0+4.6,z0+5.9,col,sd))}
+      flush();
+      if(on)flat(16,-13,64,9,z0+6.2,rgba(t,.1*gg));
+      flat(16,-13,34,-6,z0+6.3,'rgba(255,255,255,.08)');
+    }
+  };
   /* fils : cavaliers en arc entre les broches reliées */
   let FI=null;try{if(SIMON&&FL.mode!=='off')FI=flowI2()}catch(e){}
   const tm=performance.now()/1000;
@@ -5708,7 +5773,7 @@ function render(c,hq){
         if(FL.mode==='conv'||FL.mode==='both')dots(18,sg,'#ff2d2d',Math.max(2.6,3.4*k*o.dm));
         if(FL.mode==='elec'||FL.mode==='both')dots(12,-sg,'#22d3ee',Math.max(2,2.4*k*o.dm))}
       return}
-    if(o.k==='b'){const r=o.cc||col(o),z0=o.z0==null?lift:o.z0;sides(o.c4,z0,z0+o.h,[shade(r,.78),shade(r,.55),shade(r,.42),shade(r,.66)]);
+    if(o.k==='b'){if(o.dsp){drawD(o);return}const r=o.cc||col(o),z0=o.z0==null?lift:o.z0;sides(o.c4,z0,z0+o.h,[shade(r,.78),shade(r,.55),shade(r,.42),shade(r,.66)]);
       if(o.tex)tex(o.c4,z0+o.h,hq?4:2,hq?4:2);else poly(o.c4.map(q=>P(q[0],q[1],z0+o.h)),shade(r,1.08));
       if(o.notch){const nt=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI,q=o.w(40+Math.cos(a)*4.2,-8.5+Math.sin(a)*4.2);nt.push(P(q[0],q[1],z0+o.h+.2))}poly(nt,'#050607');
         const dt=[];for(let i=0;i<10;i++){const a=i/10*6.2832,q=o.w(21+Math.cos(a)*1.6,-3+Math.sin(a)*1.6);dt.push(P(q[0],q[1],z0+o.h+.2))}poly(dt,'#050607')}
@@ -6599,6 +6664,490 @@ window.__bat={B,W,cab,dev,plan,sch,US};
 <script>
 function mzC(id,close){var b=document.getElementById(id);if(close&&document.getElementById('tabs').classList.contains('open'))tmT();if(b)b.click()}
 (function(){var mz=document.getElementById('mz'),t=document.getElementById('tml');if(!mz||!t)return;function u(){mz.hidden=t.textContent.trim()!=='Montage'}u();new MutationObserver(u).observe(t,{childList:true,characterData:true,subtree:true})})();
+</script>
+<!-- Montage afficheur de numéros -->
+<style>
+#af7b{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:0;border-radius:24px;background:#c1121f;color:#fff;font-weight:700}
+.locked #af7b,.locked #af7{display:none!important}
+#af7{position:fixed;inset:0;z-index:901;overflow:auto;background:#0d1117;color:#eee;padding:16px;font:15px/1.5 system-ui,sans-serif}
+#af7[hidden]{display:none}
+#af7 .w{max-width:480px;margin:auto}
+#af7 svg{display:block;width:190px;margin:12px auto;background:#000;border-radius:12px;padding:14px}
+#af7 button{padding:10px 14px;margin:3px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px}
+#af7 td{border:1px solid #444;padding:4px 8px}
+</style>
+<button id="af7b">🔢 Afficheur</button>
+<div id="af7" hidden><div class="w">
+<button id="af7x">✕ Fermer</button>
+<h2>Compteur 0 à 9 avec afficheur 7 segments</h2>
+<svg viewBox="0 0 100 170" role="img" aria-label="Afficheur">
+<g id="af7s">
+<polygon points="22,10 78,10 68,22 32,22"/>
+<polygon points="82,14 82,80 70,74 70,26"/>
+<polygon points="82,90 82,156 70,144 70,96"/>
+<polygon points="22,160 78,160 68,148 32,148"/>
+<polygon points="18,90 30,96 30,144 18,156"/>
+<polygon points="18,14 30,26 30,74 18,80"/>
+<polygon points="22,85 32,79 68,79 78,85 68,91 32,91"/>
+</g></svg>
+<p style="text-align:center;font-size:22px">Chiffre : <b id="af7n">0</b></p>
+<p style="text-align:center"><button id="af7p">▶ Démarrer</button><button id="af7i">+1</button><button id="af7r">Remise à 0</button></p>
+<p><button id="af7l">Poser le montage sur la plaque</button></p><h3>Schéma du montage</h3><div style="overflow-x:auto"><svg viewBox="0 0 640 360" style="width:640px;max-width:none;margin:0;padding:0;background:#fff;font:13px sans-serif" role="img" aria-label="Schéma du montage"><polyline points="20,30 400,30" fill="none" stroke="#c1121f" stroke-width="2"/><text x="20" y="22" text-anchor="start" fill="#000">+9 V</text><polyline points="20,330 610,330" fill="none" stroke="#1d4ed8" stroke-width="2"/><text x="20" y="348" text-anchor="start" fill="#000">Masse (0 V)</text><rect x="130" y="100" width="90" height="150" fill="#e8eefc" stroke="#222" stroke-width="2"/><text x="175" y="170" text-anchor="middle" fill="#000">NE555</text><rect x="320" y="70" width="80" height="220" fill="#e8eefc" stroke="#222" stroke-width="2"/><text x="360" y="180" text-anchor="middle" fill="#000">CD4026</text><polyline points="155,100 155,30" fill="none" stroke="#c1121f" stroke-width="2"/><text x="148" y="115" text-anchor="middle" fill="#000">8</text><polyline points="195,100 195,30" fill="none" stroke="#c1121f" stroke-width="2"/><text x="202" y="115" text-anchor="middle" fill="#000">4</text><circle cx="155" cy="30" r="3.5" fill="#222"/><circle cx="195" cy="30" r="3.5" fill="#222"/><polyline points="70,30 70,50" fill="none" stroke="#c1121f" stroke-width="2"/><circle cx="70" cy="30" r="3.5" fill="#222"/><rect x="60" y="50" width="20" height="50" fill="#fff" stroke="#222" stroke-width="2"/><text x="52" y="80" text-anchor="end" fill="#000">R1 10k</text><polyline points="70,100 70,130 130,130" fill="none" stroke="#222" stroke-width="2"/><text x="140" y="134" text-anchor="middle" fill="#000">7</text><circle cx="70" cy="130" r="3.5" fill="#222"/><polyline points="70,130 70,145" fill="none" stroke="#222" stroke-width="2"/><rect x="60" y="145" width="20" height="50" fill="#fff" stroke="#222" stroke-width="2"/><text x="52" y="174" text-anchor="end" fill="#000">R2 68k</text><polyline points="70,195 70,215 130,215" fill="none" stroke="#222" stroke-width="2"/><text x="140" y="206" text-anchor="middle" fill="#000">6</text><polyline points="130,235 110,235 110,215" fill="none" stroke="#222" stroke-width="2"/><text x="140" y="239" text-anchor="middle" fill="#000">2</text><circle cx="110" cy="215" r="3.5" fill="#222"/><circle cx="70" cy="215" r="3.5" fill="#222"/><polyline points="70,215 70,265" fill="none" stroke="#222" stroke-width="2"/><polyline points="55,265 85,265" fill="none" stroke="#222" stroke-width="2"/><polyline points="55,275 85,275" fill="none" stroke="#222" stroke-width="2"/><text x="50" y="262" text-anchor="end" fill="#000">+</text><text x="50" y="284" text-anchor="end" fill="#000">10 µF</text><polyline points="70,275 70,330" fill="none" stroke="#222" stroke-width="2"/><circle cx="70" cy="330" r="3.5" fill="#222"/><polyline points="155,250 155,330" fill="none" stroke="#222" stroke-width="2"/><text x="155" y="244" text-anchor="middle" fill="#000">1</text><circle cx="155" cy="330" r="3.5" fill="#222"/><polyline points="195,250 195,280" fill="none" stroke="#222" stroke-width="2"/><text x="195" y="244" text-anchor="middle" fill="#000">5</text><polyline points="180,280 210,280" fill="none" stroke="#222" stroke-width="2"/><polyline points="180,288 210,288" fill="none" stroke="#222" stroke-width="2"/><text x="232" y="290" text-anchor="middle" fill="#000">10nF</text><polyline points="195,288 195,330" fill="none" stroke="#222" stroke-width="2"/><circle cx="195" cy="330" r="3.5" fill="#222"/><polyline points="220,170 320,170" fill="none" stroke="#15803d" stroke-width="2"/><text x="212" y="174" text-anchor="middle" fill="#000">3</text><text x="328" y="174" text-anchor="start" fill="#000">1</text><polyline points="345,70 345,30" fill="none" stroke="#c1121f" stroke-width="2"/><text x="345" y="86" text-anchor="middle" fill="#000">16</text><circle cx="345" cy="30" r="3.5" fill="#222"/><polyline points="380,70 380,30" fill="none" stroke="#c1121f" stroke-width="2"/><text x="380" y="86" text-anchor="middle" fill="#000">3</text><circle cx="380" cy="30" r="3.5" fill="#222"/><polyline points="335,290 335,330" fill="none" stroke="#222" stroke-width="2"/><text x="335" y="284" text-anchor="middle" fill="#000">8</text><circle cx="335" cy="330" r="3.5" fill="#222"/><polyline points="360,290 360,330" fill="none" stroke="#222" stroke-width="2"/><text x="360" y="284" text-anchor="middle" fill="#000">2</text><circle cx="360" cy="330" r="3.5" fill="#222"/><polyline points="385,290 385,330" fill="none" stroke="#222" stroke-width="2"/><text x="385" y="284" text-anchor="middle" fill="#000">15</text><circle cx="385" cy="330" r="3.5" fill="#222"/><polyline points="400,100 440,100" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="104" text-anchor="end" fill="#000">10</text><rect x="440" y="93" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="90" text-anchor="middle" fill="#000">1k</text><polyline points="485,100 550,100" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="97" text-anchor="middle" fill="#000">a</text><polyline points="400,127 440,127" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="131" text-anchor="end" fill="#000">12</text><rect x="440" y="120" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="117" text-anchor="middle" fill="#000">1k</text><polyline points="485,127 550,127" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="124" text-anchor="middle" fill="#000">b</text><polyline points="400,154 440,154" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="158" text-anchor="end" fill="#000">13</text><rect x="440" y="147" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="144" text-anchor="middle" fill="#000">1k</text><polyline points="485,154 550,154" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="151" text-anchor="middle" fill="#000">c</text><polyline points="400,181 440,181" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="185" text-anchor="end" fill="#000">9</text><rect x="440" y="174" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="171" text-anchor="middle" fill="#000">1k</text><polyline points="485,181 550,181" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="178" text-anchor="middle" fill="#000">d</text><polyline points="400,208 440,208" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="212" text-anchor="end" fill="#000">11</text><rect x="440" y="201" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="198" text-anchor="middle" fill="#000">1k</text><polyline points="485,208 550,208" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="205" text-anchor="middle" fill="#000">e</text><polyline points="400,235 440,235" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="239" text-anchor="end" fill="#000">6</text><rect x="440" y="228" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="225" text-anchor="middle" fill="#000">1k</text><polyline points="485,235 550,235" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="232" text-anchor="middle" fill="#000">f</text><polyline points="400,262 440,262" fill="none" stroke="#222" stroke-width="2"/><text x="394" y="266" text-anchor="end" fill="#000">7</text><rect x="440" y="255" width="45" height="14" fill="#fff" stroke="#222" stroke-width="2"/><text x="462" y="252" text-anchor="middle" fill="#000">1k</text><polyline points="485,262 550,262" fill="none" stroke="#222" stroke-width="2"/><text x="542" y="259" text-anchor="middle" fill="#000">g</text><rect x="550" y="80" width="70" height="210" fill="#111" stroke="#222" stroke-width="2"/><text x="585" y="215" text-anchor="middle" fill="#ff2d2d" font-size="70">8</text><polyline points="585,290 585,330" fill="none" stroke="#222" stroke-width="2"/><circle cx="585" cy="330" r="3.5" fill="#222"/><text x="590" y="312" text-anchor="start" fill="#000">cathode</text></svg></div><h3>Matériel</h3>
+<p>Pile 9 V, NE555, CD4026, afficheur 7 segments à <b>cathode commune</b>, 7 résistances 1 kΩ, R1 10 kΩ, R2 68 kΩ, condensateurs 10 µF et 10 nF.</p>
+<h3>Câblage NE555 (environ 1 impulsion par seconde)</h3>
+<p>1 → masse ; 4 et 8 → +9 V ; R1 entre +9 V et 7 ; R2 entre 7 et 6 ; relier 6 à 2 ; 10 µF entre 2 (+) et masse ; 10 nF entre 5 et masse ; 3 → broche 1 du CD4026.</p>
+<h3>Câblage CD4026</h3>
+<p>16 et 3 → +9 V ; 8, 2 et 15 → masse.</p>
+<table><tr><td>Segment</td><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td><td>g</td></tr><tr><td>Broche</td><td>10</td><td>12</td><td>13</td><td>9</td><td>11</td><td>6</td><td>7</td></tr></table>
+<p>Chaque sortie passe par sa résistance de 1 kΩ avant le segment. Cathode commune → masse. Pour un bouton de remise à zéro : relier 15 à la masse par 10 kΩ, avec le bouton entre 15 et +9 V.</p>
+<h2>💡 Éclairage automatique</h2><p><button id="af7e">Poser sur la plaque</button></p><h2>📏 Alarme de recul</h2><p><button id="af7d">Poser sur la plaque</button></p><h2>💧 Niveau d’eau</h2><p><button id="af7w">Poser sur la plaque</button></p><h2>🚨 Détecteur de gaz ou fumée</h2><p><button id="af7g">Poser sur la plaque</button></p><h2>🚧 Portail automatique</h2><p><button id="af7o">Poser sur la plaque</button></p><h2>🚶 Compteur de personnes</h2><p><button id="af7c">Poser sur la plaque</button></p><h2>Autres afficheurs (Arduino Uno + LCD I2C)</h2><p>LCD : VCC → 5 V, GND → GND, SDA → A4, SCL → A5. Les curseurs ci-dessous sont une démonstration, sans capteur réel.</p><h3>🌡️ Température</h3><p><button id="af7t">Poser sur la plaque</button></p><p style="background:#000;color:#4ade80;font:700 40px monospace;text-align:center;border-radius:10px;padding:8px"><output id="af7ot">25</output> °C</p><input type="range" min="0" max="100" value="25" style="width:100%" aria-label="🌡️ Température" oninput="document.getElementById('af7ot').textContent=this.value"><p>LM35 (face plate vers toi) : broche gauche → 5 V, milieu → A0, droite → GND.</p><details><summary>Code Arduino</summary><pre style="overflow-x:auto;background:#161b22;padding:8px">#include &lt;Wire.h>
+#include &lt;LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27,16,2);
+void setup(){lcd.init();lcd.backlight();}
+void loop(){
+  float t=analogRead(A0)*500.0/1023;
+  lcd.clear();lcd.print(t,1);lcd.print(" C");
+  delay(500);
+}</pre></details><h3>⚙️ Vitesse</h3><p><button id="af7v">Poser sur la plaque</button></p><p style="background:#000;color:#4ade80;font:700 40px monospace;text-align:center;border-radius:10px;padding:8px"><output id="af7ov">600</output> tr/min</p><input type="range" min="0" max="3000" value="600" style="width:100%" aria-label="⚙️ Vitesse" oninput="document.getElementById('af7ov').textContent=this.value"><p>Capteur Hall A3144 : VCC → 5 V, GND → GND, sortie → D2. Un aimant collé sur la roue.</p><details><summary>Code Arduino</summary><pre style="overflow-x:auto;background:#161b22;padding:8px">#include &lt;Wire.h>
+#include &lt;LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27,16,2);
+volatile unsigned long n=0;
+void top1(){n++;}
+void setup(){lcd.init();lcd.backlight();pinMode(2,INPUT_PULLUP);attachInterrupt(digitalPinToInterrupt(2),top1,FALLING);}
+void loop(){
+  n=0;delay(1000);
+  lcd.clear();lcd.print(n*60);lcd.print(" tr/min");
+}</pre></details><h3>📐 Position</h3><p><button id="af7p2">Poser sur la plaque</button></p><p style="background:#000;color:#4ade80;font:700 40px monospace;text-align:center;border-radius:10px;padding:8px"><output id="af7ox">90</output> °</p><input type="range" min="0" max="270" value="90" style="width:100%" aria-label="📐 Position" oninput="document.getElementById('af7ox').textContent=this.value"><p>Potentiomètre 10 kΩ : extrémités → 5 V et GND, curseur → A1.</p><details><summary>Code Arduino</summary><pre style="overflow-x:auto;background:#161b22;padding:8px">#include &lt;Wire.h>
+#include &lt;LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27,16,2);
+void setup(){lcd.init();lcd.backlight();}
+void loop(){
+  int a=map(analogRead(A1),0,1023,0,270);
+  lcd.clear();lcd.print(a);lcd.print(" deg");
+  delay(200);
+}</pre></details></div></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),M=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+let n=0,t=null;
+const show=()=>{[...$('af7s').children].forEach((p,i)=>p.setAttribute('fill',M[n].includes('abcdefg'[i])?'#ff2d2d':'#2a0b0b'));$('af7n').textContent=n};
+const inc=()=>{n=(n+1)%10;show()};
+const stop=()=>{clearInterval(t);t=null;$('af7p').textContent='▶ Démarrer'};
+$('af7p').onclick=()=>{if(t)return stop();t=setInterval(inc,1000);$('af7p').textContent='⏸ Pause'};
+$('af7i').onclick=inc;
+$('af7r').onclick=()=>{n=0;show()};
+$('af7b').onclick=()=>$('af7').hidden=false;
+$('af7x').onclick=()=>{stop();$('af7').hidden=true};
+show()})();
+</script>
+<script>
+SIM.cd4026=XD('c26','CD4026 (compteur 7 segments)',16,'CLK INH DEI DEO CO f g VSS d a e b c UC RST VDD',{ti:'CD4026',vp:15,gp:7,vmax:18,rl:2e4,imax:.05});
+DV.c26=(c,u)=>{if(c.vs<3)return'z';const m=c.m,[k,h,r,en]=bits(c,u,[0,1,14,2]);m.n=m.n|0;if(r)m.n=0;else if(m.pc===0&&k&&!h)m.n=(m.n+1)%10;m.pc=k;
+const M=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'][m.n];
+[9,11,12,8,10,5,6].forEach((p,i)=>DR(c,p,en&&M.includes('abcdefg'[i])?c.vs:0));c.lab=''+m.n;return''+m.n};
+function exAF7(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const b=mk('bat',40,60),ic=mk('cd4026',220,240),sw=mk('sw',40,240),rp=mk('res',40,360);
+ b.E=9;rp.R=10000;
+ W(b,0,ic,15);W(b,0,ic,2);W(b,1,ic,7);W(b,1,ic,1);W(b,1,ic,14);
+ W(b,0,sw,0);W(sw,1,ic,0);W(ic,0,rp,0);W(rp,1,b,1);
+ const pos=[[620,60],[700,140],[700,300],[620,380],[540,300],[540,140],[620,220]];
+ [9,11,12,8,10,5,6].forEach((pin,i)=>{const r=mk('res',400,60+i*70),d=mk('led',pos[i][0],pos[i][1]);r.R=1000;W(ic,pin,r,0);W(r,1,d,0);W(d,1,b,1)});
+ GOAL='Afficheur 7 segments (7 LED disposées en chiffre) : lance la simulation, puis ferme et ouvre l’interrupteur. Chaque fermeture ajoute 1.';
+ upd();
+}
+document.getElementById('af7l').onclick=()=>{document.getElementById('af7x').click();exAF7()};
+</script>
+<script>
+SIM.lm35s=XD('lm35s','LM35 (capteur de température)',3,'VCC OUT GND',{ti:'LM35',vp:0,gp:2,vmax:30,imax:.05,temp:25,ctl:['temp',0,100,1,'°C','Température']});
+DV.lm35s=c=>{if(c.vs<4)return'z';DR(c,1,c.temp*0.01,100);c.lab=c.temp+' °C';return c.lab};
+SIM.afft=XD('afft','Afficheur de température',3,'VCC IN GND',{ti:'TEMP',vp:0,gp:2,vmax:12,rl:1e4,imax:.05});
+DV.afft=(c,u)=>{if(c.vs<3)return'z';c.lab=Math.round((u[1]-u[2])*100)+' °C';return c.lab};
+function exTemp(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('lm35s',460,240);u.ext=1;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);
+ GOAL='Température avec Arduino Uno : ouvre l’onglet Arduino puis ▶ Exécuter. La température s’affiche dans la console. Touche le LM35 pour la changer.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// LM35 : sortie sur A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int t = analogRead(A0) * 500.0 / 1023 + 0.5;
+  Serial.println(t);
+  delay(1000);
+}`;
+}
+document.getElementById('af7t').onclick=()=>{document.getElementById('af7x').click();exTemp()};
+</script>
+<script>
+SIM.vits=XD('vits','Capteur de vitesse (sortie analogique)',3,'VCC OUT GND',{ti:'VITESSE',vp:0,gp:2,vmax:12,imax:.05,rpm:600,ctl:['rpm',0,3000,50,'tr/min','Vitesse']});
+DV.vits=c=>{if(c.vs<4)return'z';DR(c,1,c.rpm/3000*c.vs,100);c.lab=c.rpm+' tr/min';return c.lab};
+function exVit(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('vits',460,240);u.ext=1;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);
+ GOAL='Vitesse avec Arduino Uno : onglet Arduino puis ▶ Exécuter. La vitesse en tr/min s’affiche dans la console. Touche le capteur pour la changer.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Capteur de vitesse : 0 à 5 V = 0 à 3000 tr/min, sur A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int vitesse = analogRead(A0) * 3000.0 / 1023 + 0.5;
+  Serial.println(vitesse);
+  delay(1000);
+}`;
+}
+document.getElementById('af7v').onclick=()=>{document.getElementById('af7x').click();exVit()};
+</script>
+<script>
+SIM.poss=XD('poss','Capteur de position (potentiomètre)',3,'VCC OUT GND',{ti:'POSITION',vp:0,gp:2,vmax:12,imax:.05,ang:90,ctl:['ang',0,270,5,'°','Angle']});
+DV.poss=c=>{if(c.vs<4)return'z';DR(c,1,c.ang/270*c.vs,100);c.lab=c.ang+' °';return c.lab};
+function exPos(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('poss',460,240);u.ext=1;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);
+ GOAL='Position avec Arduino Uno : onglet Arduino puis ▶ Exécuter. L’angle en degrés s’affiche dans la console. Touche le capteur pour la changer.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Position : 0 à 5 V = 0 à 270 degrés, sur A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int angle = analogRead(A0) * 270.0 / 1023 + 0.5;
+  Serial.println(angle);
+  delay(500);
+}`;
+}
+document.getElementById('af7p2').onclick=()=>{document.getElementById('af7x').click();exPos()};</script>
+<div id="af7lcd" hidden style="position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:800;background:#9bd13c;color:#10240a;border:6px solid #1f4d2b;border-radius:8px;padding:6px 14px;font:700 24px/1.3 monospace;white-space:pre;pointer-events:none"></div>
+<script>
+SIM.lcdm=XD('lcdm','Écran LCD 16x2 (simplifié)',3,'VCC IN GND',{ti:'LCD',vp:0,gp:2,vmax:12,rl:1e4,imax:.05});
+DV.lcdm=(c,u)=>{const e=document.getElementById('af7lcd');if(c.vs<3){e.textContent='';return'z'}
+ const x=Math.round((u[1]-u[c.gp])*c.k);c.lab=x+' '+c.un;e.textContent=c.titre+'\n'+c.lab;return c.lab};
+[['exTemp','Temperature',100,'°C'],['exVit','Vitesse',600,'tr/min'],['exPos','Position',54,'°']].forEach(([f,titre,k,un])=>{const old=window[f];window[f]=()=>{old();
+ const u=comps[0],capteur=comps[2],d=add(SIM.lcdm.t,0,0);Object.assign(d,SIM.lcdm,{x:460,y:60,titre,k,un});
+ wires.push([key(d,0),key(u,0)],[key(d,1),key(capteur,1)],[key(d,2),key(u,1)]);
+ document.getElementById('af7lcd').textContent='';upd()}});
+setInterval(()=>{const e=document.getElementById('af7lcd');e.hidden=!(SIMON&&e.textContent&&comps.some(c=>c.f==='lcdm')&&!document.documentElement.classList.contains('locked'))},400);
+</script>
+<script>
+SIM.lums=XD('lums','Capteur de lumière (simplifié)',3,'VCC OUT GND',{ti:'LUMIERE',vp:0,gp:2,vmax:12,imax:.05,lum:80,ctl:['lum',0,100,5,'%','Lumière']});
+DV.lums=c=>{if(c.vs<4)return'z';DR(c,1,c.lum/100*c.vs,100);c.lab=c.lum+' %';return c.lab};
+function exEcl(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('lums',460,100),r=mk('res',460,260),d=mk('led',620,260);u.ext=1;r.R=330;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);W(u,2,r,0);W(r,1,d,0);W(d,1,u,1);
+ GOAL='Éclairage automatique : onglet Arduino puis ▶ Exécuter. Baisse la lumière sous 40 % : la LED s’allume.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Capteur de lumière sur A0, LED sur D2
+void setup() {
+  pinMode(2, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int lumiere = analogRead(A0);
+  Serial.println(lumiere);
+  digitalWrite(2, lumiere < 400);
+  delay(200);
+}`;
+}
+document.getElementById('af7e').onclick=()=>{document.getElementById('af7x').click();exEcl()};
+</script>
+<script>
+SIM.dists=XD('dists','Capteur de distance (simplifié)',3,'VCC OUT GND',{ti:'DISTANCE',vp:0,gp:2,vmax:12,imax:.05,cm:100,ctl:['cm',5,200,5,'cm','Distance']});
+DV.dists=c=>{if(c.vs<4)return'z';DR(c,1,c.cm/200*c.vs,100);c.lab=c.cm+' cm';return c.lab};
+function exDist(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('dists',460,100),z0=add('buz',460,280);u.ext=1;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);W(u,3,z0,0);W(z0,1,u,1);
+ GOAL='Alarme de recul : onglet Arduino puis ▶ Exécuter. Sous 100 cm, le buzzer bipe, de plus en plus vite quand on s’approche.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Capteur de distance sur A0, buzzer sur D3
+void setup() {
+  pinMode(3, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int cm = analogRead(A0) * 200.0 / 1023 + 0.5;
+  Serial.println(cm);
+  if (cm < 100) {
+    digitalWrite(3, HIGH);
+    delay(100);
+    digitalWrite(3, LOW);
+    delay(cm * 8);
+  } else {
+    delay(200);
+  }
+}`;
+}
+document.getElementById('af7d').onclick=()=>{document.getElementById('af7x').click();exDist()};
+</script>
+<script>
+SIM.eaus=XD('eaus','Capteur de niveau d’eau (simplifié)',3,'VCC OUT GND',{ti:'NIVEAU',vp:0,gp:2,vmax:12,imax:.05,niv:10,ctl:['niv',0,100,5,'%','Niveau']});
+DV.eaus=c=>{if(c.vs<4)return'z';DR(c,1,c.niv/100*c.vs,100);c.lab=c.niv+' %';return c.lab};
+function exEau(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,480),t=mk('eaus',620,60);u.ext=1;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);
+ [2,3,4,5].forEach((pin,i)=>{const r=mk('res',460,160+i*90),d=add('led',620,160+i*90);r.R=330;W(u,pin,r,0);W(r,1,d,0);W(d,1,u,1)});
+ GOAL='Niveau d’eau : onglet Arduino puis ▶ Exécuter. LED 1 à 3 = niveau ; LED 4 = pompe, en marche sous 20 % et arrêtée à 90 %.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Niveau sur A0, LED sur D2 à D4, pompe (LED) sur D5
+int pompe = 0;
+
+void setup() {
+  pinMode(2, OUTPUT);
+  pinMode(3, OUTPUT);
+  pinMode(4, OUTPUT);
+  pinMode(5, OUTPUT);
+}
+
+void loop() {
+  int niveau = analogRead(A0) * 100.0 / 1023 + 0.5;
+  digitalWrite(2, niveau >= 25);
+  digitalWrite(3, niveau >= 50);
+  digitalWrite(4, niveau >= 90);
+  if (niveau < 20) pompe = 1;
+  if (niveau >= 90) pompe = 0;
+  digitalWrite(5, pompe);
+  delay(200);
+}`;
+}
+document.getElementById('af7w').onclick=()=>{document.getElementById('af7x').click();exEau()};
+</script>
+<script>
+SIM.gazs=XD('gazs','Capteur de gaz ou fumée (simplifié)',3,'VCC OUT GND',{ti:'GAZ',vp:0,gp:2,vmax:12,imax:.05,gaz:10,ctl:['gaz',0,100,5,'%','Concentration']});
+DV.gazs=c=>{if(c.vs<4)return'z';DR(c,1,c.gaz/100*c.vs,100);c.lab=c.gaz+' %';return c.lab};
+function exGaz(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('gazs',460,60),r=mk('res',460,200),d=add('led',620,200),b=add('buz',460,340);u.ext=1;r.R=330;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,7);W(u,2,r,0);W(r,1,d,0);W(d,1,u,1);W(u,3,b,0);W(b,1,u,1);
+ GOAL='Détecteur de gaz : onglet Arduino puis ▶ Exécuter. Au-dessus de 40 %, la LED et le buzzer clignotent.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Capteur sur A0, LED sur D2, buzzer sur D3
+void setup() {
+  pinMode(2, OUTPUT);
+  pinMode(3, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int gaz = analogRead(A0) * 100.0 / 1023 + 0.5;
+  Serial.println(gaz);
+  if (gaz > 40) {
+    digitalWrite(2, HIGH);
+    digitalWrite(3, HIGH);
+    delay(200);
+    digitalWrite(2, LOW);
+    digitalWrite(3, LOW);
+  }
+  delay(200);
+}`;
+}
+document.getElementById('af7g').onclick=()=>{document.getElementById('af7x').click();exGaz()};
+</script>
+<script>
+SIM.pres=XD('pres','Capteur de présence (simplifié)',3,'VCC OUT GND',{ti:'PRESENCE',vp:0,gp:2,vmax:12,imax:.05,pr:0,ctl:['pr',0,1,1,'','Présence (0 ou 1)']});
+DV.pres=c=>{if(c.vs<4)return'z';DR(c,1,+c.pr?c.vs:0,100);c.lab=+c.pr?'OUI':'NON';return c.lab};
+function exPort(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),t=mk('pres',460,100),m=mk('servo',460,300);u.ext=1;
+ W(u,0,v,0);W(u,1,v,1);W(t,0,u,0);W(t,2,u,1);W(t,1,u,6);W(u,10,m,0);W(m,1,u,0);W(m,2,u,1);
+ GOAL='Portail automatique : onglet Arduino puis ▶ Exécuter. Mets la présence à 1 : le servomoteur ouvre, puis referme 3 s après le départ.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Présence sur D6, servomoteur sur D9 (commande simplifiée)
+void setup() {
+  pinMode(6, INPUT);
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(6) == HIGH) {
+    analogWrite(9, 192);
+    delay(3000);
+  } else {
+    analogWrite(9, 64);
+    delay(200);
+  }
+}`;
+}
+document.getElementById('af7o').onclick=()=>{document.getElementById('af7x').click();exPort()};
+</script>
+<script>
+function exCpt(){
+ SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;$('mmb').className='';
+ const mk=(k,x,y)=>{const c=add(SIM[k].t,0,0);Object.assign(c,SIM[k]);c.x=x;c.y=y;return c},W=(a,i,b,j)=>wires.push([key(a,i),key(b,j)]);
+ const u=mk('uno',60,60),v=mk('usb',60,420),a=mk('pres',460,80),b=mk('pres',460,300);u.ext=1;
+ a.n='Capteur d’entrée';b.n='Capteur de sortie';
+ W(u,0,v,0);W(u,1,v,1);[a,b].forEach(t=>{W(t,0,u,0);W(t,2,u,1)});W(a,1,u,6);W(b,1,u,8);
+ GOAL='Compteur de personnes : onglet Arduino puis ▶ Exécuter. Passe un capteur de 0 à 1 puis 0. Le total s’affiche dans la console.';
+ upd();
+ try{arShow()}catch(e){}
+ const z=document.getElementById('arsrc');
+ if(z)z.value=`// Entrée sur D6, sortie sur D7
+int total = 0;
+int avantE = 0;
+int avantS = 0;
+
+void setup() {
+  pinMode(6, INPUT);
+  pinMode(7, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int e = digitalRead(6);
+  int s = digitalRead(7);
+  if (e == HIGH && avantE == LOW) {
+    total = total + 1;
+    Serial.println(total);
+  }
+  if (s == HIGH && avantS == LOW && total > 0) {
+    total = total - 1;
+    Serial.println(total);
+  }
+  avantE = e;
+  avantS = s;
+  delay(100);
+}`;
+}
+document.getElementById('af7c').onclick=()=>{document.getElementById('af7x').click();exCpt()};
+</script>
+<script>
+(()=>{const P={
+'La LED ne s’allume pas':[['La carte ou la pile est-elle alimentée ?','Mesure la tension entre + et −.'],['La LED est-elle dans le bon sens ?','La patte longue (anode) va vers le +.'],['Le courant a-t-il un chemin complet ?','Suis les fils du + jusqu’à la masse.'],['La broche du programme est-elle la bonne ?','Compare pinMode et digitalWrite avec le câblage.']],
+'Le capteur donne une valeur fausse':[['Le capteur est-il alimenté ?','Mesure entre VCC et GND du capteur.'],['La sortie est-elle sur la broche lue par le programme ?','Compare analogRead ou digitalRead avec le fil.'],['La masse est-elle commune avec l’Arduino ?','Relie les GND ensemble.'],['La formule de conversion est-elle correcte ?','Affiche d’abord la valeur brute.']],
+'Le programme ne fait rien':[['La simulation est-elle lancée ?','Touche ▶ Exécuter.'],['La console affiche-t-elle une erreur ?','Lis le message et la ligne concernée.'],['Les broches de sortie sont-elles en OUTPUT ?','Regarde dans setup().'],['La boucle atteint-elle ton action ?','Ajoute un Serial.println pour suivre.']]};
+const box=document.createElement('div');
+document.querySelector('#af7 .w').insertBefore(box,document.getElementById('af7x').nextSibling);
+const el=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;box.appendChild(e);return e};
+const menu=()=>{box.textContent='';el('h2','🛠️ Assistant de dépannage');Object.keys(P).forEach(k=>el('button',k,()=>step(k,0)))};
+const step=(k,i,aide)=>{box.textContent='';el('h2','🛠️ '+k);
+ if(i>=P[k].length){el('p','Tout est vérifié et la panne reste ? Remplace un composant à la fois, puis montre le montage à ton professeur.');el('button','Recommencer',menu);return}
+ el('p',P[k][i][0]);if(aide)el('p','Indice : '+P[k][i][1]);
+ el('button','Oui, vérifié',()=>step(k,i+1));el('button','Je ne sais pas',()=>step(k,i,true));el('button','Retour',menu)};
+menu()})();
+</script>
+<script>
+(()=>{const box=document.createElement('div');
+box.innerHTML='<h2>🔌 Pont avec un vrai Arduino</h2><button id="pbc">Connecter</button><button id="pbd">Déconnecter</button><p id="pbm">Non connecté.</p><p id="pbv" style="background:#000;color:#4ade80;font:700 36px monospace;text-align:center;padding:8px;border-radius:10px;overflow-wrap:anywhere">--</p>';
+document.querySelector('#af7 .w').insertBefore(box,document.getElementById('af7x').nextSibling);
+const $=i=>document.getElementById(i),msg=t=>$('pbm').textContent=t;
+let port=null,reader=null,busy=false;
+$('pbc').onclick=async()=>{
+ if(!navigator.serial)return msg('Non disponible ici : utilise Chrome ou Edge sur ordinateur.');
+ if(busy)return;busy=true;
+ try{port=await navigator.serial.requestPort();await port.open({baudRate:9600});msg('Connecté à 9600 bauds.');
+  const dec=new TextDecoder();let buf='';reader=port.readable.getReader();
+  for(;;){const{value,done}=await reader.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});const l=buf.split('\n');buf=l.pop().slice(-200);
+   const last=l.map(x=>x.trim()).filter(Boolean).pop();if(last)$('pbv').textContent=last.slice(0,40)}
+  msg('Déconnecté.')}
+ catch(e){msg('Connexion impossible : '+e.message)}
+ finally{try{reader&&reader.releaseLock();port&&await port.close()}catch(e){}reader=port=null;busy=false}};
+$('pbd').onclick=()=>{if(reader)reader.cancel()};
+})();
+</script>
+<script>
+(()=>{const box=document.createElement('div');
+const r=(id,t,v,max)=>'<label style="display:block">'+t+'<input type="range" id="'+id+'" min="0" max="'+max+'" value="'+v+'" style="width:100%"></label>';
+box.innerHTML='<h2>🏠 Maison intelligente</h2><svg viewBox="0 0 300 200" role="img" aria-label="Maison" style="width:100%;max-width:420px;padding:0">'
++'<polygon points="20,70 110,15 200,70" fill="#a33"/><rect x="30" y="70" width="160" height="110" fill="#ddd"/>'
++'<rect id="mhf" x="50" y="90" width="40" height="35" stroke="#333"/><rect x="130" y="115" width="35" height="65" fill="#333"/><rect id="mhp" x="130" y="115" width="35" height="65" fill="#8b5a2b"/>'
++'<circle id="mha" cx="110" cy="55" r="10"/><rect x="225" y="80" width="50" height="100" fill="none" stroke="#fff" stroke-width="3"/><rect id="mhe" x="227" width="46" fill="#3b82f6"/></svg>'
++'<p id="mht"></p>'+r('mhl','Lumière du jour (%)',80,100)+r('mhg','Gaz ou fumée (%)',10,100)+r('mhn','Eau dans la cuve (%)',50,100)+r('mho','Présence devant la porte (0 ou 1)',0,1);
+document.querySelector('#af7 .w').insertBefore(box,document.getElementById('af7x').nextSibling);
+const $=i=>document.getElementById(i);let pompe=false;
+const maj=()=>{const l=+$('mhl').value,g=+$('mhg').value,n=+$('mhn').value,o=+$('mho').value;
+ if(n<20)pompe=true;if(n>=90)pompe=false;
+ $('mhf').setAttribute('fill',l<40?'#ffe066':'#7aa7c7');
+ $('mha').setAttribute('fill',g>40?'#ff1f1f':'#555');
+ $('mhp').setAttribute('width',o?8:35);
+ $('mhe').setAttribute('y',180-n);$('mhe').setAttribute('height',n);
+ $('mht').textContent='Lampe : '+(l<40?'allumée':'éteinte')+' · Alarme : '+(g>40?'ACTIVE':'calme')+' · Porte : '+(o?'ouverte':'fermée')+' · Pompe : '+(pompe?'en marche':'arrêtée')};
+box.querySelectorAll('input').forEach(e=>e.oninput=maj);maj()})();
+</script>
+<script>
+(()=>{const M=[
+{t:'La LED reste éteinte. Pile : 9 V.',m:['Tension aux bornes de la résistance : 0 V','Tension aux bornes de la LED : 9 V'],p:'LED'},
+{t:'La lampe ne s’allume pas, interrupteur fermé. Pile : 9 V.',m:['Tension aux bornes de l’interrupteur fermé : 9 V','Tension aux bornes de la lampe : 0 V'],p:'Interrupteur'},
+{t:'La LED reste éteinte. Pile : 9 V.',m:['Tension aux bornes de la LED : 0 V','Tension aux bornes de la résistance : 9 V, aucun courant'],p:'Résistance'},
+{t:'Rien ne fonctionne.',m:['Tension aux bornes de la pile : 0,4 V','Les fils ont une bonne continuité'],p:'Pile'}];
+const prix={Pile:30,LED:10,'Résistance':5,Interrupteur:20};
+const box=document.createElement('div');
+document.querySelector('#af7 .w').insertBefore(box,document.getElementById('af7x').nextSibling);
+let i,budget,score,vu,note;
+const el=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;box.appendChild(e);return e};
+const start=()=>{i=0;budget=100;score=0;vu=0;note='';show()};
+const show=()=>{box.textContent='';el('h2','⚡ Électricien en mission');
+ el('p','Budget : '+budget+' · Score : '+score);if(note)el('p',note);
+ if(i>=M.length){el('p','Missions terminées. Score final : '+score);el('button','Rejouer',start);return}
+ el('p','Mission '+(i+1)+' : '+M[i].t);
+ M[i].m.slice(0,vu).forEach(x=>el('p','🔎 '+x));
+ if(vu<M[i].m.length)el('button','Mesurer (−2)',()=>{if(budget<2)return;budget-=2;vu++;note='';show()});
+ el('p','Quelle pièce remplacer ?');
+ Object.keys(prix).forEach(k=>el('button',k+' ('+prix[k]+')',()=>{
+  if(budget<prix[k]){note='Budget insuffisant pour cette pièce.';return show()}
+  budget-=prix[k];
+  if(k===M[i].p){score+=vu?25:10;note='✅ Panne réparée.';i++;vu=0}else note='❌ Ce n’était pas la bonne pièce. Mesure avant de remplacer.';
+  show()}));
+ el('button','Recommencer',start)};
+start()})();
+</script>
+<script>
+(()=>{const w=document.querySelector('#af7 .w'),x=document.getElementById('af7x');if(!w||!x)return;
+const css=document.createElement('style');
+css.textContent='#af7tb{display:flex;gap:4px;position:sticky;top:-16px;z-index:5;background:#0d1117;padding:8px 0 10px;margin:0 -2px;overflow-x:auto}#af7tb button{flex:1 0 auto;margin:0;padding:10px 12px;background:#1f2937;color:#cbd5e1;border:1px solid #374151;font-weight:600;white-space:nowrap}#af7tb button[aria-selected="true"]{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:inset 0 -3px 0 #f5b400}#af7tb button:focus-visible{outline:2px solid #f5b400;outline-offset:2px}.af7pn[hidden]{display:none!important}';
+document.head.appendChild(css);
+const kids=[...w.children],i0=kids.indexOf(x);
+const inj=kids.slice(i0+1,i0+5);               // Mission, Maison, Pont Arduino, Dépannage
+const rest=kids.slice(i0+5);
+const cut=rest.findIndex(e=>e.tagName==='H2'&&/Autres afficheurs/.test(e.textContent));
+const names=['Montages','Dépannage','Maison','Mission','Arduino'];
+const pn=names.map(()=>{const d=document.createElement('div');d.className='af7pn';d.setAttribute('role','tabpanel');return d});
+rest.slice(0,cut<0?rest.length:cut).forEach(e=>pn[0].appendChild(e));
+pn[1].appendChild(inj[3]);
+pn[2].appendChild(inj[1]);
+pn[3].appendChild(inj[0]);
+if(cut>=0)rest.slice(cut).forEach(e=>pn[4].appendChild(e));
+pn[4].appendChild(inj[2]);
+const bar=document.createElement('div');bar.id='af7tb';bar.setAttribute('role','tablist');
+const bt=names.map((n,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=n;b.onclick=()=>go(i);bar.appendChild(b);return b});
+function go(k){pn.forEach((p,i)=>{p.hidden=i!==k;bt[i].setAttribute('aria-selected',i===k)});try{sessionStorage.setItem('af7tab',k)}catch(e){}document.getElementById('af7').scrollTop=0}
+x.after(bar);pn.forEach(p=>w.appendChild(p));
+let k=0;try{k=+sessionStorage.getItem('af7tab')||0}catch(e){}go(k>=0&&k<5?k:0)})();
 </script>
 </body>
 </html>
