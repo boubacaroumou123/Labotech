@@ -733,7 +733,7 @@ function dmSvg(F,m,u,t,beep,R,B,H){
   const jk=(x,l,c,w,on)=>`<circle cx="${x}" cy="258" r="15" fill="${c}" stroke="#000" stroke-width="2"/><circle cx="${x}" cy="258" r="8" fill="${on?w:'#1a1a1a'}" stroke="${on?'#fff':'#000'}" stroke-width="1.5"/><text x="${x}" y="288" font-size="12" text-anchor="middle" font-weight="700" fill="#111">${l}</text>`;
   const pos=DMN.map((s,i)=>{const a=(-135+i*270/7)*Math.PI/180,x=100+66*Math.sin(a),y=162-66*Math.cos(a);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" text-anchor="middle" font-weight="700" fill="${i===F?'#c00000':'#222'}" style="cursor:pointer" onclick="${H}(${i})">${s}</text>`}).join('');
   const ang=-135+F*270/7,pa=ang*Math.PI/180;
-  const svg=`<svg class="dmm" data-h="${H}" viewBox="0 0 200 300" role="img" aria-label="Multimètre" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="6" y="4" width="188" height="292" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="24" y="14" width="152" height="68" rx="6" fill="#222"/><rect x="29" y="19" width="142" height="58" rx="4" fill="#b9d3ad"/><text x="36" y="34" font-size="11" font-weight="700" fill="#16261a">${m}</text><text x="164" y="34" font-size="11" font-weight="700" text-anchor="end" fill="#16261a">${u}</text>${beep?'<text x="100" y="34" font-size="12" font-weight="700" text-anchor="middle" fill="#16261a">•))</text>':''}<text x="164" y="68" font-family="monospace" font-size="${t.length>6?26:34}" font-weight="700" text-anchor="end" fill="#16261a">${t}</text><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="100" cy="162" r="80" fill="transparent"/><circle cx="100" cy="162" r="44" fill="#222"/><circle cx="100" cy="162" r="32" fill="#555" stroke="#999" stroke-width="2"/><line x1="100" y1="162" x2="${(100+30*Math.sin(pa)).toFixed(1)}" y2="${(162-30*Math.cos(pa)).toFixed(1)}" stroke="#f5b400" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="162" r="6" fill="#222"/></g>${pos}${jk(45,'10A','#e8742a','#e8742a',F===7&&!!R)}${jk(100,'COM','#111','#111',!!B)}${jk(155,'VΩ','#e00000','#e00000',F!==7&&!!R)}</svg>`;
+  const svg=`<svg class="dmm" data-h="${H}" viewBox="0 0 200 300" role="img" aria-label="Multimètre" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="6" y="4" width="188" height="292" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="24" y="14" width="152" height="68" rx="6" fill="#222"/><rect x="29" y="19" width="142" height="58" rx="4" fill="#b9d3ad"/><text x="36" y="34" font-size="10.5" font-weight="700" fill="#16261a">${m}</text><text x="164" y="34" font-size="10.5" font-weight="700" text-anchor="end" fill="#16261a">${u}</text>${beep?'<text x="100" y="34" font-size="12" font-weight="700" text-anchor="middle" fill="#16261a">•))</text>':''}<text x="164" y="68" font-family="monospace" font-size="${t.length>6?26:34}" font-weight="700" text-anchor="end" fill="#16261a">${t}</text><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="100" cy="162" r="80" fill="transparent"/><circle cx="100" cy="162" r="44" fill="#222"/><circle cx="100" cy="162" r="32" fill="#555" stroke="#999" stroke-width="2"/><line x1="100" y1="162" x2="${(100+30*Math.sin(pa)).toFixed(1)}" y2="${(162-30*Math.cos(pa)).toFixed(1)}" stroke="#f5b400" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="162" r="6" fill="#222"/></g>${pos}${jk(45,'10A','#e8742a','#e8742a',F===7&&!!R)}${jk(100,'COM','#111','#111',!!B)}${jk(155,'VΩ','#e00000','#e00000',F!==7&&!!R)}</svg>`;
   return svg}
 let BPC=null,BPO=null;
 function bpS(on){try{if(on){if(!BPC)BPC=new(window.AudioContext||window.webkitAudioContext)();if(BPC.state==='suspended')BPC.resume();if(!BPO){BPO=BPC.createOscillator();const g=BPC.createGain();g.gain.value=0.08;BPO.type='square';BPO.frequency.value=2000;BPO.connect(g);g.connect(BPC.destination);BPO.start()}}else if(BPO){BPO.stop();BPO.disconnect();BPO=null}}catch(e){}}
@@ -947,7 +947,7 @@ function anSvg(pos,sel,R,B){
   [[1,'0'],[.8,'5'],[.667,'10'],[.5,'20'],[.286,'50'],[.167,'100'],[.091,'200'],[0,'∞']].forEach(([p,l])=>{const[x1,y1]=P(p,76),[x2,y2]=P(p,82),[x,y]=P(p,68);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b00000" stroke-width="1.5"/><text x="${x}" y="${y}" font-size="9" text-anchor="middle" fill="#b00000">${l}</text>`});
   const[nx,ny]=P(Math.max(-.06,Math.min(1.06,pos)),108),pl=AN.map((q,i)=>{const t=(-135+i*30)*Math.PI/180,x=110+68*Math.sin(t),y=235-68*Math.cos(t);return`<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" font-size="8.5" text-anchor="middle" font-weight="700" fill="${i===sel?'#c00000':'#222'}" style="cursor:pointer" onclick="mtA(${i})">${q[0]}</text>`}).join(''),ap=(-135+sel*30)*Math.PI/180;
   const jk=(x,l,c,w,on)=>`<circle cx="${x}" cy="318" r="14" fill="${c}" stroke="#000" stroke-width="2"/><circle cx="${x}" cy="318" r="7" fill="${on?w:'#1a1a1a'}" stroke="${on?'#fff':'#000'}" stroke-width="1.5"/><text x="${x}" y="344" font-size="12" text-anchor="middle" font-weight="700" fill="#111">${l}</text>`;
-  return`<svg class="dmm" data-h="mtA" data-n="10" data-cy="${235/350}" viewBox="0 0 220 350" role="img" aria-label="Multimètre analogique" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="4" y="4" width="212" height="342" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="14" y="12" width="192" height="138" rx="8" fill="#f4f1e2" stroke="#222" stroke-width="3"/>${s}<text x="110" y="100" font-size="11" font-weight="700" text-anchor="middle" fill="#222">${a[1]==='R'?'Ω':a[1]==='A'?'mA ⎓':a[1]==='VA'?'V ~':a[1]?'V ⎓':''}</text><line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#111" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="6" fill="#222"/><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="110" cy="235" r="80" fill="transparent"/><circle cx="110" cy="235" r="36" fill="#222"/><circle cx="110" cy="235" r="26" fill="#555" stroke="#999" stroke-width="2"/><line x1="110" y1="235" x2="${(110+24*Math.sin(ap)).toFixed(1)}" y2="${(235-24*Math.cos(ap)).toFixed(1)}" stroke="#f5b400" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="235" r="5" fill="#222"/></g>${pl}${jk(70,'COM','#111','#111',!!B)}${jk(150,'+ VΩmA','#e00000','#e00000',!!R)}</svg>`}
+  return`<svg class="dmm" data-h="mtA" data-n="10" data-cy="${235/350}" viewBox="0 0 220 350" role="img" aria-label="Multimètre analogique" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="4" y="4" width="212" height="342" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="14" y="12" width="192" height="138" rx="8" fill="#f4f1e2" stroke="#222" stroke-width="3"/>${s}<text x="110" y="100" font-size="10.5" font-weight="700" text-anchor="middle" fill="#222">${a[1]==='R'?'Ω':a[1]==='A'?'mA ⎓':a[1]==='VA'?'V ~':a[1]?'V ⎓':''}</text><line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#111" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="6" fill="#222"/><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="110" cy="235" r="80" fill="transparent"/><circle cx="110" cy="235" r="36" fill="#222"/><circle cx="110" cy="235" r="26" fill="#555" stroke="#999" stroke-width="2"/><line x1="110" y1="235" x2="${(110+24*Math.sin(ap)).toFixed(1)}" y2="${(235-24*Math.cos(ap)).toFixed(1)}" stroke="#f5b400" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="235" r="5" fill="#222"/></g>${pl}${jk(70,'COM','#111','#111',!!B)}${jk(150,'+ VΩmA','#e00000','#e00000',!!R)}</svg>`}
 function mtAnH(e,S,both,good){
   const a=AN[mtAf],k=a[1],F={V:1,VA:2,A:7,R:4}[k]||0;let pos=0,nt='',wn=0,lec='';
   const un=k==='A'?'mA':'V';
@@ -1910,7 +1910,7 @@ function nearT(x,y){let best=null,bd=PT?38:26;comps.forEach(c=>{for(let i=0;i<NP
 function probesSvg(){
   if(!mm)return'';
   const jx=[BW/2-40,BW/2+40],jy=BH-13;
-  let h=`<g pointer-events="none"><rect x="${BW/2-92}" y="${BH-27}" width="184" height="24" rx="7" fill="#f5b400" stroke="#222" stroke-width="2"/><text x="${BW/2}" y="${BH-11}" text-anchor="middle" font-size="11" font-weight="700" fill="#222">${dmF===7?'Ampèremètre':'Multimètre'}</text><circle cx="${jx[0]}" cy="${jy}" r="4.5" fill="#e00000" stroke="#000"/><circle cx="${jx[1]}" cy="${jy}" r="4.5" fill="#111" stroke="#fff"/></g>`;
+  let h=`<g pointer-events="none"><rect x="${BW/2-92}" y="${BH-27}" width="184" height="24" rx="7" fill="#f5b400" stroke="#222" stroke-width="2"/><text x="${BW/2}" y="${BH-11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222">${dmF===7?'Ampèremètre':'Multimètre'}</text><circle cx="${jx[0]}" cy="${jy}" r="4.5" fill="#e00000" stroke="#000"/><circle cx="${jx[1]}" cy="${jy}" r="4.5" fill="#111" stroke="#fff"/></g>`;
   if(DMR)h+=`<g pointer-events="none"><rect x="${BW/2-48}" y="${BH-56}" width="96" height="24" rx="5" fill="#b9d3ad" stroke="#222" stroke-width="2"/><text x="${BW/2}" y="${BH-39}" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#16261a">${DMR}</text></g>`;
   if(PHV){const q=termPos(PHV);if(q)h+=`<circle cx="${q[0]}" cy="${q[1]}" r="14" fill="none" stroke="#ffe27a" stroke-width="3.5" pointer-events="none"/>`}
   [['r','#e00000',ma,0],['b','#111',mb,1]].forEach(([w,col,k,j])=>{
@@ -2928,7 +2928,7 @@ function elc3d(c){
  return R3C+r3sd(40,19)+R3L(0,24)+R3L(56,80)
   +`<rect x="25" y="-14" width="32" height="28" rx="4" fill="#12141a"/><rect x="24" y="-14" width="32" height="28" rx="4" fill="#1c3d7a"/><rect x="24" y="-14" width="9" height="28" rx="2" fill="#c3ccd3"/><rect x="24" y="-14" width="32" height="28" rx="4" fill="url(#r3hz)"/>`
   +`<path d="M24 -14H56" stroke="#e8edf0" stroke-width="1.4" opacity=".5"/><rect x="52" y="-14" width="4" height="28" rx="2" fill="url(#r3lg)" opacity=".85"/>`
-  +`<text x="45" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#e8edf0">+</text><path d="M28 -10V10" stroke="#fff" stroke-width="1" opacity=".5"/>`;
+  +`<text x="45" y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8edf0">+</text><path d="M28 -10V10" stroke="#fff" stroke-width="1" opacity=".5"/>`;
 }
 function born3d(c){
  return R3C+r3sd(58,17)+R3L(0,10)+R3L(70,80)
@@ -6366,7 +6366,7 @@ function exportData(nw){
   let inner=SVGB.innerHTML.replace(/<rect[^>]*stroke="#ffe27a"[^>]*stroke-dasharray="[^"]*"[^>]*\/>/g,'').replace(/var\((--[a-zA-Z0-9-]+)\)/g,(m,n)=>(root.getPropertyValue(n)||'#888').trim()).replace(nw?/<path[^>]*(?:stroke="#(?:ff9d3c|ffe27a)"|data-w="[^"]*"|class="fw")[^>]*>(?:<\/path>)?/g:/$^/,'');
   const foot=26,H=h+foot,d=new Date(),ds=d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   if(nw)inner=inner.replace(/<text[^>]*fill="#9ee7ff"[^>]*>[^<]*<\/text>/g,'');
-  const xml=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x0} ${y0} ${w} ${H}" width="${Math.round(w*2)}" height="${Math.round(H*2)}" font-family="Inter,Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${w}" height="${H}" fill="#2f7a5e"/>${inner}<rect x="${x0}" y="${y0+h}" width="${w}" height="${foot}" fill="#00277e"/><text x="${x0+10}" y="${y0+h+17}" font-size="11" font-weight="700" fill="#fff">LABOTECH Électronique · Montage</text><text x="${x0+w-10}" y="${y0+h+17}" font-size="10" text-anchor="end" fill="#ffe27a">${ds}</text></svg>`;
+  const xml=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x0} ${y0} ${w} ${H}" width="${Math.round(w*2)}" height="${Math.round(H*2)}" font-family="Inter,Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${w}" height="${H}" fill="#2f7a5e"/>${inner}<rect x="${x0}" y="${y0+h}" width="${w}" height="${foot}" fill="#00277e"/><text x="${x0+10}" y="${y0+h+17}" font-size="10.5" font-weight="700" fill="#fff">LABOTECH Électronique · Montage</text><text x="${x0+w-10}" y="${y0+h+17}" font-size="10" text-anchor="end" fill="#ffe27a">${ds}</text></svg>`;
   return {xml,W:Math.round(w*2),H:Math.round(H*2),x0,y0,w,h};
 }
 function toPng(cb){
@@ -8579,5 +8579,135 @@ window.__rbv={R,tr,tv,fil,ci};
 })();
 </script>
 
+<script>
+/* Retirer un composant en gardant ses fils : chaque borne câblée devient un point de connexion */
+(function(){
+const $=id=>document.getElementById(id);
+if(typeof comps==='undefined'||typeof wires==='undefined'||typeof erT!=='function'||!svg)return;
+let KEEP=false;
+const isPad=c=>c&&c.t==='pad';
+function keepDel(id){const c=comps.find(x=>x.id===id);if(!c||isPad(c))return false;
+ const n=NPn(c);let made=0;
+ for(let i=0;i<n;i++){const k=key(c,i);if(!wires.some(w=>w.includes(k)))continue;
+  const q=tp(c,i),p=add('pad',q[0]-40,q[1]);p.np=1;p.pp=[[40,0]];p.n='Point de connexion';made++;
+  const nk=key(p,0);wires=wires.map(w=>w.map(x=>x===k?nk:x))}
+ comps=comps.filter(x=>x.id!==id);
+ if(typeof MS!=='undefined'&&MS.delete)MS.delete(id);
+ const g=k=>k&&+String(k).split('.')[0]===id;
+ if(g(pend))pend=null;if(g(ma))ma=null;if(g(mb))mb=null;
+ sel=null;selW=null;return true}
+function snap(c){let ch=false;
+ for(let i=0;i<NPn(c);i++){const q=tp(c,i);
+  const pad=comps.find(p=>isPad(p)&&Math.hypot(tp(p,0)[0]-q[0],tp(p,0)[1]-q[1])<=18);
+  if(!pad)continue;
+  const pk=key(pad,0),nk=key(c,i);
+  wires=wires.map(w=>w.map(x=>x===pk?nk:x)).filter(w=>w[0]!==w[1]);
+  comps=comps.filter(x=>x!==pad);ch=true}
+ return ch}
+/* gomme qui garde les fils */
+const eo=window.erT;
+window.erT=function(){KEEP=false;const r=eo.apply(this,arguments);syncK();return r};
+function syncK(){const b=$('erk');if(!b)return;const on=ERASE&&KEEP;b.textContent=on?'Gomme (garde les fils) active : touche un composant (touche ici pour arrêter)':'Gomme : retirer un composant et garder ses fils';b.style.background=on?'#e5484d':'';b.style.color=on?'#fff':''}
+const eb=$('erb');
+if(eb){const b=document.createElement('button');b.id='erk';b.type='button';b.style.cssText='width:100%;margin-top:6px';
+ b.onclick=()=>{if(ERASE&&KEEP){eo();KEEP=false}else{if(ERASE)eo();eo();KEEP=true}syncK();try{erUI()}catch(e){}};
+ eb.after(b);syncK()}
+const eu=window.erUI;if(typeof eu==='function')window.erUI=function(){const r=eu.apply(this,arguments);syncK();return r};
+svg.addEventListener('pointerdown',e=>{
+ if(!(ERASE&&KEEP))return;
+ const c=e.target.closest&&e.target.closest('[data-c]');if(!c)return;
+ const id=+c.dataset.c,cc=comps.find(x=>x.id===id);if(!cc||isPad(cc))return;
+ e.stopImmediatePropagation();e.preventDefault();
+ if(keepDel(id)){pend=null;upd()}},true);
+/* glisser un composant près d'un point de connexion : il prend la place */
+let DR=null;
+svg.addEventListener('pointerup',()=>{DR=(typeof drag!=='undefined'&&drag&&drag.moved&&!isPad(drag.c))?drag.c:null},true);
+svg.addEventListener('pointerup',()=>{const c=DR;DR=null;if(c&&comps.includes(c)&&snap(c))upd()});
+/* panneau : bouton « garder les fils » et fiche du point de connexion */
+const po=window.panel;
+window.panel=function(){const r=po.apply(this,arguments);
+ try{const p=$('p'),c=sel!==null&&comps.find(x=>x.id===sel);
+  if(c&&isPad(c)&&selW===null){p.innerHTML='<b>Point de connexion</b><div class="m">Les fils du composant retiré restent attachés ici. Glisse un nouveau composant près de ce point pour qu’il prenne sa place, ou relie ce point par un fil.</div><div class="acts"><button onclick="del()">Supprimer le point et ses fils</button></div>'}
+  else if(c&&selW===null){const a=p.querySelector('.acts');if(a&&!a.querySelector('[data-keep]')){const b=document.createElement('button');b.type='button';b.dataset.keep='1';b.textContent='Supprimer (garder les fils)';b.onclick=()=>{if(keepDel(c.id))upd()};a.appendChild(b)}}
+ }catch(e){}
+ return r};
+window.__keep={keepDel,snap};
+})();
+</script>
+
+<script id="parts2">
+/* ===== Montages « un appareil = deux parties » : partie alimentation / puissance + carte mère ===== */
+(function(){
+const ZA='#f59e0b',ZC='#22c55e',ZP='#ef4444';
+const DP=[
+{n:'Appareil en 2 parties · Téléviseur : carte d’alimentation + carte mère',reg:1,
+ mat:'Partie ALIMENTATION : secteur réduit 12 V eff. / 50 Hz · pont de diodes · condensateur 100 µF · régulateur 7805 — CARTE MÈRE : résistance 1 kΩ + LED de veille · processeur (charge 470 Ω)',
+ zn:[[2,4,172,372,'① ALIMENTATION',ZA],[184,4,174,372,'② CARTE MÈRE',ZC]],
+ c:[['gf',10,300,{E:0,Ap:17,fq:50,Rs:0.5,n:'Secteur réduit (12 V eff., 50 Hz)'}],['pont',10,30,{n:'Pont de diodes'}],['elc',95,240,{C:100,n:'Filtrage 100 µF'}],['r7805',95,120,{n:'Régulateur 5 V'}],
+   ['res',190,40,{R:1000,n:'R du voyant 1 kΩ'}],['led',190,160,{n:'Voyant de veille'}],['res',270,40,{R:470,out:true,n:'Processeur (charge 470 Ω)'}]],
+ w:[[0,0,1,0],[0,1,1,1],[1,2,2,0],[1,3,2,1],[1,2,3,0],[1,3,3,1],[3,2,4,0],[4,1,5,0],[5,1,1,3],[4,0,6,0],[6,1,1,3]],
+ cab:['ALIMENTATION : source → AC1 et AC2 du pont','+ du pont → condensateur (+) et IN du 7805 ; − du pont → condensateur (−) et GND du 7805','LIAISON : OUT du 7805 (5 V) → toute la carte mère','CARTE MÈRE : 5 V → 1 kΩ → LED de veille ; la même entrée 5 V → processeur','Tous les retours de la carte mère → − du pont (masse commune)'],
+ goal:'Un téléviseur contient deux parties. ① La carte d’alimentation transforme l’alternatif en 5 V continu (pont → filtre → régulateur). ② La carte mère utilise ce 5 V : processeur et voyant. Lance la simulation et mesure : à la sortie du 7805 tu dois lire 5 V. Si cette tension manque, toute la carte mère est « morte » : on commence toujours le dépannage par l’alimentation.',
+ pan:[['w',6,'l’écran reste noir et le voyant de veille est éteint.','Mesure d’abord la tension à la sortie du 7805, puis à son entrée.','La liaison entre la carte d’alimentation et la carte mère (OUT du 7805 → carte) est coupée : la carte mère ne reçoit pas ses 5 V.'],['c',[2,{C:1}],'l’image et le son grésillent, le voyant tremble.','Observe la tension sur le condensateur à l’oscilloscope : l’ondulation est-elle normale ?','Le condensateur de filtrage a perdu sa capacité (1 µF au lieu de 100 µF) : c’est la panne la plus fréquente des cartes d’alimentation. Remplace-le.']],
+ exp:{p:'Presque tous les appareils électroniques sont faits de deux parties reliées par un connecteur. La <b>partie alimentation</b> reçoit l’énergie du secteur et fabrique des tensions continues stables (5 V, 12 V…). La <b>carte mère</b> (ou carte principale) contient le processeur, la mémoire et les circuits qui font le vrai travail de l’appareil : image, son, télécommande. La carte mère ne fonctionne que si l’alimentation lui donne la bonne tension.',
+  r:[['Pont de diodes','redresse l’alternatif (partie alimentation)'],['Condensateur 100 µF','lisse la tension redressée'],['Régulateur 7805','fournit un 5 V stable à la carte mère'],['Processeur','cœur de la carte mère, consomme l’énergie'],['Voyant de veille','montre que la carte mère est alimentée']],
+  s:'Sur un vrai téléviseur, la carte d’alimentation est reliée au 230 V et ses gros condensateurs restent chargés après débranchement : décharge-les avant de toucher. La carte mère, elle, travaille en basse tension.',
+  q:[['Quelle partie faut-il vérifier en premier si l’appareil ne s’allume pas du tout ?','La partie alimentation : on mesure la tension qu’elle donne à la carte mère (ici 5 V à la sortie du 7805).'],['Le voyant de veille est allumé mais il n’y a pas d’image. Où chercher ?','L’alimentation fonctionne (le voyant est alimenté) : la panne est plutôt sur la carte mère.'],['Quel est le courant consommé par le processeur ?','I = 5 / 470 ≈ 10,6 mA.']]}},
+{n:'Appareil en 2 parties · Ordinateur portable : alimentation + carte mère',reg:0,
+ mat:'Partie ALIMENTATION : adaptateur 12 V · fusible 1 A · régulateur 7805 · condensateur 100 µF — CARTE MÈRE : bouton marche · processeur (47 Ω) · ventilateur · LED + 330 Ω',
+ zn:[[2,4,172,372,'① ALIMENTATION',ZA],[184,4,174,372,'② CARTE MÈRE',ZC]],
+ c:[['lab',10,300,{E:12,n:'Adaptateur 12 V'}],['fus',10,30,{Ib:1,n:'Fusible d’entrée 1 A'}],['r7805',95,110,{n:'Régulateur 5 V'}],['elc',95,240,{C:100,n:'Condensateur 100 µF'}],
+   ['sw',190,20,{closed:true,n:'Bouton marche'}],['res',190,130,{R:47,out:true,n:'Processeur (charge)'}],['fan',270,130,{n:'Ventilateur'}],['res',270,20,{R:330,n:'R de la LED'}],['led',270,250,{n:'LED de marche'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1],[2,2,3,0],[3,1,0,1],[2,2,4,0],[4,1,5,0],[5,1,0,1],[4,1,6,0],[6,1,0,1],[4,1,7,0],[7,1,8,0],[8,1,0,1]],
+ cab:['ALIMENTATION : + adaptateur → fusible → IN du 7805 ; GND du 7805 → − adaptateur','OUT du 7805 → condensateur 100 µF (+) ; (−) → masse','LIAISON : OUT du 7805 (5 V) → bouton marche de la carte mère','CARTE MÈRE : bouton → processeur, ventilateur et 330 Ω → LED (en parallèle)','Tous les retours → − adaptateur (masse commune)'],
+ goal:'① L’alimentation (adaptateur + fusible + régulateur) fournit 5 V. ② La carte mère démarre quand on appuie sur le bouton marche : processeur, ventilateur et LED sont en parallèle sur le même 5 V. Lance la simulation, mesure la sortie du 7805 puis ouvre le bouton marche : l’alimentation garde ses 5 V même quand la carte mère est éteinte.',
+ pan:[['c',[1,{burn:true}],'l’ordinateur ne s’allume pas, aucune LED.','Mesure la tension avant et après le fusible.','Le fusible d’entrée est grillé : la partie alimentation ne fournit plus rien à la carte mère. Cherche la cause (court-circuit sur la carte mère ?) avant de le remplacer.'],['w',9,'l’ordinateur s’allume (LED) mais le ventilateur ne tourne pas : le processeur va chauffer.','Mesure la tension aux bornes du ventilateur.','Le ventilateur n’est pas relié à la masse : la liaison ventilateur → − est coupée.']],
+ exp:{p:'Dans un ordinateur, la <b>partie alimentation</b> comprend le chargeur, le fusible et les régulateurs : elle transforme la tension d’entrée en petites tensions précises. La <b>carte mère</b> regroupe le processeur, la mémoire, le ventilateur et les voyants. Le bouton marche se trouve sur la carte mère : il ne coupe pas l’alimentation, il démarre seulement la carte mère.',
+  r:[['Adaptateur 12 V','source d’énergie de l’appareil'],['Fusible 1 A','protège l’alimentation si la carte mère est en court-circuit'],['Régulateur 7805','donne un 5 V stable'],['Bouton marche','met la carte mère en route'],['Processeur','calcule, consomme le plus de courant'],['Ventilateur','refroidit le processeur']],
+  s:'Un fusible grillé indique souvent un court-circuit sur la carte mère : ne le remplace jamais par un calibre plus fort.',
+  q:[['Quel courant consomme le processeur ?','I = 5 / 47 ≈ 106 mA.'],['Bouton marche ouvert : quelle tension lis-tu à la sortie du 7805 ?','5 V : l’alimentation fonctionne même si la carte mère est arrêtée.'],['Pourquoi le fusible est-il placé dans la partie alimentation, à l’entrée ?','Pour couper toute l’énergie dès qu’une panne fait monter le courant, avant que les pistes ne brûlent.']]}},
+{n:'Appareil en 2 parties · Climatiseur : carte de commande + partie puissance',reg:0,
+ mat:'CARTE DE COMMANDE : alimentation USB 5 V · bouton (télécommande / thermostat) · résistance 1 kΩ · transistor NPN · diode de roue libre · relais · LED + 330 Ω — PARTIE PUISSANCE : batterie 12 V · contact du relais · moteur du compresseur',
+ zn:[[2,4,196,372,'① CARTE MÈRE (commande)',ZC],[204,4,154,372,'② PUISSANCE 12 V',ZP]],
+ c:[['usb',10,310,{n:'Alimentation de la carte 5 V'}],['btn',10,20,{n:'Télécommande / thermostat'}],['res',10,140,{R:1000,n:'R de base 1 kΩ'}],['npn',100,200,{n:'Transistor de commande'}],['dio',100,20,{n:'Diode de roue libre'}],['res',100,110,{R:330,n:'R de la LED'}],['led',10,230,{n:'LED « froid »'}],
+   ['rel',210,30,{n:'Relais (lien commande ↔ puissance)'}],['b12',270,300,{n:'Puissance 12 V'}],['mot',270,170,{Rm:20,out:true,n:'Compresseur'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,2,0,1],[0,0,7,0],[0,0,4,1],[4,0,7,1],[7,1,3,1],[1,1,5,0],[5,1,6,0],[6,1,0,1],[8,0,7,2],[7,3,9,0],[9,1,8,1]],
+ cab:['COMMANDE : + 5 V → bouton → 1 kΩ → base (B) du transistor ; émetteur (E) → − 5 V','+ 5 V → bobine C1 du relais ; C2 → collecteur (C) ; diode en parallèle sur la bobine (cathode vers + 5 V)','Bouton → 330 Ω → LED → − 5 V','PUISSANCE : + 12 V → COM du relais ; NO → compresseur → − 12 V'],
+ goal:'① La carte de commande (5 V) décide : le bouton envoie un petit courant dans la base, le transistor alimente la bobine du relais. ② La partie puissance (12 V) fait le gros travail : le contact du relais alimente le compresseur. Les deux parties n’ont aucun fil en commun : le relais les isole. Lance la simulation et appuie sur le bouton ; compare le courant de la bobine (quelques dizaines de mA) et celui du moteur (≈ 0,6 A).',
+ pan:[['w',12,'la LED « froid » s’allume, on entend le relais claquer, mais le compresseur ne démarre pas.','La carte de commande marche (LED, relais). Mesure la tension dans la partie puissance : sur le contact NO, puis sur le moteur.','La liaison NO du relais → compresseur est coupée : panne dans la partie puissance, la carte mère est bonne.'],['w',3,'rien ne se passe quand on appuie : ni relais, ni moteur, mais la LED s’allume.','Mesure la tension entre base et émetteur du transistor, puis la liaison émetteur → masse.','L’émetteur du transistor n’est pas relié au − 5 V : la carte de commande ne peut pas exciter le relais.']],
+ exp:{p:'Un climatiseur, un réfrigérateur ou une machine à laver ont une <b>carte de commande</b> (carte mère) qui travaille en basse tension, et une <b>partie puissance</b> qui alimente les gros récepteurs (compresseur, moteur, chauffage). Le relais (ou un TRIAC) sert de pont entre les deux : un petit courant de commande pilote un grand courant de puissance, sans contact électrique entre les deux circuits.',
+  r:[['Bouton / thermostat','donne l’ordre à la carte de commande'],['Transistor NPN','amplifie le petit courant pour alimenter la bobine'],['Diode de roue libre','protège le transistor quand la bobine se coupe'],['Relais','isole la commande de la puissance'],['Batterie 12 V','énergie de la partie puissance'],['Compresseur','gros récepteur de la partie puissance']],
+  s:'Sur un vrai climatiseur, la partie puissance est en 230 V : ne la touche jamais sous tension. La carte de commande est en basse tension, mais sur la même carte que des pistes au 230 V : coupe toujours l’alimentation.',
+  q:[['Quel est le courant du compresseur ?','I = 12 / 20 = 0,6 A, bien plus que le courant de la carte de commande.'],['La LED et le relais fonctionnent mais pas le moteur : quelle partie est en panne ?','La partie puissance (contact, câblage ou moteur).'],['Pourquoi utiliser un relais entre les deux parties ?','Pour commander un fort courant avec un faible courant, en gardant les deux circuits isolés.']]}},
+{n:'Appareil en 2 parties · Machine à laver : carte mère 5 V + chauffage 230 V',reg:1,
+ mat:'CARTE MÈRE : alimentation USB 5 V · bouton « Départ programme » · résistance 1 kΩ · transistor NPN · diode · relais · LED + 330 Ω — PARTIE PUISSANCE : secteur 230 V · fusible 6 A · contact du relais · résistance chauffante 1 000 W',
+ zn:[[2,4,196,372,'① CARTE MÈRE 5 V',ZC],[204,4,154,372,'② PUISSANCE 230 V',ZP]],
+ c:[['usb',10,310,{n:'Alimentation de la carte 5 V'}],['btn',10,20,{n:'Départ programme'}],['res',10,140,{R:1000,n:'R de base 1 kΩ'}],['npn',100,200,{n:'Transistor de commande'}],['dio',100,20,{n:'Diode de roue libre'}],['res',100,110,{R:330,n:'R de la LED'}],['led',10,230,{n:'LED « lavage »'}],
+   ['rel',210,30,{n:'Relais de chauffage'}],['sec',270,320,{n:'Secteur 230 V'}],['fus',270,150,{Ib:6,n:'Fusible 6 A'}],['lser',210,230,{Rb:52.9,Pn:1000,out:true,n:'Chauffage 1 000 W',tint:'#ff6a3d'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,2,0,1],[0,0,7,0],[0,0,4,1],[4,0,7,1],[7,1,3,1],[1,1,5,0],[5,1,6,0],[6,1,0,1],[8,0,9,0],[9,1,7,2],[7,3,10,0],[10,1,8,1]],
+ cab:['CARTE MÈRE : + 5 V → bouton → 1 kΩ → base du transistor ; émetteur → − 5 V','+ 5 V → bobine du relais → collecteur ; diode en parallèle sur la bobine','Bouton → 330 Ω → LED → − 5 V','PUISSANCE : phase → fusible 6 A → COM du relais ; NO → chauffage → neutre'],
+ goal:'① La carte mère (5 V) suit le programme : appuie sur « Départ », le transistor excite le relais. ② La partie puissance (230 V) chauffe l’eau : I = 1 000 / 230 ≈ 4,3 A. La carte mère ne touche jamais le 230 V : seul le contact du relais fait le lien. Lance la simulation et mesure la tension de chaque côté.',
+ pan:[['c',[9,{burn:true}],'la LED « lavage » est allumée, le relais colle, mais l’eau reste froide.','La carte mère commande bien. Vérifie la partie puissance hors tension : fusible, contact, résistance chauffante.','Le fusible 6 A de la partie puissance est grillé : la carte mère est bonne. Cherche pourquoi il a fondu (résistance chauffante en court-circuit à la masse ?).'],['w',7,'on appuie sur Départ, la LED s’allume mais le relais ne colle pas.','Mesure la tension aux bornes de la bobine du relais et sur le collecteur.','La bobine du relais n’est pas reliée au collecteur du transistor : panne sur la carte mère.']],
+ exp:{p:'La machine à laver est l’exemple type : une <b>carte mère</b> (programmateur électronique en 5 V) décide quand chauffer, laver, vidanger ; la <b>partie puissance</b> au 230 V alimente le chauffage, le moteur et la pompe. Pour dépanner, on se demande d’abord : la carte mère donne-t-elle l’ordre (LED, relais qui claque) ? Si oui, la panne est dans la puissance ; si non, elle est sur la carte mère ou son alimentation.',
+  r:[['Bouton Départ','ordre de l’utilisateur à la carte mère'],['Transistor','commande la bobine du relais'],['Relais','fait passer l’ordre vers le 230 V en restant isolé'],['Fusible 6 A','protège la partie puissance'],['Résistance chauffante 1 000 W','chauffe l’eau (≈ 53 Ω)']],
+  s:'Le 230 V tue. Sur une vraie machine, débranche la prise avant d’ouvrir, et ne mesure sur la partie puissance qu’avec des cordons et un multimètre adaptés (CAT III), une main dans le dos.',
+  q:[['Quel courant traverse la résistance chauffante ?','I = P / U = 1 000 / 230 ≈ 4,3 A.'],['Pourquoi le fusible de 6 A ne fond-il pas ?','4,3 A est inférieur à 6 A.'],['Le relais claque mais l’eau ne chauffe pas : quelle partie est en panne ?','La partie puissance : fusible, contact du relais ou résistance chauffante.']]}}
+];
+const n0=REAL.length;REAL.push(...DP);DP.forEach(m=>{if(m.pan)PAN[REAL.indexOf(m)]=m.pan});
+try{realInit()}catch(e){}
+/* Zones colorées sur la plaque : on voit les deux parties de l’appareil */
+let ZN=null,ZC0=null;
+const rg0=window.realGo;
+window.realGo=function(w,f){const r=REAL[+$('real').value];ZN=r&&r.zn?r.zn:null;const x=rg0.apply(this,arguments);ZC0=comps;try{draw()}catch(e){}return x};
+const d0=draw;
+draw=function(){const x=d0.apply(this,arguments);
+  try{if(ZN&&comps===ZC0&&comps.length){const b=$('b');
+    const h=ZN.map(z=>`<rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="10" fill="${z[5]}" fill-opacity=".08" stroke="${z[5]}" stroke-width="2" stroke-dasharray="7 5"/><rect x="${z[0]+6}" y="${z[1]+z[3]-24}" width="${Math.min(z[2]-12,6.4*z[4].length+14)}" height="18" rx="5" fill="${z[5]}"/><text x="${z[0]+12}" y="${z[1]+z[3]-11}" font-size="10.5" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${z[4]}</text>`).join('');
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('pointer-events','none');g.setAttribute('data-zn','1');g.innerHTML=h;
+    const ref=b.children[2]||null;b.insertBefore(g,ref)}}catch(e){}
+  return x};
+window.DP_N0=n0;
+})();
+</script>
 </body>
 </html>
