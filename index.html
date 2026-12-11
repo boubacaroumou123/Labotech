@@ -7475,12 +7475,12 @@ const S=[1.5,2.5,4,6,10,16,25,35,50],STD=[2,6,10,16,20,25,32,40,50,63,80,100,125
 const IZ2={b:[17.5,24,32,41,57,76,101,125,151],c:[19.5,27,36,46,63,85,112,138,168],d:[22,29,38,47,63,81,104,125,148]},IZ3={b:[15.5,21,28,36,50,68,89,110,134],c:[17.5,24,32,41,57,76,96,119,144],d:[18,24,31,39,52,67,86,103,122]};
 const US={ecl:['Éclairage',1000,3,1.5],pri:['Prises de courant',3500,5,2.5],ce:['Chauffe-eau',2200,5,2.5],cui:['Cuisinière / plaque',7000,5,6],cli:['Climatiseur',2000,5,2.5],aut:['Autre (je saisis)',3000,5,1.5]};
 const B={us:'pri',ph:1,U:230,P:3500,cos:1,L:20,mat:'cu',pose:'b',lim:5,mn:2.5};
-function cab(){const ph=B.ph,cu=B.mat==='cu',Ib=ph===1?B.P/(B.U*B.cos):B.P/(Math.sqrt(3)*B.U*B.cos),In=STD.find(x=>x>=Ib),rho=cu?.0225:.036,f=cu?1:.78,iz=k=>(ph===1?IZ2:IZ3)[B.pose][k]*f,du=k=>(ph===1?2:Math.sqrt(3))*rho*B.L*Ib*B.cos/S[k];
+function cab(){const ph=B.ph,cu=B.mat==='cu',Ib=ph<2?B.P/(B.U*(ph?B.cos:1)):B.P/(Math.sqrt(3)*B.U*B.cos),In=STD.find(x=>x>=Ib),rho=cu?.0225:.036,f=cu?1:.78,iz=k=>(ph<2?IZ2:IZ3)[B.pose][k]*f,du=k=>(ph<2?2:Math.sqrt(3))*rho*B.L*Ib*(ph?B.cos:1)/S[k];
  if(!In||!(Ib>0))return'<p class="ko">Courant trop élevé ou valeurs incorrectes : consulte un professionnel.</p>';
  let k0=S.findIndex(s=>s>=Math.max(B.mn,cu?0:16)),kI=k0,kU=k0;while(kI<S.length&&iz(kI)<In)kI++;while(kU<S.length&&du(kU)/B.U*100>B.lim)kU++;const k=Math.max(kI,kU);
  if(k>=S.length)return'<p class="ko">Au-delà des sections du tableau (50 mm²) : étude spécialisée nécessaire.</p>';
  const why=k===k0&&kI<=k0&&kU<=k0?'section minimale de l’usage':kU>kI?'chute de tension (ligne longue)':'courant admissible';
- return`<table><tr><td>Courant d’emploi I<sub>b</sub></td><td>${fx(Ib)} A</td></tr><tr><td>Disjoncteur (courbe C)</td><td><b>${In} A</b></td></tr><tr><td>Section du conducteur ${cu?'cuivre':'aluminium'}</td><td><b>${fx(S[k])} mm²</b> (${ph===1?'3G':'5G'}${fx(S[k])})</td></tr><tr><td>Courant admissible I<sub>z</sub></td><td>${fx(iz(k))} A ≥ ${In} A ✓</td></tr><tr><td>Chute de tension</td><td>${fx(du(k),2)} V = ${fx(du(k)/B.U*100,2)} % (max ${B.lim} %)</td></tr><tr><td>Section déterminée par</td><td>${why}</td></tr></table><p class="m">Protection différentielle <b>30 mA</b> obligatoire pour les prises et les locaux d’eau. Valeurs indicatives (CEI 60364 / NF C 15-100, pose en conduit, 30 °C) : à confirmer par l’installateur.</p>`}
+ return`<table><tr><td>Courant d’emploi I<sub>b</sub></td><td>${fx(Ib)} A</td></tr><tr><td>${ph?'Disjoncteur (courbe C)':'Disjoncteur ou fusible pour courant continu (DC)'}</td><td><b>${In} A</b></td></tr><tr><td>Section du conducteur ${cu?'cuivre':'aluminium'}</td><td><b>${fx(S[k])} mm²</b> (${ph===0?'2 × ':ph===1?'3G':'5G'}${fx(S[k])})</td></tr><tr><td>Courant admissible I<sub>z</sub></td><td>${fx(iz(k))} A ≥ ${In} A ✓</td></tr><tr><td>Chute de tension</td><td>${fx(du(k),2)} V = ${fx(du(k)/B.U*100,2)} % (max ${B.lim} %)</td></tr><tr><td>Section déterminée par</td><td>${why}</td></tr></table>${ph===0?'<p class="m">Courant continu : choisis un disjoncteur ou un fusible prévu pour le DC, placé au plus près de la batterie ou du panneau. Un disjoncteur alternatif coupe mal un arc en continu.</p>':''}<p class="m">Protection différentielle <b>30 mA</b> obligatoire pour les prises et les locaux d’eau. Valeurs indicatives (CEI 60364 / NF C 15-100, pose en conduit, 30 °C) : à confirmer par l’installateur.</p>`}
 /* ---- schémas ---- */
 const W={c:'sa',v:'dev',s1:0,s2:1,lt:0,df:1,ft:0},PH='#9b5a2b',NB='#2f7be8',PE='#3aa655',SW='var(--ink)';
 const ln=(a,b,c,d,col,w,da)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${col||SW}" stroke-width="${w||1.6}" fill="none"${da?` stroke-dasharray="${da}"`:''}/>`,dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${SW}"/>`,tx=(x,y,t,a,c)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-size="9" fill="${c||'var(--ink)'}" stroke="none">${t}</text>`;
@@ -7510,10 +7510,10 @@ function sch(){const on=isOn(),b=(a,l,p)=>`<button type="button" data-a="${a}"${
  let h='<div class="acts">'+[['sa','Simple allumage'],['va','Va-et-vient'],['te','Télérupteur'],['pr','Prise + différentiel']].map(c=>`<button type="button" data-c="${c[0]}" class="${W.c===c[0]?'p':''}" style="flex:1 1 40%">${c[1]}</button>`).join('')+'</div><div class="acts" style="align-items:center"><select data-v="1" aria-label="Type de schéma"><option value="dev"'+(W.v==='dev'?' selected':'')+'>Schéma développé (fonctionnement)</option><option value="arc"'+(W.v==='arc'?' selected':'')+'>Schéma architectural (implantation)</option></select></div>'+(W.v==='dev'?dev():plan());
  h+=`<div class="acts">${W.c==='sa'?b('s1',W.s1?'Ouvrir l’interrupteur':'Fermer l’interrupteur'):W.c==='va'?b('s1','Basculer S1')+b('s2','Basculer S2'):W.c==='te'?b('bp','Appuyer sur un bouton-poussoir'):b('ft',W.ft?'Supprimer le défaut':'⚡ Simuler un défaut d’isolement')+b('rs','Réarmer le différentiel')}</div><p class="m">${W.c==='pr'?(on?'Prise sous tension.':'Prise hors tension.'):'Lampe : <b>'+(on?'allumée':'éteinte')+'</b>.'} <span id="btM"></span></p><p class="m">${NOTE[W.c]}</p><p class="m">Couleurs : phase marron, rouge ou noir · neutre bleu · terre vert-jaune · navettes : autres couleurs (violet, orange…).</p>`;return h}
 function form(){const u=US[B.us],n=(k,l,st)=>`<label>${l} <input data-k="${k}" type="number" min="0" step="${st||'any'}" value="${B[k]}" inputmode="decimal" style="width:84px"></label>`,sl=(k,o)=>`<select data-k="${k}">${o.map(x=>`<option value="${x[0]}"${String(B[k])===String(x[0])?' selected':''}>${x[1]}</option>`).join('')}</select>`;
- return`<div class="an"><b>1. Section de câble et protection</b><div class="acts" style="align-items:center;margin-top:6px">${sl('us',Object.keys(US).map(k=>[k,US[k][0]]))}${sl('ph',[[1,'Monophasé 230 V'],[3,'Triphasé 400 V']])}${sl('mat',[['cu','Cuivre'],['al','Aluminium']])}${sl('pose',[['b','Sous conduit encastré'],['c','Apparent sur mur'],['d','Enterré']])}</div><div class="acts" style="align-items:center">${n('P','Puissance (W)')}${n('L','Longueur (m)')}${n('cos','cos φ')}${n('lim','Chute max (%)')}</div><div id="btO">${cab()}</div></div><div class="an"><b>2. Schémas de câblage types</b><div id="btS">${sch()}</div></div><details class="gd" style="margin-top:10px"><summary>Rappels : circuits d’un logement</summary><ul><li>Éclairage : 1,5 mm², disjoncteur 16 A max (jusqu’à 8 points)</li><li>Prises : 2,5 mm², 20 A (jusqu’à 8 prises) ; 1,5 mm² / 16 A en variante</li><li>Chauffe-eau, lave-linge : 2,5 mm², 20 A, circuit spécialisé</li><li>Cuisinière, plaque : 6 mm², 32 A</li><li>Différentiel 30 mA sur les prises et les locaux d’eau</li><li>Chute de tension maximale : 3 % éclairage, 5 % autres usages</li></ul></details>`}
+ return`<div class="an"><b>1. Section de câble et protection</b><div class="acts" style="align-items:center;margin-top:6px">${sl('us',Object.keys(US).map(k=>[k,US[k][0]]))}${sl('ph',[[1,'Monophasé 230 V'],[3,'Triphasé 400 V'],[0,'Courant continu (batterie, solaire)']])}${sl('mat',[['cu','Cuivre'],['al','Aluminium']])}${sl('pose',[['b','Sous conduit encastré'],['c','Apparent sur mur'],['d','Enterré']])}</div><div class="acts" style="align-items:center">${n('P','Puissance (W)')}${B.ph===0?n('U','Tension (V)'):''}${n('L','Longueur (m)')}${B.ph===0?'':n('cos','cos φ')}${n('lim','Chute max (%)')}</div><div id="btO">${cab()}</div></div><div class="an"><b>2. Schémas de câblage types</b><div id="btS">${sch()}</div></div><details class="gd" style="margin-top:10px"><summary>Rappels : circuits d’un logement</summary><ul><li>Éclairage : 1,5 mm², disjoncteur 16 A max (jusqu’à 8 points)</li><li>Prises : 2,5 mm², 20 A (jusqu’à 8 prises) ; 1,5 mm² / 16 A en variante</li><li>Chauffe-eau, lave-linge : 2,5 mm², 20 A, circuit spécialisé</li><li>Cuisinière, plaque : 6 mm², 32 A</li><li>Différentiel 30 mA sur les prises et les locaux d’eau</li><li>Chute de tension maximale : 3 % éclairage, 5 % autres usages</li></ul></details>`}
 window.btShow=function(){const r=$('bat');if(!r.dataset.ok){r.dataset.ok=1;r.innerHTML='<p class="sub">Dimensionne un circuit (câble et disjoncteur) et manipule les schémas de câblage usuels du bâtiment.</p><div id="btF"></div>';$('btF').innerHTML=form();
  r.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k||t.tagName==='SELECT')return;B[k]=Math.max(0,+t.value||0);if(k==='cos'&&!B.cos)B.cos=1;$('btO').innerHTML=cab()});
- r.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(t.dataset.v){W.v=t.value;$('btS').innerHTML=sch();return}if(!k)return;B[k]=isNaN(+t.value)?t.value:+t.value;if(k==='us'){const u=US[B.us];B.P=u[1];B.lim=u[2];B.mn=u[3]}if(k==='ph')B.U=B.ph===1?230:400;$('btF').innerHTML=form()});
+ r.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(t.dataset.v){W.v=t.value;$('btS').innerHTML=sch();return}if(!k)return;B[k]=isNaN(+t.value)?t.value:+t.value;if(k==='us'){const u=US[B.us];B.P=u[1];B.lim=u[2];B.mn=u[3]}if(k==='ph'){B.U=B.ph===1?230:B.ph===0?12:400;if(B.ph===0&&B.lim>3)B.lim=3}$('btF').innerHTML=form()});
  r.addEventListener('click',e=>{const el=e.target.closest('[data-a],[data-c]');if(!el)return;const c=el.dataset.c,a=el.dataset.a;if(c){W.c=c}else if(a==='s1')W.s1^=1;else if(a==='s2')W.s2^=1;else if(a==='bp')W.lt^=1;else if(a==='ft'){W.ft^=1;if(W.ft&&W.df)W.df=0}else if(a==='rs'){if(W.ft){W.rs=1}else W.df=1}$('btS').innerHTML=sch();if(W.rs){W.rs=0;$('btM').textContent='Impossible de réarmer : le défaut est toujours présent. Supprime-le d’abord.'}})}};
 window.__bat={B,W,cab,dev,plan,sch,US};
 })();
@@ -8424,5 +8424,160 @@ $('xbd').onclick=async()=>{const g=comps.find(c=>c.sub==='gf'),b=$('xbd'),o=$('s
  o.innerHTML='Balayage du GBF de 10 Hz à 50 kHz.'+(fc?` Fréquence de coupure à −3 dB ≈ <b>${n2(fc)} Hz</b>.`:' Pas de coupure à −3 dB dans la plage.')};
 })();
 </script>
+<script>
+/* Onglet Projets à vendre : fiches de mini-projets avec coût, prix de vente et bénéfice en GNF */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('bat'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const fm=n=>Math.round(n).toLocaleString('fr-FR'),r5=x=>Math.ceil(x/5000-1e-9)*5000;
+const PJ=[
+{id:'sol',e:'☀️',t:'Chargeur solaire USB',niv:'Facile',h:'3 h',mo:25000,
+ d:'Un panneau solaire charge une batterie lithium ; une sortie USB 5 V recharge les téléphones, même sans électricité.',
+ c:[['Panneau solaire 6 V 3 W',1,45000],['Module de charge TP4056 avec protection',1,9000],['Accumulateur 18650 + support',1,30000],['Module élévateur 5 V avec sortie USB',1,12000],['Interrupteur',1,2000],['Boîtier, fils, étain',1,12000]],
+ et:['Soude le panneau aux bornes IN du module de charge, en respectant + et −.','Branche l’accumulateur sur B+ et B− par son support.','Relie le module élévateur aux bornes OUT du module de charge, en passant par l’interrupteur.','Mesure 5 V en sortie USB avec le multimètre.','Fixe le tout dans le boîtier et laisse tourner une journée avant de vendre.'],
+ sec:'Ne jamais inverser ni court-circuiter l’accumulateur lithium. Utilise toujours un module de charge avec protection.',
+ cr:'Courant continu, diode, charge d’une batterie (unité A).',
+ v:'Clients : motards, commerçants, familles sans courant fiable. Propose une garantie d’un mois.'},
+{id:'lam',e:'💡',t:'Lampe rechargeable LED',niv:'Facile',h:'2 h',mo:20000,
+ d:'Une lampe à six LED blanches qui se recharge sur un chargeur de téléphone et éclaire plusieurs heures.',
+ c:[['LED blanche 5 mm',6,600],['Résistance 33 Ω',6,200],['Accumulateur 18650 + support',1,30000],['Module de charge TP4056 avec protection',1,9000],['Interrupteur',1,2000],['Boîtier',1,10000],['Câble micro-USB',1,5000]],
+ et:['Calcule la résistance de chaque LED : R = (U pile − U LED) ÷ I. Avec 3,7 V, 3 V et 20 mA, on trouve environ 33 Ω.','Monte chaque LED avec sa résistance, puis mets les six branches en parallèle.','Relie l’accumulateur au module de charge, puis les LED par l’interrupteur.','Vérifie qu’aucune LED n’est à l’envers (patte longue = +).','Teste la charge complète et la durée d’éclairage avant de vendre.'],
+ sec:'Même précaution que pour le chargeur solaire : protection de la batterie lithium obligatoire.',
+ cr:'Loi d’Ohm, LED et résistance de protection (unités A et B).',
+ v:'Très demandée pendant les coupures. Vends-la avec un chargeur pour un meilleur prix.'},
+{id:'alr',e:'🚪',t:'Alarme de portail',niv:'Moyen',h:'3 h',mo:25000,
+ d:'Quand le portail s’ouvre, l’aimant s’éloigne du contact et la sirène se déclenche.',
+ c:[['Contact magnétique (reed) + aimant',1,6000],['Buzzer ou sirène 12 V',1,8000],['Transistor BC547',1,800],['Résistance 10 kΩ',1,200],['Résistance 1 kΩ',1,200],['LED témoin',1,600],['Batterie 12 V + support',1,15000],['Interrupteur d’armement',1,2000],['Boîtier et fils',1,12000]],
+ et:['Relie le contact magnétique entre la base du transistor et le − : portail fermé, il met la base à zéro.','Ajoute la résistance de 10 kΩ entre le + et la base du transistor.','Branche le buzzer entre le + et le collecteur ; l’émetteur va au −.','Monte la LED témoin avec sa résistance de 1 kΩ.','Teste : ouvre le portail, le buzzer doit sonner ; ferme-le, il doit s’arrêter.'],
+ sec:'Montage basse tension : sans danger si la batterie est bien isolée. Fixe l’aimant et le contact à moins de 1 cm l’un de l’autre.',
+ cr:'Transistor en commutation (unité H).',
+ v:'Clients : boutiques, écoles, domiciles. Propose l’installation sur place contre un supplément.'},
+{id:'vei',e:'🌙',t:'Veilleuse automatique',niv:'Moyen',h:'3 h',mo:15000,
+ d:'Elle s’allume toute seule à la tombée de la nuit et s’éteint au lever du jour.',
+ c:[['Photorésistance (LDR)',1,1000],['Potentiomètre 100 kΩ',1,1500],['Transistor BC547',1,800],['LED blanche 5 mm',3,600],['Résistance 100 Ω',3,200],['Plaque à trous',1,3000],['Chargeur USB 5 V + câble',1,8000],['Boîtier',1,8000]],
+ et:['Place le potentiomètre entre le + et la base du transistor.','Relie la photorésistance entre la base et le −.','Monte chaque LED avec sa résistance de 100 Ω entre le + et le collecteur.','Règle le potentiomètre : la lumière doit s’allumer quand tu caches la photorésistance.','Fixe le capteur à l’extérieur du boîtier pour qu’il voie le jour.'],
+ sec:'Alimente-la uniquement avec un chargeur 5 V de bonne qualité.',
+ cr:'Pont diviseur de tension, transistor en commutation (unités B et H).',
+ v:'Idéale pour chambres d’enfants et couloirs. Vends-la par lot de deux.'},
+{id:'mul',e:'🔌',t:'Multiprise protégée',niv:'Moyen (supervisé)',h:'3 h',mo:20000,
+ d:'Une multiprise à quatre prises avec disjoncteur et voyant, plus sûre que les modèles sans protection.',
+ c:[['Bloc 4 prises avec terre',1,20000],['Disjoncteur 10 A',1,18000],['Voyant néon 230 V',1,3000],['Câble 3G1,5 mm² (par mètre)',3,6000],['Fiche mâle 2P+T',1,4000],['Cosses et serre-câbles',1,3000]],
+ et:['Hors tension, dénude le câble et fixe la fiche : phase, neutre et terre sur les bonnes bornes.','Place le disjoncteur sur la phase, avant les prises.','Branche le voyant entre phase et neutre, après le disjoncteur.','Vérifie la continuité de la terre et l’isolement au multimètre.','Test final sous la surveillance du professeur avant toute vente.'],
+ sec:'Travail sur le secteur 230 V : toujours hors tension, jamais seul, avec la terre reliée. Ne vends jamais un produit non testé.',
+ cr:'Section de câble et protection : onglet Bâtiment.',
+ v:'Clients : bureaux, ateliers, familles. Un produit sûr se vend mieux et plus cher.'},
+{id:'ali',e:'⚡',t:'Alimentation réglable (LM317)',niv:'Avancé (supervisé)',h:'5 h',mo:40000,
+ d:'Elle donne une tension continue réglable d’environ 1,25 V à 15 V, pour alimenter et tester les montages.',
+ c:[['Transformateur 230/15 V 1 A',1,40000],['Pont de diodes 2 A',1,2500],['Condensateur 2 200 µF 25 V',1,3500],['Régulateur LM317 + dissipateur',1,5000],['Potentiomètre 5 kΩ',1,2000],['Résistance 240 Ω',1,200],['Condensateur 100 nF',2,500],['Fusible + porte-fusible',1,3000],['Interrupteur',1,2000],['Bornes rouge et noire',2,1500],['Boîtier métallique',1,20000],['Cordon secteur avec fiche',1,8000]],
+ et:['Monte le primaire du transformateur avec le fusible et l’interrupteur, hors tension.','Redresse le secondaire avec le pont de diodes, puis filtre avec le condensateur de 2 200 µF.','Place le LM317 : la résistance de 240 Ω entre la sortie et l’ajustement, le potentiomètre de l’ajustement vers le −.','Mesure la tension de sortie en tournant le potentiomètre.','Fixe le dissipateur et teste en charge avant de livrer.'],
+ sec:'Le primaire est en 230 V : isole tous les contacts, relie le boîtier métallique à la terre et fais contrôler le montage par le professeur.',
+ cr:'Pont de diodes, filtrage, régulation (unités F et G).',
+ v:'Clients : réparateurs, lycéens, ateliers. C’est le produit au meilleur prix de vente.'}
+];
+const KS='labotech.pjv',S={id:'sol',d:{}};
+try{const o=JSON.parse(localStorage.getItem(KS)||'null');if(o&&o.d){S.d=o.d;if(PJ.some(p=>p.id===o.id))S.id=o.id}}catch(e){}
+const save=()=>{try{localStorage.setItem(KS,JSON.stringify(S))}catch(e){}};
+const cur=()=>PJ.find(p=>p.id===S.id);
+function get(p){let d=S.d[p.id];if(!d||!Array.isArray(d.p)||d.p.length!==p.c.length)d=S.d[p.id]={p:p.c.map(x=>x[2]),mg:40,mo:p.mo,n:5};return d}
+function calc(p){const d=get(p),cost=p.c.reduce((s,x,i)=>s+x[1]*(+d.p[i]||0),0),prix=r5(cost*(1+(+d.mg||0)/100)+(+d.mo||0)),ben=prix-cost,n=Math.max(0,Math.floor(+d.n||0));return{d,cost,prix,ben,n}}
+const box=document.createElement('div');box.id='pjv';box.hidden=true;anchor.after(box);
+function res(){const p=cur(),c=calc(p),mr=c.cost?c.ben/c.cost*100:0;
+ $('pjR').innerHTML=`<table><tr><td>Coût du matériel (1 pièce)</td><td><b>${fm(c.cost)} GNF</b></td></tr><tr><td>Prix de vente conseillé</td><td><b>${fm(c.prix)} GNF</b></td></tr><tr><td>Bénéfice par pièce (travail compris)</td><td><b class="ok">${fm(c.ben)} GNF</b></td></tr><tr><td>Marge réelle sur le matériel</td><td>${fm(mr)} %</td></tr></table><p><b>Pour ${c.n} pièce${c.n>1?'s':''}</b> : à investir <b>${fm(c.cost*c.n)} GNF</b>, recette <b>${fm(c.prix*c.n)} GNF</b>, bénéfice <b class="ok">${fm(c.ben*c.n)} GNF</b>.</p>`;
+ p.c.forEach((x,i)=>{const e=box.querySelector('[data-t="'+i+'"]');if(e)e.textContent=fm(x[1]*(+c.d.p[i]||0))})}
+function draw(){const p=cur(),d=get(p),num=(k,l)=>`<label>${l} <input data-k="${k}" type="number" min="0" step="any" inputmode="decimal" value="${d[k]}" style="width:96px"></label>`;
+ box.innerHTML=`<p class="sub">Fiches de mini-projets à fabriquer et à vendre : composants, coût, prix de vente conseillé et bénéfice en francs guinéens. Les prix sont indicatifs : modifie-les selon le marché de ta ville.</p>
+<select id="pjS" aria-label="Projet" style="width:100%;margin-bottom:8px">${PJ.map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${x.e} ${x.t}</option>`).join('')}</select>
+<div class="an"><b>${p.e} ${p.t}</b><p class="m">Niveau : ${p.niv} · Durée : ${p.h}</p><p>${p.d}</p>
+<div style="overflow-x:auto"><table><tr><th>Composant</th><th>Qté</th><th>Prix unitaire (GNF)</th><th>Total</th></tr>${p.c.map((x,i)=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td><input data-p="${i}" type="number" min="0" step="any" inputmode="decimal" value="${d.p[i]}" style="width:84px" aria-label="Prix de ${x[0]}"></td><td data-t="${i}"></td></tr>`).join('')}</table></div>
+<div class="acts" style="align-items:center">${num('mg','Marge sur le matériel (%)')}${num('mo','Main-d’œuvre (GNF)')}${num('n','Nombre à fabriquer')}</div>
+<div id="pjR" class="an" style="margin-top:8px"></div>
+<div class="acts"><button type="button" class="p" data-a="wa">Envoyer la fiche par WhatsApp</button><button type="button" data-a="rz">Remettre les prix de départ</button></div></div>
+<div class="an"><b>Étapes de fabrication</b><ol style="margin:6px 0;padding-left:20px">${p.et.map(x=>`<li>${x}</li>`).join('')}</ol><p class="ko">⚠ ${p.sec}</p><p class="m">Lien avec le cours : ${p.cr}</p><p><b>Conseil de vente</b> : ${p.v}</p></div>
+<details class="gd"><summary>Avant de vendre : liste de contrôle</summary><ul><li>Test de fonctionnement de 24 heures</li><li>Aucun fil dénudé, soudures propres et brillantes</li><li>Étiquette avec ton nom et ton numéro de téléphone</li><li>Garantie d’un mois, écrite sur la fiche</li><li>Note chaque vente pour suivre ton bénéfice réel</li></ul></details>`;
+ res()}
+function wa(){const p=cur(),c=calc(p),t=`${p.e} ${p.t}\nComposants :\n`+p.c.map((x,i)=>`- ${x[0]} : ${x[1]} × ${fm(c.d.p[i])} = ${fm(x[1]*c.d.p[i])} GNF`).join('\n')+`\nCoût du matériel : ${fm(c.cost)} GNF\nPrix de vente conseillé : ${fm(c.prix)} GNF\nBénéfice par pièce : ${fm(c.ben)} GNF`;
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+box.addEventListener('input',e=>{const t=e.target,p=cur(),d=get(p);if(t.dataset.p!==undefined)d.p[+t.dataset.p]=Math.max(0,+t.value||0);else if(t.dataset.k)d[t.dataset.k]=Math.max(0,+t.value||0);else return;save();res()});
+box.addEventListener('change',e=>{if(e.target.id==='pjS'){S.id=e.target.value;save();draw()}});
+box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='wa')wa();else if(b.dataset.a==='rz'){delete S.d[S.id];save();draw()}});
+const btn=document.createElement('button');btn.id='t26';btn.type='button';btn.textContent='💰 Projets à vendre';btn.onclick=()=>window.tab(25);tabs.appendChild(btn);
+const IDS=['mont','sol','osc','mnt','fic','mtr','dep','pw','clr','czt','lgt','gbt','sft','fht','ard','pcb','slr','ana','crs','bat'];
+window.tab=function(i){
+ if(i!==25){box.hidden=true;btn.className='';return prev.apply(this,arguments)}
+ IDS.forEach((id,k)=>{const e=$(id);if(e)e.hidden=true;const b=$('t'+(k+1));if(b)b.className=''});
+ const af=$('af7');if(af){af.hidden=true;af.classList.remove('in')}
+ for(let k=21;k<=25;k++){const b=$('t'+k);if(b)b.className=''}
+ try{gbStop()}catch(e){}
+ const sw=$('stw');if(sw)sw.hidden=true;
+ btn.className='p';$('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+ if(!box.dataset.ok){box.dataset.ok=1;draw()}
+ box.hidden=false;try{window.scrollTo(0,0)}catch(e){}};
+window.__pjv={PJ,calc};
+})();
+</script>
+
+<script>
+/* Onglet Rebobinage : transformateur (tours, fil) et moteur (nouvelle tension, fil de remplacement, courant) */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('bat'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const fx=(v,d)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:d==null?1:d});
+const DS=[.1,.12,.15,.18,.2,.22,.25,.28,.3,.35,.4,.45,.5,.55,.6,.65,.7,.75,.8,.9,1,1.1,1.2,1.3,1.4,1.5,1.6,1.8,2,2.2,2.5];
+const up=d=>DS.find(x=>x>=d-1e-9)||null,dn=d=>{let r=DS[0];DS.forEach(x=>{if(x<=d*1.02)r=x});return r};
+const BR=[2,6,10,16,20,25,32,40,50,63,80,100,125];
+const R={m:'tr',tr:{P:100,U1:230,U2:12,f:50,a:3.5,b:4,B:1.1,J:3,eta:.85,c:45,h:15},tv:{Uo:230,Un:400,d:.6,N:120},fil:{d:.8,N:100,da:.5},ci:{P:2.2,U:400,ph:3,eta:.8,cos:.8}};
+const L={tr:{P:'Puissance (VA)',U1:'Primaire (V)',U2:'Secondaire (V)',f:'Fréquence (Hz)',a:'Largeur du noyau (cm)',b:'Épaisseur du paquet de tôles (cm)',B:'Induction B (T)',J:'Densité J (A/mm²)',eta:'Rendement',c:'Fenêtre : largeur (mm)',h:'Fenêtre : hauteur (mm)'},
+ tv:{Uo:'Ancienne tension (V)',Un:'Nouvelle tension (V)',d:'Ancien fil (mm)',N:'Spires par bobine (ancien)'},
+ fil:{d:'Fil d’origine (mm)',N:'Spires par bobine',da:'Fil disponible (mm)'},
+ ci:{P:'Puissance utile (kW)',U:'Tension (V)',ph:'Phases (1 ou 3)',eta:'Rendement',cos:'cos φ'}};
+const MODES=[['tr','Transformateur'],['tv','Moteur : nouvelle tension'],['fil','Moteur : fil de remplacement'],['ci','Moteur : courant']];
+const bad=(...v)=>v.some(x=>!(x>0));
+const err='<p class="ko">Remplis toutes les valeurs avec des nombres positifs.</p>';
+function wire(d){const s=up(d);if(s)return{d:s,n:1};return{d:2.5,n:Math.ceil(d*d/6.25)}}
+const wt=w=>w.n>1?`${w.n} fils de ${fx(w.d,2)} mm en parallèle`:`${fx(w.d,2)} mm`;
+function tr(){const t=R.tr,Sn=.9*t.a*t.b;if(bad(t.P,t.U1,t.U2,t.f,t.a,t.b,t.B,t.J,t.eta,t.c,t.h))return err;
+ const k=1e4/(4.44*t.f*t.B*Sn),N1=Math.round(t.U1*k),N2=Math.round(t.U2*k*1.05),I2=t.P/t.U2,I1=t.P/(t.U1*t.eta),
+ w1=wire(Math.sqrt(4*I1/(t.J*Math.PI))),w2=wire(Math.sqrt(4*I2/(t.J*Math.PI))),
+ oc=N1*w1.n*Math.pow(w1.d+.06,2)+N2*w2.n*Math.pow(w2.d+.06,2),us=t.c*t.h*.7,need=1.2*Math.sqrt(t.P);
+ let w='';if(Sn<need)w+=`<p class="ko">Noyau trop petit pour ${fx(t.P,0)} VA : prévois au moins ${fx(need)} cm² de section nette (là : ${fx(Sn)} cm²).</p>`;
+ w+=oc>us?`<p class="ko">Les enroulements ne tiennent pas dans la fenêtre (${fx(oc,0)} mm² nécessaires pour ${fx(us,0)} mm² utiles). Prends un noyau plus grand ou baisse la densité de courant.</p>`:`<p class="ok">✔ Les enroulements tiennent dans la fenêtre (${fx(oc/us*100,0)} % de la place utile).</p>`;
+ return`<table><tr><th></th><th>Primaire</th><th>Secondaire</th></tr><tr><td>Spires</td><td><b>${N1}</b></td><td><b>${N2}</b></td></tr><tr><td>Courant</td><td>${fx(I1,2)} A</td><td>${fx(I2,2)} A</td></tr><tr><td>Fil émaillé</td><td><b>${wt(w1)}</b></td><td><b>${wt(w2)}</b></td></tr></table><p class="m">Section nette du fer : ${fx(Sn)} cm² · ${fx(k,2)} spires par volt. Le secondaire compte 5 % de spires en plus pour compenser les chutes de tension en charge.</p>`+w}
+function tv(){const t=R.tv;if(bad(t.Uo,t.Un,t.d,t.N))return err;
+ const N2=Math.round(t.N*t.Un/t.Uo),dt=t.d*Math.sqrt(t.Uo/t.Un),ds=dn(dt),fill=N2*ds*ds/(t.N*t.d*t.d)*100;
+ return`<table><tr><td>Nouvelles spires par bobine</td><td><b>${N2}</b></td></tr><tr><td>Fil théorique</td><td>${fx(dt,2)} mm</td></tr><tr><td>Fil normalisé conseillé</td><td><b>${fx(ds,2)} mm</b></td></tr><tr><td>Cuivre dans l’encoche</td><td>${fx(fill,0)} % de l’ancien</td></tr></table>`+(fill>105?'<p class="ko">Le cuivre dépasse l’ancien : l’encoche risque d’être trop pleine. Prends le fil normalisé inférieur.</p>':'<p class="ok">✔ Le bobinage devrait passer dans les encoches.</p>')+`<p class="m">Règle : spires proportionnelles à la tension, section du fil inversement proportionnelle. Le moteur garde la même puissance. Un moteur triphasé 230/400 V ne se rebobine pas : change seulement le couplage (triangle 230 V, étoile 400 V).</p>`}
+function fil(){const t=R.fil;if(bad(t.d,t.N,t.da))return err;
+ const q=t.d*t.d/(t.da*t.da),n=Math.max(1,Math.abs(Math.floor(q)-q)<Math.abs(Math.ceil(q)-q)?Math.floor(q):Math.ceil(q)),fill=n*t.da*t.da/(t.d*t.d)*100;
+ return`<table><tr><td>Spires par bobine</td><td><b>${fx(t.N,0)}</b> (inchangées)</td></tr><tr><td>Nombre de fils en parallèle</td><td><b>${n}</b> de ${fx(t.da,2)} mm</td></tr><tr><td>Cuivre obtenu</td><td>${fx(fill,0)} % de l’original</td></tr></table>`+(fill<90?'<p class="ko">Le cuivre est insuffisant : le moteur chauffera. Essaie un autre diamètre de fil.</p>':fill>108?'<p class="ko">Trop de cuivre : le bobinage risque de ne pas passer dans l’encoche. Essaie un autre diamètre de fil.</p>':'<p class="ok">✔ Section de cuivre équivalente à l’original.</p>')+`<p class="m">Bobine tous les fils ensemble, côte à côte, sans les croiser, puis relie-les en parallèle aux deux bouts.</p>`}
+function ci(){const t=R.ci;if(bad(t.P,t.U,t.ph,t.eta,t.cos))return err;
+ const I=t.P*1000/((t.ph>=3?Math.sqrt(3):1)*t.U*t.eta*t.cos),b=BR.find(x=>x>=1.25*I);
+ return`<table><tr><td>Courant nominal</td><td><b>${fx(I,1)} A</b></td></tr><tr><td>Relais thermique à régler sur</td><td>${fx(I,1)} A</td></tr><tr><td>Disjoncteur moteur (≥ 1,25 × I)</td><td><b>${b?b+' A':'plus de 125 A : étude spécialisée'}</b></td></tr></table><p class="m">Le courant de démarrage vaut 5 à 7 fois le courant nominal : choisis une protection prévue pour les moteurs. Pour la section du câble, utilise le calculateur de l’onglet Bâtiment.</p>`}
+const OUT={tr,tv,fil,ci};
+const box=document.createElement('div');box.id='rbv';box.hidden=true;anchor.after(box);
+function form(){const t=R[R.m];return Object.keys(L[R.m]).map(k=>`<label>${L[R.m][k]} <input data-k="${k}" type="number" min="0" step="any" inputmode="decimal" value="${t[k]}" style="width:84px"></label>`).join('')}
+function draw(){box.innerHTML=`<p class="sub">Calcule le rebobinage d’un transformateur ou d’un moteur : nombre de spires, diamètre du fil, nouvelle tension, fil de remplacement.</p><div class="acts">${MODES.map(m=>`<button type="button" data-m="${m[0]}" class="${R.m===m[0]?'p':''}" style="flex:1 1 45%">${m[1]}</button>`).join('')}</div><div class="an"><div class="acts" style="align-items:center">${form()}</div><div id="rbO" style="margin-top:8px"></div></div>
+<details class="gd"><summary>Avant de dérouler : à relever</summary><ul><li>Photographie le bobinage et le schéma des connexions</li><li>Compte les spires de chaque bobine pendant le déroulage</li><li>Mesure le fil au pied à coulisse, sans l’émail</li><li>Note le sens de bobinage et la place des sorties</li><li>Garde un échantillon de l’isolant pour l’épaisseur</li></ul></details>
+<details class="gd"><summary>Bien rebobiner</summary><ol><li>Bobine bien serré, spire contre spire, couche après couche</li><li>Mets une feuille d’isolant entre le primaire et le secondaire</li><li>Vernis puis laisse sécher avant d’assembler</li><li>Mesure la résistance et l’isolement avant la mise sous tension</li><li>Premier essai à vide, avec une lampe en série</li></ol></details>
+<p class="ko">⚠ Le primaire et les moteurs fonctionnent en 230 ou 400 V : travaille hors tension, avec la terre reliée, et fais contrôler le premier essai par le professeur. Les résultats sont indicatifs : arrondis toujours les spires au plus près et vérifie à vide.</p>`;
+ out()}
+const out=()=>{const e=$('rbO');if(e)try{e.innerHTML=OUT[R.m]()}catch(x){e.innerHTML=err}};
+box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;R[R.m][k]=Math.max(0,+e.target.value||0);out()});
+box.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;R.m=b.dataset.m;draw()});
+const btn=document.createElement('button');btn.id='t27';btn.type='button';btn.textContent='🧲 Rebobinage';btn.onclick=()=>window.tab(26);tabs.appendChild(btn);
+const IDS=['mont','sol','osc','mnt','fic','mtr','dep','pw','clr','czt','lgt','gbt','sft','fht','ard','pcb','slr','ana','crs','bat'];
+window.tab=function(i){
+ if(i!==26){box.hidden=true;btn.className='';return prev.apply(this,arguments)}
+ IDS.forEach((id,k)=>{const e=$(id);if(e)e.hidden=true;const b=$('t'+(k+1));if(b)b.className=''});
+ const af=$('af7');if(af){af.hidden=true;af.classList.remove('in')}
+ for(let k=21;k<=26;k++){const b=$('t'+k);if(b)b.className=''}
+ const pj=$('pjv');if(pj)pj.hidden=true;
+ try{gbStop()}catch(e){}
+ const sw=$('stw');if(sw)sw.hidden=true;
+ btn.className='p';$('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+ if(!box.dataset.ok){box.dataset.ok=1;draw()}
+ box.hidden=false;try{window.scrollTo(0,0)}catch(e){}};
+window.__rbv={R,tr,tv,fil,ci};
+})();
+</script>
+
 </body>
 </html>
