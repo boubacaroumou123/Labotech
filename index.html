@@ -733,7 +733,7 @@ function dmSvg(F,m,u,t,beep,R,B,H){
   const jk=(x,l,c,w,on)=>`<circle cx="${x}" cy="258" r="15" fill="${c}" stroke="#000" stroke-width="2"/><circle cx="${x}" cy="258" r="8" fill="${on?w:'#1a1a1a'}" stroke="${on?'#fff':'#000'}" stroke-width="1.5"/><text x="${x}" y="288" font-size="12" text-anchor="middle" font-weight="700" fill="#111">${l}</text>`;
   const pos=DMN.map((s,i)=>{const a=(-135+i*270/7)*Math.PI/180,x=100+66*Math.sin(a),y=162-66*Math.cos(a);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" text-anchor="middle" font-weight="700" fill="${i===F?'#c00000':'#222'}" style="cursor:pointer" onclick="${H}(${i})">${s}</text>`}).join('');
   const ang=-135+F*270/7,pa=ang*Math.PI/180;
-  const svg=`<svg class="dmm" data-h="${H}" viewBox="0 0 200 300" role="img" aria-label="Multimètre" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="6" y="4" width="188" height="292" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="24" y="14" width="152" height="68" rx="6" fill="#222"/><rect x="29" y="19" width="142" height="58" rx="4" fill="#b9d3ad"/><text x="36" y="34" font-size="10.5" font-weight="700" fill="#16261a">${m}</text><text x="164" y="34" font-size="10.5" font-weight="700" text-anchor="end" fill="#16261a">${u}</text>${beep?'<text x="100" y="34" font-size="12" font-weight="700" text-anchor="middle" fill="#16261a">•))</text>':''}<text x="164" y="68" font-family="monospace" font-size="${t.length>6?26:34}" font-weight="700" text-anchor="end" fill="#16261a">${t}</text><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="100" cy="162" r="80" fill="transparent"/><circle cx="100" cy="162" r="44" fill="#222"/><circle cx="100" cy="162" r="32" fill="#555" stroke="#999" stroke-width="2"/><line x1="100" y1="162" x2="${(100+30*Math.sin(pa)).toFixed(1)}" y2="${(162-30*Math.cos(pa)).toFixed(1)}" stroke="#f5b400" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="162" r="6" fill="#222"/></g>${pos}${jk(45,'10A','#e8742a','#e8742a',F===7&&!!R)}${jk(100,'COM','#111','#111',!!B)}${jk(155,'VΩ','#e00000','#e00000',F!==7&&!!R)}</svg>`;
+  const svg=`<svg class="dmm" data-h="${H}" viewBox="0 0 200 300" role="img" aria-label="Multimètre" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="6" y="4" width="188" height="292" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="24" y="14" width="152" height="68" rx="6" fill="#222"/><rect x="29" y="19" width="142" height="58" rx="4" fill="#b9d3ad"/><text x="36" y="34" font-size="11" font-weight="700" fill="#16261a">${m}</text><text x="164" y="34" font-size="11" font-weight="700" text-anchor="end" fill="#16261a">${u}</text>${beep?'<text x="100" y="34" font-size="12" font-weight="700" text-anchor="middle" fill="#16261a">•))</text>':''}<text x="164" y="68" font-family="monospace" font-size="${t.length>6?26:34}" font-weight="700" text-anchor="end" fill="#16261a">${t}</text><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="100" cy="162" r="80" fill="transparent"/><circle cx="100" cy="162" r="44" fill="#222"/><circle cx="100" cy="162" r="32" fill="#555" stroke="#999" stroke-width="2"/><line x1="100" y1="162" x2="${(100+30*Math.sin(pa)).toFixed(1)}" y2="${(162-30*Math.cos(pa)).toFixed(1)}" stroke="#f5b400" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="162" r="6" fill="#222"/></g>${pos}${jk(45,'10A','#e8742a','#e8742a',F===7&&!!R)}${jk(100,'COM','#111','#111',!!B)}${jk(155,'VΩ','#e00000','#e00000',F!==7&&!!R)}</svg>`;
   return svg}
 let BPC=null,BPO=null;
 function bpS(on){try{if(on){if(!BPC)BPC=new(window.AudioContext||window.webkitAudioContext)();if(BPC.state==='suspended')BPC.resume();if(!BPO){BPO=BPC.createOscillator();const g=BPC.createGain();g.gain.value=0.08;BPO.type='square';BPO.frequency.value=2000;BPO.connect(g);g.connect(BPC.destination);BPO.start()}}else if(BPO){BPO.stop();BPO.disconnect();BPO=null}}catch(e){}}
@@ -947,7 +947,7 @@ function anSvg(pos,sel,R,B){
   [[1,'0'],[.8,'5'],[.667,'10'],[.5,'20'],[.286,'50'],[.167,'100'],[.091,'200'],[0,'∞']].forEach(([p,l])=>{const[x1,y1]=P(p,76),[x2,y2]=P(p,82),[x,y]=P(p,68);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b00000" stroke-width="1.5"/><text x="${x}" y="${y}" font-size="9" text-anchor="middle" fill="#b00000">${l}</text>`});
   const[nx,ny]=P(Math.max(-.06,Math.min(1.06,pos)),108),pl=AN.map((q,i)=>{const t=(-135+i*30)*Math.PI/180,x=110+68*Math.sin(t),y=235-68*Math.cos(t);return`<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" font-size="8.5" text-anchor="middle" font-weight="700" fill="${i===sel?'#c00000':'#222'}" style="cursor:pointer" onclick="mtA(${i})">${q[0]}</text>`}).join(''),ap=(-135+sel*30)*Math.PI/180;
   const jk=(x,l,c,w,on)=>`<circle cx="${x}" cy="318" r="14" fill="${c}" stroke="#000" stroke-width="2"/><circle cx="${x}" cy="318" r="7" fill="${on?w:'#1a1a1a'}" stroke="${on?'#fff':'#000'}" stroke-width="1.5"/><text x="${x}" y="344" font-size="12" text-anchor="middle" font-weight="700" fill="#111">${l}</text>`;
-  return`<svg class="dmm" data-h="mtA" data-n="10" data-cy="${235/350}" viewBox="0 0 220 350" role="img" aria-label="Multimètre analogique" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="4" y="4" width="212" height="342" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="14" y="12" width="192" height="138" rx="8" fill="#f4f1e2" stroke="#222" stroke-width="3"/>${s}<text x="110" y="100" font-size="10.5" font-weight="700" text-anchor="middle" fill="#222">${a[1]==='R'?'Ω':a[1]==='A'?'mA ⎓':a[1]==='VA'?'V ~':a[1]?'V ⎓':''}</text><line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#111" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="6" fill="#222"/><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="110" cy="235" r="80" fill="transparent"/><circle cx="110" cy="235" r="36" fill="#222"/><circle cx="110" cy="235" r="26" fill="#555" stroke="#999" stroke-width="2"/><line x1="110" y1="235" x2="${(110+24*Math.sin(ap)).toFixed(1)}" y2="${(235-24*Math.cos(ap)).toFixed(1)}" stroke="#f5b400" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="235" r="5" fill="#222"/></g>${pl}${jk(70,'COM','#111','#111',!!B)}${jk(150,'+ VΩmA','#e00000','#e00000',!!R)}</svg>`}
+  return`<svg class="dmm" data-h="mtA" data-n="10" data-cy="${235/350}" viewBox="0 0 220 350" role="img" aria-label="Multimètre analogique" style="width:min(100%,calc(270px*var(--s)));height:auto;flex:0 0 auto"><rect x="4" y="4" width="212" height="342" rx="18" fill="#f5b400" stroke="#222" stroke-width="3"/><rect x="14" y="12" width="192" height="138" rx="8" fill="#f4f1e2" stroke="#222" stroke-width="3"/>${s}<text x="110" y="100" font-size="11" font-weight="700" text-anchor="middle" fill="#222">${a[1]==='R'?'Ω':a[1]==='A'?'mA ⎓':a[1]==='VA'?'V ~':a[1]?'V ⎓':''}</text><line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#111" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="6" fill="#222"/><g style="touch-action:none;cursor:grab" onpointerdown="dmD(event)" onpointermove="dmD(event)"><circle cx="110" cy="235" r="80" fill="transparent"/><circle cx="110" cy="235" r="36" fill="#222"/><circle cx="110" cy="235" r="26" fill="#555" stroke="#999" stroke-width="2"/><line x1="110" y1="235" x2="${(110+24*Math.sin(ap)).toFixed(1)}" y2="${(235-24*Math.cos(ap)).toFixed(1)}" stroke="#f5b400" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="235" r="5" fill="#222"/></g>${pl}${jk(70,'COM','#111','#111',!!B)}${jk(150,'+ VΩmA','#e00000','#e00000',!!R)}</svg>`}
 function mtAnH(e,S,both,good){
   const a=AN[mtAf],k=a[1],F={V:1,VA:2,A:7,R:4}[k]||0;let pos=0,nt='',wn=0,lec='';
   const un=k==='A'?'mA':'V';
@@ -1910,7 +1910,7 @@ function nearT(x,y){let best=null,bd=PT?38:26;comps.forEach(c=>{for(let i=0;i<NP
 function probesSvg(){
   if(!mm)return'';
   const jx=[BW/2-40,BW/2+40],jy=BH-13;
-  let h=`<g pointer-events="none"><rect x="${BW/2-92}" y="${BH-27}" width="184" height="24" rx="7" fill="#f5b400" stroke="#222" stroke-width="2"/><text x="${BW/2}" y="${BH-11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222">${dmF===7?'Ampèremètre':'Multimètre'}</text><circle cx="${jx[0]}" cy="${jy}" r="4.5" fill="#e00000" stroke="#000"/><circle cx="${jx[1]}" cy="${jy}" r="4.5" fill="#111" stroke="#fff"/></g>`;
+  let h=`<g pointer-events="none"><rect x="${BW/2-92}" y="${BH-27}" width="184" height="24" rx="7" fill="#f5b400" stroke="#222" stroke-width="2"/><text x="${BW/2}" y="${BH-11}" text-anchor="middle" font-size="11" font-weight="700" fill="#222">${dmF===7?'Ampèremètre':'Multimètre'}</text><circle cx="${jx[0]}" cy="${jy}" r="4.5" fill="#e00000" stroke="#000"/><circle cx="${jx[1]}" cy="${jy}" r="4.5" fill="#111" stroke="#fff"/></g>`;
   if(DMR)h+=`<g pointer-events="none"><rect x="${BW/2-48}" y="${BH-56}" width="96" height="24" rx="5" fill="#b9d3ad" stroke="#222" stroke-width="2"/><text x="${BW/2}" y="${BH-39}" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#16261a">${DMR}</text></g>`;
   if(PHV){const q=termPos(PHV);if(q)h+=`<circle cx="${q[0]}" cy="${q[1]}" r="14" fill="none" stroke="#ffe27a" stroke-width="3.5" pointer-events="none"/>`}
   [['r','#e00000',ma,0],['b','#111',mb,1]].forEach(([w,col,k,j])=>{
@@ -2928,7 +2928,7 @@ function elc3d(c){
  return R3C+r3sd(40,19)+R3L(0,24)+R3L(56,80)
   +`<rect x="25" y="-14" width="32" height="28" rx="4" fill="#12141a"/><rect x="24" y="-14" width="32" height="28" rx="4" fill="#1c3d7a"/><rect x="24" y="-14" width="9" height="28" rx="2" fill="#c3ccd3"/><rect x="24" y="-14" width="32" height="28" rx="4" fill="url(#r3hz)"/>`
   +`<path d="M24 -14H56" stroke="#e8edf0" stroke-width="1.4" opacity=".5"/><rect x="52" y="-14" width="4" height="28" rx="2" fill="url(#r3lg)" opacity=".85"/>`
-  +`<text x="45" y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8edf0">+</text><path d="M28 -10V10" stroke="#fff" stroke-width="1" opacity=".5"/>`;
+  +`<text x="45" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#e8edf0">+</text><path d="M28 -10V10" stroke="#fff" stroke-width="1" opacity=".5"/>`;
 }
 function born3d(c){
  return R3C+r3sd(58,17)+R3L(0,10)+R3L(70,80)
@@ -6366,7 +6366,7 @@ function exportData(nw){
   let inner=SVGB.innerHTML.replace(/<rect[^>]*stroke="#ffe27a"[^>]*stroke-dasharray="[^"]*"[^>]*\/>/g,'').replace(/var\((--[a-zA-Z0-9-]+)\)/g,(m,n)=>(root.getPropertyValue(n)||'#888').trim()).replace(nw?/<path[^>]*(?:stroke="#(?:ff9d3c|ffe27a)"|data-w="[^"]*"|class="fw")[^>]*>(?:<\/path>)?/g:/$^/,'');
   const foot=26,H=h+foot,d=new Date(),ds=d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   if(nw)inner=inner.replace(/<text[^>]*fill="#9ee7ff"[^>]*>[^<]*<\/text>/g,'');
-  const xml=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x0} ${y0} ${w} ${H}" width="${Math.round(w*2)}" height="${Math.round(H*2)}" font-family="Inter,Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${w}" height="${H}" fill="#2f7a5e"/>${inner}<rect x="${x0}" y="${y0+h}" width="${w}" height="${foot}" fill="#00277e"/><text x="${x0+10}" y="${y0+h+17}" font-size="10.5" font-weight="700" fill="#fff">LABOTECH Électronique · Montage</text><text x="${x0+w-10}" y="${y0+h+17}" font-size="10" text-anchor="end" fill="#ffe27a">${ds}</text></svg>`;
+  const xml=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x0} ${y0} ${w} ${H}" width="${Math.round(w*2)}" height="${Math.round(H*2)}" font-family="Inter,Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${w}" height="${H}" fill="#2f7a5e"/>${inner}<rect x="${x0}" y="${y0+h}" width="${w}" height="${foot}" fill="#00277e"/><text x="${x0+10}" y="${y0+h+17}" font-size="11" font-weight="700" fill="#fff">LABOTECH Électronique · Montage</text><text x="${x0+w-10}" y="${y0+h+17}" font-size="10" text-anchor="end" fill="#ffe27a">${ds}</text></svg>`;
   return {xml,W:Math.round(w*2),H:Math.round(H*2),x0,y0,w,h};
 }
 function toPng(cb){
@@ -8692,6 +8692,86 @@ const DP=[
   r:[['Bouton Départ','ordre de l’utilisateur à la carte mère'],['Transistor','commande la bobine du relais'],['Relais','fait passer l’ordre vers le 230 V en restant isolé'],['Fusible 6 A','protège la partie puissance'],['Résistance chauffante 1 000 W','chauffe l’eau (≈ 53 Ω)']],
   s:'Le 230 V tue. Sur une vraie machine, débranche la prise avant d’ouvrir, et ne mesure sur la partie puissance qu’avec des cordons et un multimètre adaptés (CAT III), une main dans le dos.',
   q:[['Quel courant traverse la résistance chauffante ?','I = P / U = 1 000 / 230 ≈ 4,3 A.'],['Pourquoi le fusible de 6 A ne fond-il pas ?','4,3 A est inférieur à 6 A.'],['Le relais claque mais l’eau ne chauffe pas : quelle partie est en panne ?','La partie puissance : fusible, contact du relais ou résistance chauffante.']]}}
+
+,
+{n:'Appareil en 2 parties · Radio : alimentation + carte radio (amplificateur)',reg:1,
+ mat:'ALIMENTATION : adaptateur 12 V · fusible 1 A · 7805 — CARTE RADIO : signal du tuner (0,1 V, 1 kHz) · condensateur 10 µF · résistances 47 kΩ, 10 kΩ, 470 Ω · transistor NPN',
+ zn:[[2,4,172,372,'① ALIMENTATION',ZA],[184,4,174,372,'② CARTE RADIO',ZC]],
+ c:[['lab',10,300,{E:12,n:'Adaptateur 12 V'}],['fus',10,30,{Ib:1,n:'Fusible 1 A'}],['r7805',95,110,{n:'Régulateur 5 V'}],
+   ['gf',190,300,{E:0,Ap:0.1,fq:1000,n:'Signal du tuner (0,1 V)'}],['elc',190,110,{C:10,n:'Couplage 10 µF'}],['res',190,20,{R:47000,n:'Polarisation 47 kΩ'}],['res',190,210,{R:10000,n:'Polarisation 10 kΩ'}],['npn',270,130,{n:'Transistor amplificateur'}],['res',270,20,{R:470,out:true,n:'Charge (vers haut-parleur)'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1],[2,2,5,0],[5,0,8,0],[3,0,4,0],[4,1,7,0],[5,1,7,0],[6,0,7,0],[6,1,0,1],[8,1,7,1],[7,2,0,1],[3,1,0,1]],
+ cab:['ALIMENTATION : + adaptateur → fusible → IN du 7805 ; GND → − adaptateur','LIAISON : OUT du 7805 (5 V) → 47 kΩ et → 470 Ω de la carte radio','CARTE RADIO : tuner → 10 µF → base ; 47 kΩ → base ; 10 kΩ entre base et masse','470 Ω → collecteur ; émetteur → masse ; tuner (−) → masse'],
+ goal:'① L’alimentation fabrique un 5 V stable. ② La carte radio reçoit ce 5 V : le signal faible du tuner entre par la base et sort amplifié sur le collecteur ★. Lance la simulation et compare l’entrée et la sortie. Sans alimentation, un poste radio est muet même si l’antenne reçoit parfaitement.',
+ pan:[['w',3,'la radio est muette, aucun signal en sortie.','Mesure la tension de sortie du 7805, puis sur le collecteur du transistor.','La liaison alimentation → carte radio (OUT du 7805 → 47 kΩ) est coupée : la carte n’est plus alimentée.'],['w',5,'l’alimentation donne bien 5 V mais la sortie reste figée : le signal n’est pas amplifié.','Compare le signal du tuner et le signal sur la base du transistor.','Le condensateur de couplage n’est pas relié à la base : le signal du tuner n’entre pas dans l’amplificateur.']],
+ exp:{p:'Une radio contient une <b>partie alimentation</b> qui fournit une tension stable, et une <b>carte radio</b> qui reçoit le signal de l’antenne, l’amplifie et le donne au haut-parleur. Le transistor de la carte radio ne peut amplifier que s’il est polarisé par le 5 V de l’alimentation.',
+  r:[['Adaptateur 12 V et fusible','énergie de l’appareil et protection'],['Régulateur 7805','5 V stable pour la carte radio'],['Condensateur 10 µF','laisse passer le signal alternatif, bloque le continu'],['47 kΩ et 10 kΩ','polarisent la base du transistor'],['Transistor NPN','amplifie le signal du tuner']],
+  s:'Débranche la radio avant de l’ouvrir : même éteinte, les condensateurs de l’alimentation peuvent rester chargés.',
+  q:[['La radio est muette : quelle partie vérifies-tu d’abord ?','L’alimentation : on mesure le 5 V avant de chercher dans la carte radio.'],['À quoi sert le condensateur de couplage ?','Il transmet le signal alternatif du tuner mais empêche le continu de la polarisation de repartir vers le tuner.'],['Le signal de sortie est-il inversé par rapport à l’entrée ?','Oui : un montage à émetteur commun inverse le signal (180°).']]}},
+{n:'Appareil en 2 parties · Chargeur de téléphone : chargeur + téléphone',reg:0,
+ mat:'CHARGEUR : adaptateur 12 V · fusible 2 A · 7805 · condensateur 100 µF — TÉLÉPHONE : câble USB 0,3 Ω · batterie (équivalent 4,7 Ω) · résistance 330 Ω + LED de charge',
+ zn:[[2,4,172,372,'① CHARGEUR',ZA],[184,4,174,372,'② TÉLÉPHONE',ZC]],
+ c:[['lab',10,300,{E:12,n:'Adaptateur 12 V'}],['fus',10,30,{Ib:2,n:'Fusible 2 A'}],['r7805',95,110,{n:'Régulateur 5 V'}],['elc',95,240,{C:100,n:'Condensateur 100 µF'}],
+   ['res',190,20,{R:0.3,Pr:2,n:'Câble USB 0,3 Ω'}],['res',270,20,{R:4.7,Pr:10,out:true,n:'Batterie en charge (4,7 Ω)'}],['res',190,150,{R:330,n:'R de la LED'}],['led',190,250,{n:'LED de charge'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1],[2,2,3,0],[3,1,0,1],[2,2,4,0],[4,1,5,0],[5,1,0,1],[4,1,6,0],[6,1,7,0],[7,1,0,1]],
+ cab:['CHARGEUR : + adaptateur → fusible → IN du 7805 ; GND → − adaptateur ; OUT → 100 µF','LIAISON : OUT du 7805 (5 V) → câble USB → batterie du téléphone','TÉLÉPHONE : batterie → − ; 330 Ω → LED → −'],
+ goal:'① Le chargeur transforme l’énergie en 5 V. ② Le téléphone reçoit ce 5 V par le câble : I = 5 / (0,3 + 4,7) = 1 A. Lance la simulation et mesure la tension à la sortie du chargeur et celle reçue par la batterie : le câble en « mange » un peu. Dans l’exercice de panne, un câble usé ralentit la charge.',
+ pan:[['w',5,'le chargeur est branché mais le téléphone ne charge pas, la LED est éteinte.','Mesure la sortie du chargeur : elle est bonne. Mesure maintenant à l’autre bout du câble.','La liaison chargeur → câble est coupée : câble débranché ou fil cassé.'],['c',[4,{R:50}],'la charge est devenue extrêmement lente.','Mesure la tension aux bornes du câble : elle devrait être de 0,3 V seulement.','Le câble usé a une résistance de 50 Ω au lieu de 0,3 Ω : le courant tombe à moins de 0,1 A. Remplace le câble.']],
+ exp:{p:'Un chargeur et un téléphone forment deux parties reliées par un <b>câble</b>. Le <b>chargeur</b> redresse, régule et délivre 5 V. Le <b>téléphone</b> contient sa batterie et sa carte de gestion de charge. Si le téléphone ne charge pas, la panne peut venir du chargeur, du câble ou du téléphone : on mesure aux deux extrémités du câble pour savoir où elle se trouve.',
+  r:[['Fusible 2 A','protège le chargeur'],['7805','sortie stable de 5 V'],['Câble USB','relie les deux parties ; il a une petite résistance'],['Batterie du téléphone','récepteur de la charge'],['LED de charge','montre que la tension arrive au téléphone']],
+  s:'Un câble ou un chargeur qui chauffe doit être remplacé : un mauvais câble peut brûler.',
+  q:[['Quel courant circule avec le bon câble ?','I = 5 / (0,3 + 4,7) = 1 A.'],['Quelle puissance est perdue dans le câble ?','P = R × I² = 0,3 × 1² = 0,3 W.'],['Chargeur bon, téléphone ne charge pas : où chercher ?','Sur le câble ou sa prise, puis dans le téléphone.']]}},
+{n:'Appareil en 2 parties · Onduleur : carte de contrôle + secteur / batterie',reg:0,
+ mat:'CARTE DE CONTRÔLE : alimentation 5 V · interrupteur « secteur présent » · 1 kΩ · transistor NPN · diode · relais — PUISSANCE : source secteur redressé 12 V · batterie 12 V · lampe 12 V (le matériel protégé)',
+ zn:[[2,4,196,372,'① CARTE DE CONTRÔLE',ZC],[204,4,154,372,'② PUISSANCE',ZP]],
+ c:[['usb',10,310,{n:'Alimentation de la carte 5 V'}],['sw',10,20,{closed:true,n:'Secteur présent'}],['res',10,140,{R:1000,n:'R de base 1 kΩ'}],['npn',100,200,{n:'Transistor de commande'}],['dio',100,20,{n:'Diode de roue libre'}],['rel',210,20,{n:'Relais de transfert'}],
+   ['lab',270,140,{E:12,n:'Secteur redressé 12 V'}],['b12',270,320,{Ri:0.01,n:'Batterie 12 V'}],['l12',210,230,{out:true,n:'Matériel protégé (lampe)'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,2,0,1],[0,0,5,0],[0,0,4,1],[4,0,5,1],[5,1,3,1],[5,2,8,0],[5,3,6,0],[5,4,7,0],[6,1,8,1],[7,1,8,1]],
+ cab:['CONTRÔLE : + 5 V → interrupteur → 1 kΩ → base ; émetteur → − 5 V','+ 5 V → bobine C1 ; C2 → collecteur ; diode en parallèle sur la bobine','PUISSANCE : COM du relais → lampe (+) ; NO → + secteur redressé ; NC → + batterie','− secteur et − batterie → lampe (−)'],
+ goal:'① La carte de contrôle surveille le secteur : tant qu’il est présent (interrupteur fermé), le relais est excité et la lampe est alimentée par le secteur (NO). ② Ouvre l’interrupteur pour simuler une coupure : le relais retombe, le contact bascule sur NC et la batterie prend le relais. Mesure la tension de la lampe dans les deux cas.',
+ pan:[['w',10,'le secteur est coupé et la lampe s’éteint : l’onduleur ne remplit pas son rôle.','Ouvre l’interrupteur « secteur présent » puis mesure la tension sur le contact NC du relais.','La liaison NC du relais → batterie est coupée : la partie puissance ne peut plus basculer sur la batterie. La carte de contrôle fonctionne bien.'],['w',3,'le secteur est présent mais le relais ne colle pas : la lampe est sur batterie en permanence.','Mesure la tension base–émetteur du transistor.','L’émetteur du transistor n’est pas relié au − 5 V : la carte de contrôle ne peut pas exciter le relais.']],
+ exp:{p:'Un onduleur (UPS) a une <b>carte de contrôle</b> qui détecte la présence du secteur, et une <b>partie puissance</b> qui choisit la source : secteur ou batterie. Le relais de transfert est au repos quand le secteur manque : il connecte alors la batterie.',
+  r:[['Interrupteur « secteur présent »','représente le détecteur de secteur'],['Transistor et relais','commandent le transfert de source'],['Contact NO','alimente la lampe par le secteur'],['Contact NC','alimente la lampe par la batterie'],['Batterie 12 V','source de secours']],
+  s:'Une batterie d’onduleur peut débiter un courant énorme en cas de court-circuit : protège-la par un fusible.',
+  q:[['Que fait le relais quand le secteur disparaît ?','Il retombe au repos : COM bascule de NO vers NC, la batterie alimente la lampe.'],['La lampe s’éteint pendant une coupure : quelle partie est en cause ?','La partie puissance (contact NC, câble ou batterie), car la carte de contrôle fait bien tomber le relais.'],['Pourquoi utilise-t-on le contact NC pour la batterie ?','Pour que la batterie soit connectée automatiquement dès que la commande n’est plus alimentée.']]}},
+{n:'Appareil en 2 parties · Décodeur TV : alimentation + carte principale',reg:0,
+ mat:'ALIMENTATION : adaptateur 12 V · fusible 1 A · 7805 · condensateur 100 µF — CARTE PRINCIPALE : processeur (100 Ω) · afficheur de façade OLED 3,3 V avec résistance 100 Ω · LED + 330 Ω',
+ zn:[[2,4,172,372,'① ALIMENTATION',ZA],[184,4,174,372,'② CARTE PRINCIPALE',ZC]],
+ c:[['lab',10,300,{E:12,n:'Adaptateur 12 V'}],['fus',10,30,{Ib:1,n:'Fusible 1 A'}],['r7805',95,110,{n:'Régulateur 5 V'}],['elc',95,240,{C:100,n:'Condensateur 100 µF'}],
+   ['res',190,20,{R:100,out:true,n:'Processeur (100 Ω)'}],['res',270,20,{R:100,n:'Réducteur 100 Ω'}],['oled',270,130,{n:'Afficheur de façade 3,3 V'}],['res',190,200,{R:330,n:'R de la LED'}],['led',270,250,{n:'LED de veille'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,0,1],[2,2,3,0],[3,1,0,1],[2,2,4,0],[4,0,5,0],[5,1,6,0],[6,1,0,1],[4,1,0,1],[4,0,7,0],[7,1,8,0],[8,1,0,1]],
+ cab:['ALIMENTATION : + adaptateur → fusible → IN du 7805 ; GND → − ; OUT → 100 µF','LIAISON : OUT du 7805 (5 V) → carte principale','CARTE : 5 V → processeur ; 5 V → 100 Ω → afficheur ; 5 V → 330 Ω → LED','Tous les retours → − adaptateur'],
+ goal:'Un décodeur utilise une seule alimentation 5 V pour plusieurs circuits : le processeur, l’afficheur de façade (qui n’accepte que 3,3 V, d’où la résistance de 100 Ω) et la LED de veille. Mesure la tension aux bornes de l’afficheur : environ 3,1 V alors que la carte reçoit 5 V.',
+ pan:[['c',[1,{burn:true}],'le décodeur est complètement éteint : ni façade, ni LED.','Mesure la tension avant et après le fusible.','Le fusible de l’alimentation est grillé : cherche un court-circuit sur la carte principale avant de le remplacer.'],['w',12,'la LED de veille ne s’allume plus mais l’afficheur fonctionne.','Mesure la tension aux bornes de la LED puis de sa résistance.','La liaison LED → masse est coupée : panne localisée sur la carte principale, l’alimentation est bonne.']],
+ exp:{p:'Dans un décodeur, la <b>partie alimentation</b> ne fabrique qu’une tension (5 V). La <b>carte principale</b> distribue ce 5 V aux circuits et l’adapte : une résistance abaisse la tension pour l’afficheur, une autre limite le courant de la LED.',
+  r:[['Fusible','protège l’alimentation'],['7805','sortie stable de 5 V'],['Processeur','traite le signal'],['Résistance 100 Ω','abaisse la tension de l’afficheur à environ 3,1 V'],['LED de veille','indique que la carte est alimentée']],
+  s:'Ne remplace jamais le fusible par un calibre plus fort : tu déplacerais le danger vers les pistes.',
+  q:[['Quelle tension reçoit l’afficheur ?','U = 5 × 165 / (165 + 100) ≈ 3,1 V (diviseur de tension). Dans un vrai décodeur, un régulateur 3,3 V est utilisé.'],['La LED de veille est éteinte mais l’afficheur marche : quelle partie ?','La carte principale (circuit de la LED), pas l’alimentation.'],['Pourquoi toutes les parties de la carte partagent-elles la même masse ?','Pour que toutes les tensions aient la même référence.']]}},
+{n:'Appareil en 2 parties · Ventilateur à télécommande : récepteur + moteur',reg:0,
+ mat:'RÉCEPTEUR (5 V) : alimentation USB · touche (signal reçu) · 1 kΩ · transistor NPN — MOTEUR (12 V) : batterie 12 V · résistance 40 Ω · interrupteur de vitesse · moteur · diode',
+ zn:[[2,4,196,372,'① RÉCEPTEUR (5 V)',ZC],[204,4,154,372,'② MOTEUR 12 V',ZP]],
+ c:[['usb',10,310,{n:'Alimentation du récepteur 5 V'}],['btn',10,20,{n:'Touche reçue de la télécommande'}],['res',10,140,{R:1000,n:'R de base 1 kΩ'}],['npn',100,200,{n:'Transistor de commande'}],
+   ['b12',270,320,{Ri:0.01,n:'Batterie 12 V'}],['res',210,20,{R:40,n:'Vitesse lente 40 Ω'}],['sw',270,20,{n:'Vitesse rapide'}],['fan',270,150,{out:true,n:'Moteur du ventilateur'}],['dio',210,240,{n:'Diode de roue libre'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,2,0,1],[0,1,4,1],[4,0,5,0],[5,0,6,0],[5,1,6,1],[5,1,7,0],[7,1,3,1],[8,0,3,1],[8,1,7,0]],
+ cab:['RÉCEPTEUR : + 5 V → touche → 1 kΩ → base ; émetteur → − 5 V','LIAISON : − 5 V relié au − 12 V (masse commune)','MOTEUR : + 12 V → 40 Ω → moteur → collecteur ; interrupteur de vitesse en parallèle sur 40 Ω','diode : anode côté collecteur, cathode côté + du moteur'],
+ goal:'① Le récepteur (5 V) reçoit l’ordre de la télécommande : la touche donne du courant à la base. ② Le transistor ouvre alors le circuit du moteur (12 V). Appuie sur la touche, puis ferme « Vitesse rapide » : la résistance de 40 Ω est court-circuitée, le courant passe de 120 mA à 200 mA et le ventilateur accélère.',
+ pan:[['w',3,'la télécommande envoie l’ordre mais le moteur ne démarre jamais.','Mesure la tension base–émetteur : la touche est active ?','L’émetteur du transistor n’est pas relié à la masse : le récepteur ne peut pas ouvrir le circuit du moteur.'],['w',9,'le récepteur travaille bien (il y a du courant de base) mais le moteur reste immobile.','Mesure la tension aux bornes du moteur, puis sur le collecteur.','La liaison moteur → collecteur est coupée : panne dans la partie moteur.']],
+ exp:{p:'Un ventilateur à télécommande sépare la <b>carte réceptrice</b> (basse tension, qui comprend l’ordre) et la <b>partie moteur</b> (qui consomme beaucoup plus). Le transistor sert de commutateur : un petit courant de base commande un courant bien plus grand dans le moteur. Les deux parties partagent la même masse.',
+  r:[['Touche reçue','représente le signal de la télécommande'],['Transistor NPN','interrupteur électronique du moteur'],['Résistance 40 Ω','réduit la vitesse'],['Interrupteur de vitesse','court-circuite la résistance : vitesse rapide'],['Diode de roue libre','protège le transistor']],
+  s:'Débranche le ventilateur avant de toucher aux pales.',
+  q:[['Quel est le courant du moteur à vitesse lente ?','I = 12 / (40 + 60) = 120 mA.'],['Et à vitesse rapide ?','I = 12 / 60 = 200 mA.'],['Pourquoi relie-t-on les deux masses ?','Pour que le transistor ait une référence commune entre commande et puissance.']]}},
+{n:'Appareil en 2 parties · Moto : alternateur + batterie / calculateur',reg:0,
+ mat:'ALTERNATEUR + BATTERIE : alternateur 14 V · diode de redressement · fusible 15 A · batterie 12 V — CALCULATEUR : 7805 · processeur (100 Ω) · LED témoin + 330 Ω',
+ zn:[[2,4,172,372,'① PUISSANCE 12 V',ZP],[184,4,174,372,'② CALCULATEUR',ZC]],
+ c:[['gen',10,300,{E:14,Rs:0.5,n:'Alternateur 14 V'}],['dio',10,30,{n:'Diode de redressement'}],['fus',95,110,{Ib:15,n:'Fusible 15 A'}],['b12',95,260,{Ri:0.1,n:'Batterie 12 V'}],
+   ['r7805',190,30,{n:'Régulateur 5 V'}],['res',270,130,{R:100,out:true,n:'Processeur (100 Ω)'}],['res',190,170,{R:330,n:'R du témoin'}],['led',190,260,{n:'Témoin de calculateur'}]],
+ w:[[0,0,1,0],[1,1,3,0],[3,1,0,1],[3,0,2,0],[2,1,4,0],[4,1,0,1],[4,2,5,0],[5,1,0,1],[4,2,6,0],[6,1,7,0],[7,1,0,1]],
+ cab:['① alternateur + → diode → + batterie ; − batterie → − alternateur','LIAISON : + batterie → fusible → IN du 7805 ; GND → −','② OUT du 7805 → processeur → − ; OUT → 330 Ω → LED → −'],
+ goal:'① L’alternateur recharge la batterie et fournit l’énergie de la moto. ② Le calculateur (injection, tableau de bord) a besoin d’un 5 V stable, que fabrique le 7805 à partir du 12 V de la batterie. Mesure la tension de la batterie, puis celle du calculateur : même si la batterie varie, le calculateur garde 5 V.',
+ pan:[['c',[2,{burn:true}],'la moto ne démarre plus : tableau de bord et calculateur sont éteints.','Mesure la tension avant et après le fusible principal.','Le fusible principal est grillé : la batterie n’alimente plus le calculateur. Cherche pourquoi il a fondu (court-circuit ?).'],['w',6,'le calculateur est alimenté (5 V) mais le processeur ne reçoit rien.','Mesure la tension sur la broche OUT du 7805, puis aux bornes du processeur.','La liaison 7805 → processeur est coupée : panne sur le calculateur, l’alimentation de la moto est bonne.']],
+ exp:{p:'Sur une moto ou une voiture, la <b>partie puissance</b> (alternateur, batterie, fusible) fournit 12 V à toute la machine. Le <b>calculateur</b> est une carte électronique qui ne supporte que 5 V : il contient donc son propre régulateur. Quand la moto ne démarre pas, on contrôle d’abord la batterie et le fusible, puis seulement le calculateur.',
+  r:[['Alternateur','produit l’énergie quand le moteur tourne'],['Diode de redressement','empêche la batterie de se décharger dans l’alternateur'],['Batterie 12 V','stocke l’énergie, alimente au démarrage'],['Fusible 15 A','protège le circuit'],['7805','5 V stable pour le calculateur'],['Processeur','cœur du calculateur']],
+  s:'Débranche toujours la borne négative de la batterie avant de travailler sur le circuit.',
+  q:[['Pourquoi le calculateur a-t-il son propre régulateur ?','Parce que la tension de bord varie (12 à 14 V) alors que ses circuits ont besoin d’un 5 V stable.'],['Moto en panne, batterie à 12 V : quel est le contrôle suivant ?','Le fusible puis la tension à l’entrée du calculateur.'],['À quoi sert la diode après l’alternateur ?','À empêcher le retour du courant de la batterie vers l’alternateur à l’arrêt.']]}}
 ];
 const n0=REAL.length;REAL.push(...DP);DP.forEach(m=>{if(m.pan)PAN[REAL.indexOf(m)]=m.pan});
 try{realInit()}catch(e){}
@@ -8706,7 +8786,117 @@ draw=function(){const x=d0.apply(this,arguments);
     const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('pointer-events','none');g.setAttribute('data-zn','1');g.innerHTML=h;
     const ref=b.children[2]||null;b.insertBefore(g,ref)}}catch(e){}
   return x};
-window.DP_N0=n0;
+window.DP_N0=n0;window.__ZN=()=>ZN;window.__ZC0=()=>ZC0;
+})();
+
+/* ===== Connecteur CN1 entre les deux parties : repère de test, valeurs attendues et mesure en direct ===== */
+(function(){
+const N0=window.DP_N0;
+const CN={0:{reg:3},1:{reg:2},2:{rel:7,base:2,mot:'Compresseur'},3:{rel:7,base:2,mot:'Chauffage'},4:{reg:2},
+ 5:{reg:2,ex:[['Tension reçue par la batterie','≈ 4,6 V (le câble en retient un peu)',5,'V']]},6:{rel:5,base:2},7:{reg:2},8:{cmd:1},
+ 9:{reg:4,ex:[['Entrée du calculateur (batterie)','≈ 12 V',4,'V']]}};
+const fm=(x,d)=>x.toFixed(d===undefined?2:d).replace('.',',');
+const cur=()=>{const r=REAL[+$('real').value],i=REAL.indexOf(r)-N0;return r&&i>=0&&CN[i]?{r,i,c:CN[i]}:null};
+function rows(c){const C=comps,o=[];
+ if(c.reg!==undefined){
+  o.push({p:'Broche + (5 V)',r:'sortie du régulateur 7805, vers la carte mère',e:'5,0 V',g:()=>{const x=C[c.reg];if(!SIMON||!x)return null;const m=/S=([\d.]+) V/.exec(x.lab||'');return m?{t:fm(+m[1])+' V',ok:Math.abs(+m[1]-5)<0.3}:{t:(x.lab||'0 V'),ok:false}}});
+  o.push({p:'Broche − (masse)',r:'retour commun des deux parties',e:'0 V',g:()=>SIMON?{t:'0,00 V (référence)',ok:true}:null})}
+ if(c.rel!==undefined){
+  o.push({p:'Broche ordre',r:'bobine du relais : l’ordre passe de la commande vers la puissance',e:'≈ 4,7 V si ordre, 0 V sinon',g:()=>{const x=C[c.rel];return SIMON&&x?{t:fm(Math.abs(x.V||0))+' V · '+(x.lab||''),ok:null}:null}});
+  o.push({p:'Courant de commande',r:'courant envoyé à la base du transistor',e:'≈ 4 mA touche fermée',g:()=>{const x=C[c.base];return SIMON&&x?{t:fm((x.I||0)*1000,1)+' mA',ok:null}:null}})}
+ if(c.cmd){
+  o.push({p:'Broche ordre',r:'courant envoyé à la base du transistor',e:'≈ 4 mA touche fermée',g:()=>{const x=C[2];return SIMON&&x?{t:fm((x.I||0)*1000,1)+' mA',ok:null}:null}});
+  o.push({p:'Broche masse commune',r:'relie le − 5 V et le − 12 V',e:'0 V',g:()=>SIMON?{t:'0,00 V (référence)',ok:true}:null});
+  o.push({p:'Retour puissance',r:'courant du moteur',e:'120 mA lent · 200 mA rapide',g:()=>{const x=C[7];return SIMON&&x?{t:fm((x.I||0)*1000,0)+' mA',ok:null}:null}})}
+ (c.ex||[]).forEach(e=>o.push({p:e[0],r:'',e:e[1],g:()=>{const x=C[e[2]];return SIMON&&x?{t:fm(Math.abs(x.V||0))+' V',ok:null}:null}}));
+ return o}
+function panel(){const k=cur(),g=$('rg');if(!k||!g)return;
+ g.querySelectorAll('[data-cnp]').forEach(e=>e.remove());
+ const R=rows(k.c),adv=k.c.reg!==undefined
+  ?'Mesure d’abord le 5 V du connecteur. <b>5 V correct</b> : l’alimentation est bonne, cherche la panne sur la carte mère. <b>5 V absent ou faux</b> : la panne est dans l’alimentation (ou dans la liaison avec la carte).'
+  :k.c.rel!==undefined
+  ?'Regarde d’abord l’ordre sur le connecteur. <b>Ordre présent mais rien côté puissance</b> : panne dans la partie puissance. <b>Pas d’ordre</b> : panne dans la carte de commande.'
+  :'Regarde d’abord l’ordre et la masse commune. <b>Courant de commande présent mais moteur arrêté</b> : panne dans la partie moteur. <b>Pas de courant de commande</b> : panne dans le récepteur.';
+ const h=`<details data-cnp="1" style="margin-top:8px" open><summary><b>🔌 Connecteur CN1 entre ① et ②</b></summary><div class="m" style="margin:6px 0">CN1 relie les deux parties de l’appareil. C’est le point de mesure à utiliser <b>en premier</b> : il dit de quel côté se trouve la panne.</div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.9em"><tr style="text-align:left"><th style="padding:3px 6px;border-bottom:1px solid var(--line)">Broche</th><th style="padding:3px 6px;border-bottom:1px solid var(--line)">Attendu</th><th style="padding:3px 6px;border-bottom:1px solid var(--line)">Mesure en direct</th></tr>${R.map((x,j)=>`<tr><td style="padding:3px 6px;border-bottom:1px solid var(--line)"><b>${x.p}</b>${x.r?'<br><span class="m">'+x.r+'</span>':''}</td><td style="padding:3px 6px;border-bottom:1px solid var(--line)">${x.e}</td><td style="padding:3px 6px;border-bottom:1px solid var(--line)"><span id="cnv${j}">—</span></td></tr>`).join('')}</table></div><div class="m" style="margin:6px 0"><b>Pourquoi mesurer ici ?</b> ${adv}</div></details>`;
+ const d=g.querySelector('details');
+ if(d)d.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h);
+ live()}
+function live(){const k=cur();if(!k)return;rows(k.c).forEach((x,j)=>{const s=document.getElementById('cnv'+j);if(!s)return;let v=null;try{v=x.g()}catch(e){}
+  if(!v){s.textContent='— (lance la simulation)';s.style.color='';return}
+  s.textContent=v.t+(v.ok===true?'  ✔ conforme':v.ok===false?'  ✘ anormal':'');s.style.color=v.ok===true?'#15803d':v.ok===false?'#dc2626':''})}
+['realInfo','realGo'].forEach(n=>{const o=window[n];window[n]=function(){const x=o.apply(this,arguments);try{panel()}catch(e){}return x}});
+const d1=draw;
+draw=function(){const x=d1.apply(this,arguments);
+ try{const k=cur();if(k&&comps.length&&comps===window.__ZC0()){live();
+   const b=$('b'),z=window.__ZN();if(z&&z.length>1){const bx=(z[0][0]+z[0][2]+z[1][0])/2,y=348;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('pointer-events','none');
+    g.innerHTML=`<rect x="${bx-9}" y="${y}" width="18" height="24" rx="3" fill="#111827" stroke="#facc15" stroke-width="1.5"/><circle cx="${bx}" cy="${y+6}" r="2.6" fill="#facc15"/><circle cx="${bx}" cy="${y+12}" r="2.6" fill="#facc15"/><circle cx="${bx}" cy="${y+18}" r="2.6" fill="#facc15"/><text x="${bx}" y="${y-3}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#facc15" stroke="#111827" stroke-width="2" paint-order="stroke" font-family="system-ui,sans-serif">CN1</text>`;
+    b.appendChild(g)}}}catch(e){}
+ return x};
+try{panel()}catch(e){}
+})();
+
+/* ===== Schéma synoptique cliquable : un clic sur un bloc surligne ses composants sur la plaque ===== */
+(function(){
+const N0=window.DP_N0;
+const B=(l,c,d)=>[l,c,d];
+const SY={
+0:[[1,[B('Secteur réduit',[0],'Source alternative 12 V, 50 Hz (le secteur après le transformateur).'),B('Redresseur (pont)',[1],'Quatre diodes : elles transforment l’alternatif en continu pulsé.'),B('Filtre',[2],'Le condensateur lisse la tension redressée.'),B('Régulateur 5 V',[3],'Le 7805 donne un 5 V stable à la carte mère.')]],
+   [0,[B('Voyant de veille',[4,5],'Résistance + LED : montre que la carte mère est alimentée.'),B('Processeur',[6],'Cœur de la carte mère : il consomme le 5 V.')]]],
+1:[[1,[B('Adaptateur 12 V',[0],'Source d’énergie de l’appareil.'),B('Fusible',[1],'Protège l’alimentation contre un court-circuit.'),B('Régulateur 5 V',[2,3],'Le 7805 fournit le 5 V à la carte mère.')]],
+   [0,[B('Bouton marche',[4],'Met la carte mère en route.'),B('Processeur',[5],'Calcule, consomme le plus de courant.'),B('Ventilateur',[6],'Refroidit le processeur.'),B('Voyant de marche',[7,8],'LED + résistance : indique que l’ordinateur est en marche.')]]],
+2:[[0,[B('Alimentation 5 V',[0],'Alimente toute la carte de commande.'),B('Télécommande',[1],'La touche envoie l’ordre : marche ou arrêt.'),B('Transistor',[2,3,4],'Amplifie l’ordre pour exciter la bobine du relais ; la diode protège le transistor.'),B('Voyant',[5,6],'LED : montre que l’ordre est donné.')]],
+   [0,[B('Relais',[7],'Interface : un petit courant de commande ferme le contact de puissance.'),B('Batterie 12 V',[8],'Source d’énergie de la partie puissance.'),B('Compresseur',[9],'Gros récepteur du climatiseur.')]]],
+3:[[0,[B('Alimentation 5 V',[0],'Alimente toute la carte mère.'),B('Bouton Départ',[1],'L’utilisateur lance le programme de lavage.'),B('Transistor',[2,3,4],'Amplifie l’ordre pour exciter le relais ; la diode protège le transistor.'),B('Voyant',[5,6],'LED : montre que le lavage est lancé.')]],
+   [0,[B('Relais',[7],'Interface isolée entre le 5 V et le 230 V.'),B('Secteur 230 V',[8],'Source d’énergie de la partie puissance. Danger !'),B('Fusible 6 A',[9],'Protège le circuit de chauffage.'),B('Chauffage',[10],'Résistance de 1 000 W qui chauffe l’eau.')]]],
+4:[[1,[B('Adaptateur 12 V',[0],'Source d’énergie de la radio.'),B('Fusible',[1],'Protège l’alimentation.'),B('Régulateur 5 V',[2],'Donne un 5 V stable à la carte radio.')]],
+   [0,[B('Tuner',[3],'Fournit le signal faible capté par l’antenne.'),B('Couplage',[4],'Laisse passer le signal, bloque le continu.'),B('Polarisation',[5,6],'47 kΩ et 10 kΩ : fixent le point de repos de la base.'),B('Transistor',[7],'Amplifie le signal du tuner.'),B('Charge',[8],'Résistance de collecteur : on y prélève le signal amplifié.')]]],
+5:[[1,[B('Adaptateur 12 V',[0],'Source d’énergie du chargeur.'),B('Fusible 2 A',[1],'Protège le chargeur.'),B('Régulateur 5 V',[2],'Sortie stable de 5 V.'),B('Filtre',[3],'Condensateur de sortie 100 µF.')]],
+   [1,[B('Câble USB',[4],'Relie les deux parties ; il a une petite résistance.'),B('Batterie',[5],'Récepteur de la charge (équivalent 4,7 Ω).')]],
+   [0,[B('LED de charge',[6,7],'Montre que la tension arrive au téléphone.')]]],
+6:[[0,[B('Alimentation 5 V',[0],'Alimente la carte de contrôle.'),B('Détecteur de secteur',[1],'L’interrupteur représente la présence du secteur.'),B('Transistor',[2,3,4],'Excite la bobine du relais ; la diode protège le transistor.')]],
+   [0,[B('Relais de transfert',[5],'Choisit la source : secteur (NO) ou batterie (NC).'),B('Secteur 12 V',[6],'Source principale.'),B('Batterie',[7],'Source de secours.'),B('Matériel protégé',[8],'La lampe qui doit rester allumée.')]]],
+7:[[1,[B('Adaptateur 12 V',[0],'Source d’énergie du décodeur.'),B('Fusible',[1],'Protège l’alimentation.'),B('Régulateur 5 V',[2,3],'7805 et condensateur : 5 V stable.')]],
+   [0,[B('Processeur',[4],'Traite le signal.'),B('Afficheur',[5,6],'Écran de façade, alimenté par un réducteur de tension.'),B('Voyant de veille',[7,8],'LED + résistance.')]]],
+8:[[0,[B('Alimentation 5 V',[0],'Alimente le récepteur.'),B('Récepteur IR',[1],'La touche représente l’ordre reçu de la télécommande.'),B('Transistor',[2,3],'Commute le courant du moteur.')]],
+   [0,[B('Batterie 12 V',[4],'Source d’énergie du moteur.'),B('Vitesse',[5,6],'Résistance 40 Ω et interrupteur qui la court-circuite.'),B('Moteur',[7,8],'Ventilateur et diode de roue libre.')]]],
+9:[[1,[B('Alternateur',[0],'Produit l’énergie quand le moteur tourne.'),B('Diode',[1],'Empêche le retour du courant vers l’alternateur.'),B('Batterie',[3],'Stocke l’énergie et alimente au démarrage.'),B('Fusible 15 A',[2],'Protège le circuit.')]],
+   [1,[B('Régulateur 5 V',[4],'Le 7805 fabrique le 5 V du calculateur.'),B('Processeur',[5],'Cœur du calculateur.'),B('Témoin',[6,7],'LED + résistance.')]]]
+};
+let SEL=null;
+const cur=()=>{const r=REAL[+$('real').value],i=REAL.indexOf(r)-N0;return r&&i>=0&&SY[i]?{r,i}:null};
+function blocksOf(k,s){const g=SY[k.i][s.g];return s.b==='all'?g[1].flatMap(b=>b[1]):g[1][s.b][1]}
+function nm(c){return c?(c.n||c.t||'composant'):''}
+function info(){const k=cur(),e=document.getElementById('synInfo');if(!e)return;
+ if(!k||!SEL){e.innerHTML='<span class="m">Touche un bloc : ses composants s’entourent sur la plaque.</span>';return}
+ const g=SY[k.i][SEL.g],idx=blocksOf(k,SEL),zc=(k.r.zn||[])[SEL.g]||[];
+ const t=SEL.b==='all'?'<b>'+(zc[4]||'Partie')+' (toute la partie)</b>':'<b>'+g[1][SEL.b][0]+'</b><div class="m">'+g[1][SEL.b][2]+'</div>';
+ let live='';
+ if(typeof SIMON!=='undefined'&&SIMON&&SEL.b!=='all'){const c=comps[idx[0]];if(c)live='<div class="m" style="margin-top:4px">En direct : U = <b>'+(Math.abs(c.V||0)).toFixed(2).replace('.',',')+' V</b> · I = <b>'+(Math.abs(c.I||0)*1000).toFixed(1).replace('.',',')+' mA</b></div>'}
+ e.innerHTML=t+'<div class="m" style="margin-top:4px">Composants : '+idx.map(j=>nm(comps[j])).join(', ')+'</div>'+live}
+window.__synSel=function(s,b){SEL=(SEL&&SEL.g===s&&SEL.b===b)?null:{g:s,b};panel();try{draw()}catch(e){}};
+function panel(){const k=cur(),g=$('rg');if(!g)return;
+ g.querySelectorAll('[data-synp]').forEach(e=>e.remove());
+ if(!k){SEL=null;return}
+ const zn=k.r.zn||[];
+ const col=s=>(zn[s]||[])[5]||'#888';
+ const cols=SY[k.i].map((G,s)=>{const chain=G[0]===1||G[0]===0&&false;
+   const bl=G[1].map((b,j)=>`<button type="button" onclick="__synSel(${s},${j})" style="display:block;width:100%;margin:0;padding:8px 6px;border:2px solid ${col(s)};border-radius:8px;background:${SEL&&SEL.g===s&&SEL.b===j?col(s)+'44':'transparent'};color:inherit;font:inherit;font-size:.88em;cursor:pointer">${b[0]}</button>`);
+   const body=G[0]?bl.join('<div style="text-align:center;line-height:1.1;color:'+col(s)+'">▼</div>'):bl.map(x=>`<div style="margin:5px 0">${x}</div>`).join('');
+   return `<div style="flex:1 1 0;min-width:130px;border:2px dashed ${col(s)};border-radius:10px;padding:6px"><button type="button" onclick="__synSel(${s},'all')" style="display:block;width:100%;margin:0 0 6px;padding:5px;border:0;border-radius:6px;background:${col(s)};color:#fff;font:inherit;font-size:.8em;font-weight:700;cursor:pointer">${zn[s]?zn[s][4]:'Partie '+(s+1)}</button>${body}</div>`}).join('<div style="align-self:center;text-align:center;font-size:.8em;font-weight:700;padding:0 2px">CN1<br>➜</div>');
+ const h=`<details data-synp="1" style="margin-top:8px" open><summary><b>🧩 Schéma synoptique de l’appareil</b></summary><div class="m" style="margin:6px 0">Chaque case est un bloc de l’appareil. Touche un bloc (ou le titre d’une partie) pour entourer ses composants sur la plaque.</div><div style="display:flex;gap:4px;flex-wrap:wrap">${cols}</div><div id="synInfo" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px"></div></details>`;
+ const a=g.querySelector('[data-cnp]')||g.querySelector('details');
+ if(a)a.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h);
+ info()}
+['realInfo','realGo'].forEach(n=>{const o=window[n];window[n]=function(){SEL=null;const x=o.apply(this,arguments);try{panel()}catch(e){}return x}});
+const d2=draw;
+draw=function(){const x=d2.apply(this,arguments);
+ try{const k=cur();if(k&&SEL&&comps.length&&comps===window.__ZC0()){const b=$('b'),idx=blocksOf(k,SEL),c0=((k.r.zn||[])[SEL.g]||[])[5]||'#facc15';
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('pointer-events','none');
+  g.innerHTML=idx.map(j=>{const c=comps[j];if(!c)return'';return`<rect x="${c.x-6}" y="${c.y-30}" width="92" height="${HT(c)+64}" rx="10" fill="${c0}" fill-opacity=".18" stroke="#fff" stroke-width="5" stroke-opacity=".9"/><rect x="${c.x-6}" y="${c.y-30}" width="92" height="${HT(c)+64}" rx="10" fill="none" stroke="${c0}" stroke-width="3"/>`}).join('');
+  b.appendChild(g);try{info()}catch(e){}}}catch(e){}
+ return x};
+try{panel()}catch(e){}
 })();
 </script>
 </body>
