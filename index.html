@@ -1052,6 +1052,42 @@ function dpShow(){
 let dpAI=0,dpAS=0,dpAR=false;
 function dpAset(k,v){if(k==='a'){dpAI=+v;dpAS=0}else dpAS=+v;dpAR=false;apDepRender()}
 function dpAtog(){dpAR=!dpAR;apDepRender()}
+/* ===== Dépannage : chaque appareil séparé en 2 parties ===== */
+const APD2=[
+["Commande électrique","prise, cordon, thermostat, carte, relais de démarrage, protecteur thermique, dégivrage","Partie froid (mécanique)","compresseur, condenseur, ventilateur, joint de porte, circuit de gaz","Mesure 230 V aux bornes du relais de démarrage : s’il est présent et que le compresseur ne part pas, la panne est dans la partie froid.",[0,0,1,0,1]],
+["Carte de commande","programmeur, serrure de porte, sonde CTN, prise","Partie puissance","moteur, courroie, résistance de chauffe, pompe, électrovanne","Vérifie si la carte envoie la tension (230 V) à la charge : oui → partie puissance ; non → carte de commande.",[0,1,1,1,1,1]],
+["Commande","cordon, fusible thermique, thermostat","Chauffage","résistance, semelle, vapeur","Mesure 230 V à la sortie du thermostat : présent → résistance (Ω) ; absent → cordon, fusible, thermostat.",[0,0,1,1]],
+["Socle et commande","socle, contacts, interrupteur, thermostat","Corps chauffant","résistance du fond, calcaire","Mesure 230 V sur les contacts du socle, puis sur la résistance : coupure entre les deux = thermostat ou contacts.",[0,0,1,0]],
+["Commande","cordon, interrupteur, sécurité du couvercle","Moteur","balais, collecteur, bobinage, roulements, bol et joint","Mesure 230 V aux bornes du moteur : présent → moteur ; absent → commande.",[0,1,1,1]],
+["Commande","sélecteur de vitesse, condensateur de marche, cordon","Moteur mécanique","bobinages, roulements, pales","Mesure 230 V aux bornes du moteur et la capacité du condensateur : bons → roulement ou bobinage.",[0,0,1,1]],
+["Commande basse tension","cordon, fusibles, micro-contacts de porte, minuterie","Partie haute tension (DANGER)","transformateur HT, condensateur HT, diode, magnétron","Contrôle seulement la partie commande (continuité, hors tension). La partie haute tension est réservée au technicien habilité.",[0,1,1,1]],
+["Unité intérieure","télécommande, carte, ventilateur, filtre, condensat","Unité extérieure","compresseur, condensateur, contacteur, condenseur","Mesure la tension envoyée par la carte à l’unité extérieure : présente → unité extérieure ; absente → carte intérieure.",[0,1,1,0]],
+["Énergie","batterie, port de charge, câble, chargeur","Carte et périphériques","carte mère, écran, tactile, micro, haut-parleur","Teste avec un autre chargeur et une autre batterie : si ça repart, c’est l’énergie ; sinon, la carte.",[0,0,0,1,1,1]],
+["Primaire 230 V","fiche, cordon, fusible, condensateur primaire","Secondaire 5 V","redressement, filtrage, sortie USB, câble","Mesure le primaire (continuité du cordon et du fusible) puis la sortie 5 V : primaire bon et 0 V en sortie → secondaire.",[0,1,0,0]],
+["Bloc d’alimentation","fusible, condensateurs, tensions 12 V et 24 V","Carte principale et écran","carte principale, rétroéclairage, T-Con, dalle, haut-parleur","Mesure le 12 V en sortie de l’alimentation : présent → carte principale ; absent → alimentation.",[0,1,1,0,1,1]],
+["Télécommande","piles, LED infrarouge, touches","Décodeur","adaptateur 12 V, carte, câble HDMI, antenne","Teste la télécommande avec la caméra d’un téléphone (LED IR) : elle clignote → le décodeur est en cause.",[0,0,1,1]],
+["Commande","cordon, fusible thermique, thermostat, voyant","Chauffage","résistance, cuve","Mesure 230 V à la sortie du thermostat : présent → résistance ; absent → commande.",[0,0,1,0]],
+["Commande électrique","prise, cordon, thermostat, relais de démarrage","Partie froid (mécanique)","compresseur, condenseur, joint de porte, circuit de gaz","Mesure 230 V aux bornes du relais de démarrage : présent mais le compresseur ne part pas → partie froid.",[0,1,0,1]],
+["Commande","commutateurs, thermostat du four, fusible thermique","Éléments chauffants","résistances des plaques et du four","Mesure 230 V à la sortie du commutateur, puis l’Ω de la résistance.",[1,1,1,0]],
+["Énergie","batterie, port de charge, câble, chargeur","Carte et écran","carte, nappe d’écran, dalle tactile, rétroéclairage","Teste avec un autre chargeur : si ça charge, l’énergie est bonne ; vérifie ensuite la nappe et l’écran.",[0,1,1,0]],
+["Alimentation","fusible, cordon, transformateur, condensateur de filtrage","Amplificateur","étage de sortie, potentiomètre, haut-parleur","Mesure la tension continue après le filtrage : présente → amplificateur ; absente → alimentation.",[0,1,1,0]],
+["Alimentation","chargeur, batterie, circuit de charge","Carte mère","processeur, mémoire, ventilateur, écran, disque","Mesure le chargeur (≈ 19 V) puis essaie sans batterie : bon → carte mère ; mauvais → alimentation.",[0,1,1,1]],
+["Batterie et chargeur","batterie, fusible, chargeur interne","Carte de contrôle et sortie","carte, relais, transformateur","Mesure la tension de la batterie (≈ 12,6 V) : bonne → carte de contrôle ; faible → batterie et chargeur.",[0,0,1,1]],
+["Source d’énergie","panneau, diode de blocage, batterie, câble","Éclairage","carte, LED, interrupteur, soudures","Mesure la tension de la batterie : bonne et la lampe éteinte → éclairage ; faible → source d’énergie.",[0,0,1,0]],
+["Moteur thermique","carburant, filtre, bougie, démarrage, filtre à air","Alternateur et régulation","alternateur, régulateur AVR, balais, disjoncteur de sortie","Moteur au régime normal : mesure la tension à l’alternateur ; absente ou instable → alternateur / AVR.",[1,0,1,0]],
+["Commande électrique","condensateur de démarrage, protecteur thermique, pressostat, prise","Partie hydraulique","pompe, clapet, crépine, réservoir, tuyaux","Mesure 230 V aux bornes du moteur : présent et ça ne pompe pas → partie hydraulique.",[0,0,1,0]],
+["Entrée solaire","panneau, câbles, fusible","Sortie vers la batterie","batterie, bornes, réglage du type de batterie","Mesure la tension du panneau à l’entrée du régulateur, puis la tension de sortie : entrée bonne, sortie mauvaise → sortie.",[1,0,1,1]],
+["Commande","disjoncteur, thermostat","Chauffage","résistance, cuve, soupape","Mesure 230 V à la sortie du thermostat : présent → résistance (Ω) ; absent → commande.",[0,1,1,0]],
+["Commande","cordon, pédale, rhéostat","Moteur et éclairage","balais, moteur, lampe","Mesure la tension à la sortie de la pédale : présente → moteur ; absente → commande.",[0,1,0,1]],
+["Antenne","parabole, LNB, câble coaxial, connecteurs","Décodeur","adaptateur 12 V, carte, fusible","Si le décodeur s’allume mais sans signal → antenne ; s’il ne s’allume pas → décodeur.",[0,0,1,1]],
+["Batterie et consommateurs","batterie, cosses, consommateurs restés allumés","Charge","alternateur, régulateur, courroie","Mesure la tension moteur tournant (13,8 à 14,4 V) : correcte → batterie ; sinon → alternateur ou régulateur.",[0,0,1,1]]
+];
+window.APD2=APD2;function apPartsH(i,s,rev){
+ const t=APD2[i];if(!t)return'';
+ const cs=['#f59e0b','#22c55e'],pp=[[t[0],t[1]],[t[2],t[3]]],hit=t[5][Math.min(s,t[5].length-1)];
+ const box=k=>`<div style="flex:1 1 200px;border:2px solid ${cs[k]};border-radius:8px;padding:6px 8px;${rev&&hit===k?'background:rgba(239,68,68,.14)':''}"><div style="font-weight:700;color:${cs[k]}">${k?'②':'①'} ${mesc(pp[k][0])}${rev&&hit===k?' ← panne probable':''}</div><div class="m">${mesc(pp[k][1])}</div></div>`;
+ return `<p style="margin:8px 0 2px"><b>Appareil en 2 parties</b></p><div style="display:flex;gap:8px;flex-wrap:wrap">${box(0)}${box(1)}</div><div class="m" style="margin-top:4px"><b>Pour séparer les deux parties :</b> ${mesc(t[4])}</div>${rev?'':'<div class="m">Fais cette mesure d’abord pour savoir quelle partie est en cause, puis affiche la solution.</div>'}<div class="phroot" data-a="${i}"></div><img alt="" width="1" height="1" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" onload="phFill(this)">`;
+}
 function apDepIn(){
  const a=AP[dpAI],sy=a[3][Math.min(dpAS,a[3].length-1)],g={};
  AP.forEach((x,i)=>(g[x[1]]=g[x[1]]||[]).push(i));
@@ -1061,7 +1097,7 @@ function apDepIn(){
   <p style="margin:8px 0 2px"><b>Étapes de dépannage</b></p><ol style="margin:4px 0;padding-left:22px">${a[4].map(x=>`<li>${mesc(x)}</li>`).join('')}</ol>
   <p style="margin:8px 0 2px"><b>Panne la plus récurrente</b></p><div class="m">${mesc(APR[dpAI][0])} ${mesc(APR[dpAI][1])} Pour l’éviter : ${mesc(APR[dpAI][3])}</div>`:'<div class="m" style="margin-top:6px">Fais d’abord la vérification, puis cherche la cause avant de regarder la solution.</div>';
  return '<b>Dépannage des appareils ('+AP.length+' appareils, avec les solutions)</b>'+sa+`<div class="ko">${mesc(a[2])}</div>`+ss
- +`<p style="margin:6px 0"><b>Vérification à faire :</b> ${mesc(sy[2])}</p><div class="acts"><button class="p" onclick="dpAtog()">${dpAR?'Cacher la solution':'Voir la cause et la solution'}</button><button onclick="apMont(${dpAI},1)">Reproduire la panne sur la plaque</button><button onclick="dvAuto(${dpAI},${dpAS})">Créer la fiche</button><button onclick="apPdf(${dpAI})">Fiche PDF</button></div>`+sol
+ +apPartsH(dpAI,dpAS,dpAR)+(window.dgH?dgH(dpAI,dpAS):'')+`<p style="margin:6px 0"><b>Vérification à faire :</b> ${mesc(sy[2])}</p><div class="acts"><button class="p" onclick="dpAtog()">${dpAR?'Cacher la solution':'Voir la cause et la solution'}</button><button onclick="apMont(${dpAI},1)">Reproduire la panne sur la plaque</button><button onclick="dvAuto(${dpAI},${dpAS})">Créer la fiche</button><button onclick="apPdf(${dpAI})">Fiche PDF</button></div>`+sol
  +`<details style="margin-top:8px"><summary style="cursor:pointer;color:#2e7d32">Toutes les pannes et solutions : ${mesc(a[0])}</summary>${mtb(['Symptôme','Causes possibles','Vérification','Solution'],a[3])}</details>`+`<details style="margin-top:8px"><summary style="cursor:pointer;color:#2e7d32">Schéma électrique : ${mesc(a[0])}</summary>${apSch(dpAI)}</details>`+`<details style="margin-top:8px"><summary style="cursor:pointer;color:#2e7d32">Fiche technique : ${mesc(a[0])}</summary>${atfT(dpAI)}</details>`+`<details style="margin-top:8px"><summary style="cursor:pointer;color:#2e7d32">Composants en détail : ${mesc(a[0])}</summary>${actT(dpAI)}</details>`}
 function apDepRender(){const e=$('apdep');if(e)e.innerHTML=apDepIn()}
 function apDepCard(){try{return `<div class="an mx" id="apdep">${apDepIn()}</div>`}catch(e){return ''}}
@@ -1685,9 +1721,9 @@ function panel(){
   const c=comps.find(x=>x.id===sel);
   if(c){
     h=`<b>${c.n||NAMES[c.t]}</b><div class="m" id="pd">${detail(c)}</div>${c.f&&(c.doc||DOC[c.f])?'<div class="m" style="margin-top:4px">'+(c.doc||DOC[c.f])+'</div>':''}<div class="acts">`;
-    if(c.t==='res'&&!c.ctl)h+=`<label style="flex:1 1 100%;display:block">Valeur exacte : <input type="number" inputmode="decimal" min="1" step="any" value="${c.R}" onchange="setR(this.value)"> Ω</label>`;
+    if(c.t==='res'&&!c.ctl)h+=`<label style="flex:1 1 100%;display:block">Valeur exacte : <input type="text" inputmode="decimal" autocomplete="off" id="nv_R" value="${c.R}" oninput="setRi(this.value)" onchange="setR(this.value)" onkeydown="if(event.key==='Enter')this.blur()" style="width:110px"> Ω <span class="m">(ex. 4,7k ou 4700)</span></label>`;
     ctls(c).forEach(k=>{const v=c[k[0]]===undefined?k[6]:c[k[0]];h+=`<label style="flex:1 1 100%;display:block">${k[5]} : <b id="cv_${k[0]}">${v}</b> ${k[4]}<input type="number" inputmode="decimal" step="any" id="nv_${k[0]}" value="${v}" onchange="setC('${k[0]}',this.value);upd()" style="width:110px;margin:4px 0"> ${k[4]}<input type="range" min="${k[1]}" max="${k[2]}" step="${k[3]}" value="${v}" oninput="setC('${k[0]}',this.value)" onchange="upd()"></label>`});
-    if(c.t==='res'&&!c.ctl)h+=`<select onchange="setR(this.value)" aria-label="Valeur">${[100,220,470,1000,10000].map(r=>`<option value="${r}"${r===c.R?' selected':''}>${r>=1000?r/1000+' kΩ':r+' Ω'}</option>`).join('')}</select>`;
+    if(c.t==='res'&&!c.ctl)h+=`<select onchange="setR(this.value)" aria-label="Valeur">${([100,220,470,1000,10000].includes(c.R)?[]:[c.R]).concat([100,220,470,1000,10000]).map(r=>`<option value="${r}"${r===c.R?' selected':''}>${r>=1000?+(r/1000).toFixed(3)+' kΩ':r+' Ω'}</option>`).join('')}</select>`;
     if(c.t==='res'&&!c.f)h+=`<label style="flex:1 1 100%;display:block">Puissance nominale : <select onchange="setPr(this.value)" aria-label="Puissance nominale">${[[0.125,'⅛ W'],[0.25,'¼ W (standard)'],[0.5,'½ W'],[1,'1 W'],[2,'2 W'],[5,'5 W']].map(([w,t])=>`<option value="${w}"${w===(c.Pr||0.25)?' selected':''}>${t}</option>`).join('')}</select></label>`;
     if(c.sub==='gf')h+=`<label style="flex:1 1 100%;display:block">Fréquence : <select onchange="setF(this.value)">${[10,50,100,200,500,1000,2000,5000,10000,50000].map(f=>`<option value="${f}"${f===(c.fq||1000)?' selected':''}>${fmtF(f)}</option>`).join('')}</select></label>`;
     if(c.f==='inv')h+=`<button class="p" onclick="tog()">${c.closed?'Basculer vers B':'Basculer vers A'}</button>`;if(c.f==='rot')h+=`<button class="p" onclick="tog()">Position suivante (actuelle : ${(c.pos||0)+1})</button>`;
@@ -1815,7 +1851,9 @@ const CALC=[
 function calcUI(){const k=CALC[+$('cf').value];['c1','c2','c3'].forEach((id,i)=>{const e=$(id);e.parentElement.hidden=i>=k[1].length;e.parentElement.firstChild.textContent=(k[1][i]||'')+' ';e.value=''});$('cr').textContent=''}
 function calcGo(){const k=CALC[+$('cf').value],v=['c1','c2','c3'].slice(0,k[1].length).map(id=>parseFloat($(id).value));const need=k[1].filter(t=>!/facultatif/.test(t)).length;if(v.slice(0,need).some(isNaN)){$('cr').textContent='';return}$('cr').textContent=k[2](...v.map(x=>isNaN(x)?0:x))}
 function upd(){solve();draw();panel();analyze();wvDraw();tsUI();try{osyDraw()}catch(e){}try{if(!SCH.hide&&$('rsch'))realSch(+$('real').value,false)}catch(e){}}
-function setR(v){comps.find(c=>c.id===sel).R=+v;upd()}
+const parseOhm=t=>{t=String(t).trim().replace(/\s/g,'').replace(/Ω|ohms?/gi,'').replace(',','.');const m=t.match(/^(\d*\.?\d+)([kKmM]?)$/);if(!m)return NaN;let x=parseFloat(m[1]);const u=m[2];if(u==='k'||u==='K')x*=1e3;else if(u==='M')x*=1e6;else if(u==='m')x*=1e-3;return x};
+function setRi(v){const c=comps.find(x=>x.id===sel),x=parseOhm(v);if(!c||!(x>0))return;c.R=x;solve();draw();analyze();wvDraw();const d=document.getElementById('pd');if(d)d.innerHTML=detail(c)}
+function setR(v){const c=comps.find(x=>x.id===sel);if(!c)return;const x=parseOhm(v);if(x>0)c.R=x;upd()}
 function tog(){const c=comps.find(x=>x.id===sel);if(c.f==='rot')c.pos=((c.pos||0)+1)%3;else c.closed=!c.closed;upd()}
 function rep(){const c=comps.find(x=>x.id===sel);c.burn=false;c.on=false;c.th=0;if(c.f)c.m={};upd()}
 function del(){
@@ -8906,6 +8944,210 @@ draw=function(){const x=d2.apply(this,arguments);
   b.appendChild(g);try{info()}catch(e){}}}catch(e){}
  return x};
 try{panel()}catch(e){}
+})();
+</script>
+<script id="cmp2">
+/* ===== Mode « comparer deux valeurs » : un même montage, deux valeurs d'un composant ===== */
+(function(){
+const CMP={open:false,id:null,k:null,a:0,b:0};
+const box=()=>{let e=document.getElementById('cmpBox');if(!e){e=document.createElement('div');e.id='cmpBox';const an=document.getElementById('an');an.insertAdjacentElement('afterend',e)}return e};
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const nm=c=>c.n||NAMES[c.t]||c.t;
+const params=c=>{const a=ctls(c).map(k=>({k:k[0],min:k[1],max:k[2],step:k[3],u:k[4],l:k[5],v:c[k[0]]===undefined?k[6]:c[k[0]]}));
+  if(c.t==='res'&&!c.ctl)a.unshift({k:'R',min:1,max:1e7,step:1,u:'Ω',l:'Résistance',v:c.R});return a};
+const num=t=>{const x=parseOhm(t);if(x>0)return x;const y=parseFloat(String(t).replace(',','.'));return isNaN(y)?NaN:y};
+const fv=(p,v)=>(p.u==='Ω'?fmtR(v):(+(+v).toPrecision(4))+(p.u?' '+p.u:''));
+function setP(c,k,v){c[k]=v;if(k==='E')c.Et=1;if(k==='rc'&&c.res)c.res=c.res.map((r,i)=>i===0?[r[0],r[1],v]:r);if(k==='k'&&c.f==='xfo')c.tl='Us = '+v+' × Up'}
+function run(c,k,v){
+  const snap=comps.map(x=>{try{return structuredClone(x)}catch(e){return JSON.parse(JSON.stringify(x))}}),sv=SIMON,sr=REG,st=TR,sw=WF;
+  let rows=[];
+  try{
+    SIMON=true;REG=0;TR=null;WF=null;setP(c,k,v);
+    for(let i=0;i<4;i++)solve1();
+    rows=comps.filter(x=>x.t!=='gnd').map(x=>{const I=isSrc(x)?-x.I:x.I,P=x.own?x.P:Math.abs(x.V*I);return{id:x.id,n:(x.out?'★ ':'')+nm(x),V:x.V,I:I,P:P,burn:!!x.burn,src:isSrc(x)}});
+  }finally{
+    comps.forEach((x,i)=>{Object.keys(x).forEach(q=>delete x[q]);Object.assign(x,snap[i])});
+    SIMON=sv;REG=sr;TR=st;WF=sw;
+  }
+  return rows;
+}
+function render(){
+  const e=box(),c=comps.find(x=>x.id===CMP.id);
+  if(!CMP.open||!c){e.innerHTML='';return}
+  const ps=params(c),p=ps.find(x=>x.k===CMP.k)||ps[0];
+  if(!p){e.innerHTML='';return}
+  const opts=ps.map(x=>`<option value="${x.k}"${x.k===p.k?' selected':''}>${esc(x.l)}</option>`).join('');
+  e.innerHTML=`<div class="an"><b>⇄ Comparer deux valeurs : ${esc(nm(c))}</b>
+  <div class="m">Le montage est calculé deux fois en régime continu, avec la valeur A puis la valeur B. Ton montage n’est pas modifié.</div>
+  <div class="acts"><label style="flex:1 1 100%;display:block">Grandeur à comparer <select id="cmpK" onchange="cmpK(this.value)" style="width:100%">${opts}</select></label>
+  <label style="flex:1 1 45%">Valeur A (${esc(p.u||'sans unité')}) <input id="cmpA" type="text" inputmode="decimal" autocomplete="off" value="${CMP.a}" style="width:100%"></label>
+  <label style="flex:1 1 45%">Valeur B (${esc(p.u||'sans unité')}) <input id="cmpB" type="text" inputmode="decimal" autocomplete="off" value="${CMP.b}" style="width:100%"></label></div>
+  <div class="acts"><button class="p" onclick="cmpGo()">Comparer A et B</button><button onclick="cmpSwap()">Échanger A et B</button><button onclick="cmpClose()">Fermer</button></div><div id="cmpR"></div></div>`;
+}
+window.cmpK=k=>{const c=comps.find(x=>x.id===CMP.id);if(!c)return;const p=params(c).find(x=>x.k===k);if(!p)return;CMP.k=k;CMP.a=p.v;let b=p.v*2;if(b>p.max||b===p.v)b=p.v/2;CMP.b=+(+b).toPrecision(4);render()};
+window.cmpOpen=()=>{const c=comps.find(x=>x.id===sel);if(!c)return;const p=params(c)[0];if(!p)return;CMP.open=true;CMP.id=c.id;cmpK(p.k);const b=box();try{b.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}};
+window.cmpClose=()=>{CMP.open=false;render()};
+window.cmpSwap=()=>{const a=document.getElementById('cmpA').value,b=document.getElementById('cmpB').value;CMP.a=b;CMP.b=a;render();cmpGo()};
+window.cmpGo=()=>{
+  const c=comps.find(x=>x.id===CMP.id),o=document.getElementById('cmpR');if(!c||!o)return;
+  const p=params(c).find(x=>x.k===CMP.k),a=num(document.getElementById('cmpA').value),b=num(document.getElementById('cmpB').value);
+  if(isNaN(a)||isNaN(b)){o.innerHTML='<div class="ko">Entre deux nombres (exemple : 470 ou 4,7k).</div>';return}
+  if(!comps.some(isSrc)||comps.length<2){o.innerHTML='<div class="ko">Ajoute une source (pile, alimentation) et relie les composants pour comparer.</div>';return}
+  CMP.a=a;CMP.b=b;
+  let A,B;try{A=run(c,p.k,a);B=run(c,p.k,b)}catch(x){o.innerHTML='<div class="ko">Comparaison impossible sur ce montage.</div>';try{upd()}catch(_){}return}
+  try{upd()}catch(_){}
+  const d=(x,y)=>Math.abs(x-y)>1e-3*Math.max(Math.abs(x),Math.abs(y),1e-9)?' style="background:rgba(245,158,11,.22);font-weight:600"':'';
+  const th='style="padding:3px 6px;border:1px solid var(--line);text-align:right"',td='style="padding:3px 6px;border:1px solid var(--line);text-align:right"';
+  const rows=A.map((r,i)=>{const s=B[i];return`<tr><td style="padding:3px 6px;border:1px solid var(--line)">${esc(r.n)}${r.burn?' ⚠ grillé (A)':''}${s.burn?' ⚠ grillé (B)':''}</td><td ${td}>${r.V.toFixed(2)}</td><td ${td+d(r.V,s.V)}>${s.V.toFixed(2)}</td><td ${td}>${fmtI(r.I)}</td><td ${td+d(r.I,s.I)}>${fmtI(s.I)}</td><td ${td}>${fmtP(r.P)}</td><td ${td+d(r.P,s.P)}>${fmtP(s.P)}</td></tr>`}).join('');
+  const sa=A.find(r=>r.src),sb=B.find(r=>r.src),ci=A.findIndex(r=>r.id===c.id),ca=A[ci],cb=B[ci];
+  let txt=`<p style="margin:6px 0"><b>A : ${esc(p.l)} = ${fv(p,a)}</b> · <b>B : ${esc(p.l)} = ${fv(p,b)}</b></p>`;
+  if(sa&&sb)txt+=`<p style="margin:4px 0">Courant fourni par la source : <b>${fmtI(sa.I)}</b> (A) → <b>${fmtI(sb.I)}</b> (B)${Math.abs(sa.I)>1e-9?' soit '+((sb.I/sa.I-1)*100>=0?'+':'')+((sb.I/sa.I-1)*100).toFixed(0)+' %':''}.</p>`;
+  if(ca&&cb)txt+=`<p style="margin:4px 0">Aux bornes de ${esc(nm(c))} : <b>${ca.V.toFixed(2)} V</b> (A) → <b>${cb.V.toFixed(2)} V</b> (B) ; puissance <b>${fmtP(ca.P)}</b> → <b>${fmtP(cb.P)}</b>.</p>`;
+  o.innerHTML=txt+`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:90%"><tr><th ${th.replace('right','left')}>Composant</th><th ${th}>U (A)</th><th ${th}>U (B)</th><th ${th}>I (A)</th><th ${th}>I (B)</th><th ${th}>P (A)</th><th ${th}>P (B)</th></tr>${rows}</table></div><div class="m">Les cases orange montrent ce qui change entre A et B. Régime continu.</div>`;
+};
+/* bouton dans le panneau du composant sélectionné */
+const p0=panel;
+panel=function(){const r=p0.apply(this,arguments);
+  try{const c=comps.find(x=>x.id===sel),a=document.querySelector('#p .acts');
+    if(c&&a&&params(c).length&&!a.querySelector('[data-cmp]')){const b=document.createElement('button');b.setAttribute('data-cmp','1');b.textContent='⇄ Comparer deux valeurs';b.onclick=cmpOpen;a.appendChild(b)}
+    if(CMP.open&&!comps.some(x=>x.id===CMP.id)){CMP.open=false;render()}
+  }catch(e){}
+  return r};
+try{panel()}catch(e){}
+})();
+</script>
+<script id="ph2">
+/* ===== Photos annotées des vraies cartes (Dépannage) : photo + repères de mesure numérotés, enregistrés sur l'appareil ===== */
+(function(){
+const MEM={},PHM={a:-1,k:-1};
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const DB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('labotech_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const dbGet=k=>MEM[k]!==undefined?Promise.resolve(MEM[k]):DB().then(d=>new Promise((res,rej)=>{const q=d.transaction('ph').objectStore('ph').get(k);q.onsuccess=()=>{MEM[k]=q.result||null;res(MEM[k])};q.onerror=()=>rej(q.error)})).catch(()=>(MEM[k]=null));
+const dbSet=(k,v)=>{MEM[k]=v;return DB().then(d=>new Promise((res,rej)=>{const t=d.transaction('ph','readwrite'),s=t.objectStore('ph');v?s.put(v,k):s.delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})).catch(()=>{})};
+const key=(a,k)=>a+'_'+k;
+const CS=['#f59e0b','#22c55e'];
+async function html(a){
+  const t=APD2[a];if(!t)return'';
+  let h='<details style="margin-top:8px"><summary style="cursor:pointer;color:#2e7d32">📷 Photos annotées des cartes (repères de mesure)</summary><div class="m" style="margin:4px 0">Ajoute la photo d’une vraie carte, puis place des repères numérotés sur les points de mesure. Les photos restent enregistrées sur cet appareil.</div>';
+  for(const k of [0,1]){
+    const d=await dbGet(key(a,k)),nm=t[k*2],on=PHM.a===a&&PHM.k===k;
+    h+=`<div style="margin:8px 0;padding:6px;border:1px solid var(--line);border-radius:8px"><div style="font-weight:700;color:${CS[k]}">${k?'②':'①'} ${esc(nm)}</div>`;
+    if(d&&d.img){
+      h+=`<div id="phw_${a}_${k}" onclick="phClick(event,${a},${k})" style="position:relative;display:inline-block;max-width:100%;margin-top:4px;border:2px solid ${CS[k]};border-radius:8px;overflow:hidden;${on?'cursor:crosshair;outline:3px solid #ef4444':''}"><img src="${d.img}" alt="${esc(nm)}" style="display:block;max-width:100%;height:auto">`
+        +d.pts.map((p,i)=>`<span style="position:absolute;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#ef4444;color:#fff;font:700 13px sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 4px #000;pointer-events:none">${i+1}</span>`).join('')+'</div>';
+      h+=`<div class="acts"><button class="${on?'p':''}" onclick="phMode(${a},${k})">${on?'✔ Terminer les repères':'📍 Ajouter un repère'}</button><button onclick="document.getElementById('phf_${a}_${k}').click()">Changer la photo</button><button onclick="phDel(${a},${k})">Supprimer la photo</button></div>`;
+      if(on)h+='<div class="m">Touche la photo à l’endroit du point de mesure. Chaque touche ajoute un repère.</div>';
+      h+=d.pts.map((p,i)=>`<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><b style="min-width:22px">${i+1}.</b><input type="text" value="${esc(p.t)}" placeholder="Nom du point (ex. sortie 5 V, masse)" onchange="phLab(${a},${k},${i},this.value)" style="flex:1;min-width:0"><button onclick="phPt(${a},${k},${i})" aria-label="Supprimer le repère ${i+1}">✕</button></div>`).join('');
+    }else h+=`<div class="m" style="margin:4px 0">Aucune photo pour cette partie.</div><div class="acts"><button class="p" onclick="document.getElementById('phf_${a}_${k}').click()">📷 Ajouter une photo</button></div>`;
+    h+=`<input type="file" accept="image/*" id="phf_${a}_${k}" hidden onchange="phFile(this,${a},${k})"></div>`;
+  }
+  return h+'</details>';
+}
+async function refresh(a){document.querySelectorAll('.phroot[data-a="'+a+'"]').forEach(async r=>{const open=r.querySelector('details')&&r.querySelector('details').open;r.innerHTML=await html(a);if(open)r.querySelector('details').open=true})}
+window.phFill=async img=>{const r=img.previousElementSibling;img.remove();if(r&&r.classList.contains('phroot'))r.innerHTML=await html(+r.dataset.a)};
+window.phMode=(a,k)=>{if(PHM.a===a&&PHM.k===k){PHM.a=PHM.k=-1}else{PHM.a=a;PHM.k=k}refresh(a)};
+window.phClick=async(e,a,k)=>{if(PHM.a!==a||PHM.k!==k)return;const w=document.getElementById('phw_'+a+'_'+k),r=w.getBoundingClientRect(),d=await dbGet(key(a,k));if(!d)return;
+  d.pts.push({x:+(((e.clientX-r.left)/r.width)*100).toFixed(2),y:+(((e.clientY-r.top)/r.height)*100).toFixed(2),t:''});await dbSet(key(a,k),d);refresh(a)};
+window.phLab=async(a,k,i,v)=>{const d=await dbGet(key(a,k));if(d&&d.pts[i]){d.pts[i].t=v;await dbSet(key(a,k),d)}};
+window.phPt=async(a,k,i)=>{const d=await dbGet(key(a,k));if(d){d.pts.splice(i,1);await dbSet(key(a,k),d);refresh(a)}};
+window.phDel=async(a,k)=>{if(!confirm('Supprimer cette photo et ses repères ?'))return;await dbSet(key(a,k),null);if(PHM.a===a&&PHM.k===k)PHM.a=PHM.k=-1;refresh(a)};
+window.phFile=(inp,a,k)=>{const f=inp.files&&inp.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=async()=>{const M=1000,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const old=await dbGet(key(a,k));await dbSet(key(a,k),{img:c.toDataURL('image/jpeg',.72),pts:old?old.pts:[]});refresh(a)};
+  im.onerror=()=>{URL.revokeObjectURL(u);alert('Image non lisible.')};im.src=u};
+})();
+</script>
+<script id="dg2">
+/* ===== Diagnostic guidé : panne cachée, l'élève choisit ses mesures, score selon le nombre de mesures ===== */
+(function(){
+let DG=null;
+const CS=['#f59e0b','#22c55e'],NUM=['①','②'];
+const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const cpart=(a,q,fb)=>{const t=APD2[a],tx=[nz(t[0]+' '+t[1]),nz(t[2]+' '+t[3])],w=nz(q).split(/[^a-z0-9]+/).filter(x=>x.length>=4),sc=tx.map(x=>w.filter(y=>x.includes(y)).length);return sc[0]>sc[1]?0:sc[1]>sc[0]?1:fb};
+const cands=(a,s)=>{const seen={},out=[],order=AP[a][3].map((_,j)=>j).sort((x,y)=>(x===s?-1:y===s?1:x-y));
+  order.forEach(j=>AP[a][3][j][1].split(/\s*,\s*|\s+ou\s+/).forEach(x=>{x=x.trim().replace(/\.$/,'');if(!x)return;const q=x.toLowerCase();if(seen[q])return;seen[q]=1;out.push({n:x.charAt(0).toUpperCase()+x.slice(1),q,p:cpart(a,q,APD2[a][5][j])})}));return out};
+const cause=(a,s)=>AP[a][3][s][1].split(/\s*,\s*|\s+ou\s+/).map(x=>x.trim().replace(/\.$/,'').toLowerCase()).filter(Boolean);
+const meas=()=>DG.log.filter(x=>x.m).length;
+function redraw(){apDepRender()}
+window.dgStart=(a,s)=>{const c=cause(a,s);DG={a,s,fault:c[Math.floor(Math.random()*c.length)],log:[],sep:false,done:false,pen:0};redraw()};
+window.dgSep=()=>{if(!DG||DG.done||DG.sep)return;const t=APD2[DG.a],fp=cands(DG.a,DG.s).find(x=>x.q===DG.fault).p;DG.sep=true;DG.fp=fp;DG.log.push({m:1,t:'Séparation : '+t[4],r:'La panne est dans la partie '+NUM[fp]+' « '+t[fp*2]+' ». L’autre partie est bonne.'});redraw()};
+window.dgChk=q=>{if(!DG||DG.done||DG.log.some(x=>x.q===q))return;const c=cands(DG.a,DG.s).find(x=>x.q===q),sy=AP[DG.a][3][DG.s];
+  DG.log.push({m:1,q,t:'Contrôle : '+c.n+' — '+sy[2],r:q===DG.fault?'⚠ Valeur anormale : ce composant est défaillant.':'✔ Valeur normale.',bad:q===DG.fault});redraw()};
+window.dgSel=v=>{if(DG)DG.sel=v};
+window.dgEnd=()=>{if(!DG||DG.done)return;const q=DG.sel||cands(DG.a,DG.s)[0].q,c=cands(DG.a,DG.s).find(x=>x.q===q);
+  if(q===DG.fault){DG.done=true;DG.score=Math.max(10,100-12*Math.max(0,meas()-2)-DG.pen);DG.log.push({t:'Conclusion : '+c.n,r:'✔ Bon diagnostic.'})}
+  else{DG.pen+=15;DG.log.push({t:'Conclusion proposée : '+c.n,r:'✘ Incorrect (−15 points) : continue à mesurer.'})}redraw()};
+window.dgH=(a,s)=>{
+  if(!window.APD2||!APD2[a])return'';
+  const box=x=>`<div class="an" style="margin-top:8px"><b>🔎 Diagnostic guidé</b>${x}</div>`;
+  if(!DG||DG.a!==a||DG.s!==s)return box(`<div class="m">Une panne est cachée dans cet appareil. Choisis tes mesures une par une : moins tu en fais, meilleur est ton score. Commence par séparer les deux parties.</div><div class="acts"><button class="p" onclick="dgStart(${a},${s})">▶ Démarrer le diagnostic</button></div>`);
+  const cs=cands(a,s),sy=AP[a][3][s],done=DG.done,t=APD2[a];
+  const btn=c=>{const d=DG.log.some(x=>x.q===c.q);return`<button ${d||done?'disabled':''} onclick="dgChk('${c.q.replace(/'/g,"\\'")}')" style="${d?'opacity:.5':''}">${d?'✔ ':''}${mesc(c.n)}</button>`};
+  let h=`<p style="margin:4px 0"><b>Symptôme :</b> ${mesc(sy[0])}</p>`;
+  if(!done){
+    h+=`<div class="acts"><button class="${DG.sep?'':'p'}" ${DG.sep?'disabled':''} onclick="dgSep()">${DG.sep?'✔ ':''}Mesure de séparation des 2 parties</button></div>`;
+    if(!DG.sep)h+=`<div class="m">Composants à contrôler :</div><div class="acts">${cs.map(btn).join('')}</div>`;
+    else h+=[DG.fp,1-DG.fp].map((k,i)=>`<div class="m" style="margin-top:4px;color:${CS[k]};font-weight:700">${NUM[k]} ${mesc(t[k*2])}${i?' (bonne : inutile de la contrôler)':' (en cause)'}</div><div class="acts">${cs.filter(c=>c.p===k).map(btn).join('')||'<span class="m">—</span>'}</div>`).join('');
+    h+=`<div class="acts" style="margin-top:6px"><label style="flex:1 1 100%;display:block">Ta conclusion : le défaut est <select onchange="dgSel(this.value)" style="width:100%">${cs.map(c=>`<option value="${mesc(c.q)}"${c.q===DG.sel?' selected':''}>${mesc(c.n)}</option>`).join('')}</select></label><button class="p" onclick="dgEnd()">Conclure</button></div>`;
+  }
+  if(DG.log.length)h+=`<p style="margin:6px 0 2px"><b>Journal (${meas()} mesure${meas()>1?'s':''})</b></p><ol style="margin:2px 0;padding-left:22px">${DG.log.map(x=>`<li style="margin:3px 0">${mesc(x.t)}<br><span class="${x.bad?'ko':''}" style="${x.bad?'':'color:var(--mut,inherit)'}"><b>${mesc(x.r)}</b></span></li>`).join('')}</ol>`;
+  if(done)h+=`<div class="ok" style="margin-top:6px"><b>Score : ${DG.score} / 100</b> en ${meas()} mesure${meas()>1?'s':''}.<br><b>Cause :</b> ${mesc(cs.find(c=>c.q===DG.fault).n)}<br><b>Solution indiquée pour ce symptôme :</b> ${mesc(sy[3])}</div><div class="acts"><button class="p" onclick="dgStart(${a},${s})">↻ Rejouer (autre panne)</button></div>`;
+  return box(h);
+};
+/* réinitialiser quand on change d'appareil ou de symptôme */
+const o=dpAset;dpAset=function(k,v){DG=null;return o.apply(this,arguments)};
+window.__dg=()=>DG;
+})();
+</script>
+<script id="mk2">
+/* ===== Repères numérotés sur le Montage : points de mesure nommés, avec la tension en simulation ===== */
+(function(){
+let ON=false;
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const box=()=>{let e=document.getElementById('mkBox');if(!e){e=document.createElement('div');e.id='mkBox';const an=document.getElementById('an');an.insertAdjacentElement('afterend',e)}return e};
+const all=()=>{const a=[];comps.forEach(c=>{if(c.mk)Object.keys(c.mk).forEach(i=>a.push({c,i:+i,m:c.mk[i],k:c.id+'.'+i}))});return a.sort((x,y)=>x.m.n-y.m.n)};
+const tname=(c,i)=>(c.n||NAMES[c.t]||c.t)+' — '+(c.pn&&c.pn[i]?'broche '+c.pn[i]:'borne '+(i+1));
+function btn(){const b=document.getElementById('mkb');if(!b)return;b.className=ON?'p':'';b.textContent=ON?'✔ Terminer les repères':'📍 Repères';}
+function marksSvg(){
+  const a=all();if(!a.length)return;
+  let h='<g pointer-events="none">';
+  a.forEach(x=>{const q=termPos(x.k);if(!q)return;h+=`<line x1="${q[0]}" y1="${q[1]}" x2="${q[0]+9}" y2="${q[1]-9}" stroke="#fff" stroke-width="3"/><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]+9}" y2="${q[1]-9}" stroke="#ef4444" stroke-width="1.5"/><circle cx="${q[0]+11}" cy="${q[1]-11}" r="9" fill="#ef4444" stroke="#fff" stroke-width="2"/><text x="${q[0]+11}" y="${q[1]-7}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${x.m.n}</text>`});
+  svg.insertAdjacentHTML('beforeend',h+'</g>');
+}
+function list(force){
+  const e=box(),ae=document.activeElement;
+  if(!force&&ae&&e.contains(ae)&&ae.tagName==='INPUT')return;
+  const a=all();
+  if(!ON&&!a.length){e.innerHTML='';return}
+  let h='<div class="an"><b>📍 Repères du montage</b>';
+  if(ON)h+='<div class="m">Touche une borne (point orange) pour poser un repère, touche-la encore pour le retirer. Touche « Terminer les repères » quand tu as fini.</div>';
+  if(!a.length)h+='<div class="m">Aucun repère pour l’instant.</div>';
+  else h+=a.map(x=>{const v=(SIMON&&typeof VOLT!=='undefined'&&VOLT[x.k]!==undefined)?`<span class="m" style="white-space:nowrap">${(+VOLT[x.k]).toFixed(2)} V</span>`:'';
+    return`<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><b style="min-width:24px;height:24px;border-radius:50%;background:#ef4444;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px">${x.m.n}</b><div style="flex:1;min-width:0"><input type="text" value="${esc(x.m.t)}" placeholder="Nom (ex. sortie 5 V, masse)" onchange="mkLab('${x.k}',this.value)" style="width:100%"><div class="m">${esc(tname(x.c,x.i))}</div></div>${v}<button onclick="mkDel('${x.k}')" aria-label="Supprimer le repère ${x.m.n}">✕</button></div>`}).join('');
+  if(a.length&&SIMON)h+='<div class="m">Les tensions sont mesurées par rapport à la masse du montage.</div>';
+  else if(a.length)h+='<div class="m">Lance la simulation pour voir la tension à chaque repère.</div>';
+  e.innerHTML=h+'</div>';
+}
+const find=k=>{const q=k.split('.'),c=comps.find(x=>x.id==q[0]);return c?{c,i:q[1]}:null};
+window.mkLab=(k,v)=>{const f=find(k);if(f&&f.c.mk&&f.c.mk[f.i])f.c.mk[f.i].t=v.trim()};
+window.mkDel=k=>{const f=find(k);if(f&&f.c.mk){delete f.c.mk[f.i];if(!Object.keys(f.c.mk).length)delete f.c.mk}draw();list(true)};
+window.mkT=()=>{ON=!ON;if(ON){try{ERASE=false;erUI();mm=false;ma=mb=null;pend=null;document.getElementById('mmb').className=''}catch(e){}}btn();draw();list(true)};
+/* bouton dans la barre */
+const mmb=document.getElementById('mmb');
+if(mmb&&!document.getElementById('mkb')){const b=document.createElement('button');b.id='mkb';b.type='button';b.onclick=mkT;b.textContent='📍 Repères';mmb.insertAdjacentElement('afterend',b)}
+/* poser / retirer un repère : intercepte la touche sur une borne */
+svg.addEventListener('pointerdown',e=>{
+  if(!ON)return;const t=e.target.closest&&e.target.closest('[data-t]');if(!t)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const f=find(t.getAttribute('data-t'));if(!f)return;
+  const c=f.c;c.mk=c.mk||{};
+  if(c.mk[f.i]){delete c.mk[f.i];if(!Object.keys(c.mk).length)delete c.mk}
+  else{const mx=all().reduce((m,x)=>Math.max(m,x.m.n),0);c.mk[f.i]={n:mx+1,t:''}}
+  draw();list(true)},true);
+/* dessiner les repères après chaque dessin du montage, et tenir la liste à jour */
+const d0=draw;draw=function(){const r=d0.apply(this,arguments);try{marksSvg()}catch(e){}return r};
+const p0=panel;panel=function(){const r=p0.apply(this,arguments);try{list(false)}catch(e){}return r};
+try{btn();draw();list(true)}catch(e){}
 })();
 </script>
 </body>
