@@ -1900,7 +1900,7 @@ function fitBoard(){
   const zb=$('bzp');if(zb)zb.textContent=Math.round(BZ*100)+' %';
   BW=w;BH=h;svg.setAttribute('viewBox','0 0 '+w+' '+h);
   comps.forEach(c=>{c.x=Math.max(10,Math.min(c.x,Math.max(10,BW-90)));c.y=Math.max(30,Math.min(c.y,Math.max(30,BH-30-HT(c))))});
-  try{panel()}catch(e){}
+  try{const ae=document.activeElement,pp=$('p');if(!(ae&&pp&&pp.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))panel()}catch(e){}
   try{osyDraw()}catch(e){}
   draw();
 }
@@ -2688,6 +2688,12 @@ function ctls(c){
   if(c.t==='zen')a.push(['Rd',1,5000,1,'Ω','Résistance dynamique',20]);
   if(c.t==='qz'&&!c.lb)a.push(['fq',1,100,1,'MHz','Fréquence',16]);
   if(c.sub==='gf')a.push(['Ap',0,12,0.5,'V','Amplitude crête (régimes variables)',5]);
+  if(c.f==='bjt'){a.push(['bt',5,5000,5,'','Gain en courant β',c.bt]);a.push(['be',0.3,2,0.05,'V','Tension base-émetteur Vbe',c.be])}
+  if(c.f==='mos'){a.push(['vth',0.5,10,0.1,'V','Tension de seuil Vgs(th)',c.vth]);a.push(['ron',0.01,50,0.01,'Ω','Résistance à l’état passant Rds(on)',c.ron])}
+  if(c.f==='jf'){a.push(['vpc',-12,-0.5,0.1,'V','Tension de pincement Vp',c.vpc]);a.push(['r0',10,2000,10,'Ω','Résistance canal Rds(on)',c.r0])}
+  if(c.f==='reg'&&c.ti==='LM317')a.push(['vr',1.25,30,0.05,'V','Tension de sortie',c.vr]);
+  if(c.f==='rel'){a.push(['rc',10,2000,5,'Ω','Résistance de la bobine',c.rc]);a.push(['pull',0.005,0.5,0.005,'A','Courant d’enclenchement',c.pull])}
+  if(c.f==='xfo'&&c.k!==undefined)a.push(['k',0.01,2,0.01,'','Rapport de transformation Us / Up',c.k]);
   if(c.cx)c.cx.forEach(k=>a.push(k));
   return a;
 }
@@ -2713,7 +2719,10 @@ function detail(c){
 }
 function setC(k,v){
   const c=comps.find(x=>x.id===sel);if(!c)return;
-  c[k]=+v;if(k==='E')c.Et=1;solve();draw();analyze();wvDraw();
+  c[k]=+v;if(k==='E')c.Et=1;
+  if(k==='rc'&&c.res)c.res=c.res.map((r,i)=>i===0?[r[0],r[1],+v]:r);
+  if(k==='k'&&c.f==='xfo')c.tl='Us = '+(+v)+' × Up';
+  solve();draw();analyze();wvDraw();
   const e=document.getElementById('cv_'+k);if(e)e.textContent=v;const nb=document.getElementById('nv_'+k);if(nb&&document.activeElement!==nb)nb.value=v;
   const d=document.getElementById('pd');if(d)d.innerHTML=detail(c);
 }
