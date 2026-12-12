@@ -262,6 +262,14 @@ body.voxtouch :is(li,p,.m,.sub,td,th,h3,label,summary){cursor:help}
 </style>
 <style>#bwo:not(.fs) #bzc{display:none!important}#mz{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}#mz[hidden]{display:none!important}#mz b{font-size:13px;width:100%}#mz button{text-align:center!important;font-weight:700}</style></head>
 <body>
+<style>
+#topact{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}
+#topact #lxbar{position:static;display:contents}
+#topact #lkx,#topact #lkk{position:static;opacity:1}
+html.locked #topact{display:none}
+@media print{#topact{display:none}}
+</style>
+<div id="topact"><div id="lxbar"><button type="button" id="lxq">🧠 Quiz</button><button type="button" id="lxp">🏆 Progression</button><button type="button" id="lxe">📝 Examen</button></div><button id="lkx" type="button" onclick="lockOut()" title="Se déconnecter">🚪 Déconnexion</button><button id="lkk" type="button" onclick="lockOpenChange()" aria-label="Changer le mot de passe" title="Changer le mot de passe">🔑</button></div>
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkt" hidden>
 <div class="box">
 <img id="lkl" alt="Labotech Électronique" hidden>
@@ -296,8 +304,8 @@ body.voxtouch :is(li,p,.m,.sub,td,th,h3,label,summary){cursor:help}
 <div class="err" id="lke" role="alert"></div>
 </div>
 </div>
-<button id="lkx" type="button" onclick="lockOut()" title="Se déconnecter">🚪 Déconnexion</button>
-<button id="lkk" type="button" onclick="lockOpenChange()" aria-label="Changer le mot de passe" title="Changer le mot de passe">🔑</button>
+
+
 <script>
 (function(){
 /* ===== Authentification Firebase =====
@@ -8676,7 +8684,7 @@ Object.keys(T).forEach(k=>{if(SIM[k]||FAL[k])FV[k]=T[k]});
 #lxt{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1100;background:#222;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;max-width:90vw;text-align:center}
 </style>
 <div id="lxex" hidden></div><div id="lxm" hidden></div>
-<div id="lxbar"><button type="button" id="lxq">🧠 Quiz</button><button type="button" id="lxp">🏆 Progression</button><button type="button" id="lxe">📝 Examen</button></div>
+
 <script id="lxjs">
 (function(){
 const $=id=>document.getElementById(id),K='electrolab:lx';
