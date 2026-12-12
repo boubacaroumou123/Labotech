@@ -10455,7 +10455,7 @@ st.textContent='@keyframes sdSpin{to{transform:rotate(360deg)}}.sdR{transform-bo
 +'.ldP{display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--mute);border-right:3px solid var(--mute);padding:2px 0}.ldP.on{border-color:var(--wire)}.ldPb{display:flex;align-items:center}'
 +'.ldC{border:2px solid var(--mute);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;background:var(--panel);color:var(--ink)}.ldC.on{background:var(--wire);border-color:var(--wire);color:#000}';
 document.head.appendChild(st);
-const root=document.createElement('div');root.id='sdm';root.hidden=true;anchor.after(root);
+const root=document.createElement('div');root.id='sdmot';root.hidden=true;anchor.after(root);
 
 /* ---------- Schéma de commande simulé ---------- */
 const MODES={
@@ -10603,7 +10603,7 @@ window.tab=function(i){
 <script>
 /* Onglet Stock : stock de composants, alerte de rupture, liste d'achats */
 (function(){
-const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
 if(!tabs||!anchor||typeof prev!=='function')return;
 const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?0:d});
 const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
@@ -10702,7 +10702,7 @@ window.tab=function(i){
 <script>
 /* Onglets : Kit solaire, Transformateur et redressement, Triphasé */
 (function(){
-const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('stm')||$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
 if(!tabs||!anchor||typeof prev!=='function')return;
 const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?1:d});
 const num=id=>parseFloat(String($(id).value).replace(',','.'));
@@ -10842,7 +10842,7 @@ window.tab=function(i){
 <script>
 /* Onglet Fresnel : construction du diagramme de Fresnel (RL, RC, RLC en série ou en parallèle) */
 (function(){
-const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('stm')||$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
 if(!tabs||!anchor||typeof prev!=='function')return;
 const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
 const fx=x=>(+x).toFixed(1);
@@ -10951,7 +10951,7 @@ window.tab=function(i){
 <script>
 /* Onglets : Onduleur 12 V → 220 V, Code couleur (scanner photo), Capteurs Arduino virtuel */
 (function(){
-const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('frm')||$('stm')||$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
 if(!tabs||!anchor||typeof prev!=='function')return;
 const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?1:d});
 const num=id=>parseFloat(String($(id).value).replace(',','.'));
