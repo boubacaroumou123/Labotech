@@ -9923,5 +9923,520 @@ dgDraw()})}dgDraw()};
 })();
 </script>
 
+<script>
+/* Onglet Moteur & relais : moteur CC, pont en H, commande par transistor, relais et diode de roue libre */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const st=document.createElement('style');
+st.textContent='@keyframes mrSpin{to{transform:rotate(360deg)}}.mrR{transform-box:fill-box;transform-origin:center;animation:mrSpin 1s linear infinite}.mrg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}.mrg label{display:flex;gap:6px;align-items:center;font-size:13px}.mrg input[type=number]{width:84px}.mrg input[type=range]{width:150px}';
+document.head.appendChild(st);
+const root=document.createElement('div');root.id='mrl';root.hidden=true;anchor.after(root);
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+
+/* ---------- 1. Moteur à courant continu ---------- */
+function mrM(){
+  const Vn=num('mrVn'),I0=num('mrI0'),Is=num('mrIs'),N0=num('mrN'),o=$('mrMo');
+  if(!(Vn>0&&Is>0&&N0>0&&I0>=0&&I0<Is)){o.innerHTML='<p class="ko">Vérifie les valeurs : toutes positives, et le courant à vide doit rester plus petit que le courant de calage.</p>';return}
+  const sl=$('mrV');sl.max=(Vn*1.5).toFixed(1);
+  const V=Math.min(parseFloat(sl.value),Vn*1.5),c=parseFloat($('mrC').value)/100;
+  $('mrVv').textContent=nf(V,1)+' V';$('mrCv').textContent=Math.round(c*100)+' %';
+  const R=Vn/Is,w0=N0*Math.PI/30,ke=(Vn-R*I0)/w0;
+  if(!(ke>0)){o.innerHTML='<p class="ko">Données incohérentes : réduis le courant à vide ou augmente la vitesse à vide.</p>';return}
+  let I=I0+c*(Is-I0),w=(V-R*I)/ke,bloque=false;
+  if(w<=0){w=0;I=V/R;bloque=true}
+  const rpm=w*30/Math.PI,Pe=V*I,Pm=bloque?0:ke*w*(I-I0),eta=Pe>0?Pm/Pe*100:0;
+  const rot=$('mrRot');
+  if(rpm<1)rot.style.animationPlayState='paused';else{rot.style.animationPlayState='running';rot.style.animationDuration=Math.max(0.25,60/rpm)+'s'}
+  let m='';
+  if(V<0.05)m='<p class="m">Tension nulle : le moteur est à l’arrêt.</p>';
+  else if(bloque)m='<p class="ko">⚠ Moteur bloqué : la tension est trop faible pour cette charge. Le courant monte à '+nf(I)+' A (courant de calage) et le bobinage chauffe très vite.</p>';
+  else if(I>0.8*Is)m='<p class="ko">⚠ Courant proche du courant de calage : moteur très sollicité, il chauffe.</p>';
+  if(V>Vn*1.1)m+='<p class="ko">⚠ Tension supérieure à la tension nominale : usure rapide des balais et surchauffe.</p>';
+  o.innerHTML='<p><b>Vitesse</b> : '+nf(rpm,0)+' tr/min · <b>Courant</b> : '+nf(I)+' A · <b>Puissance absorbée</b> : '+nf(Pe)+' W · <b>Puissance utile</b> : '+nf(Pm)+' W · <b>Rendement</b> : '+nf(eta,0)+' %</p>'+m;
+}
+
+/* ---------- 2. Pont en H ---------- */
+const QP={Q1:[46,46],Q2:[206,46],Q3:[46,142],Q4:[206,142]};
+const HB={
+ av:['Avant',['Q1','Q4'],[[60,20],[60,110],[220,110],[220,200]],'Le courant traverse le moteur de gauche à droite : il tourne dans le sens avant.','ok'],
+ ar:['Arrière',['Q2','Q3'],[[220,20],[220,110],[60,110],[60,200]],'Le courant traverse le moteur de droite à gauche : il tourne dans l’autre sens.','ok'],
+ fr:['Frein',['Q3','Q4'],[[60,110],[60,200],[220,200],[220,110],[60,110]],'Les deux bornes du moteur sont reliées à 0 V : la tension produite par le moteur encore en rotation est court-circuitée, il s’arrête vite.','ok'],
+ rl:['Roue libre',[],[],'Tous les transistors sont ouverts : le moteur n’est plus alimenté et ralentit seul. Les diodes de roue libre (une en parallèle sur chaque transistor) absorbent la surtension.','ok'],
+ cc:['Court-circuit',['Q1','Q3'],[[60,20],[60,200]],'DANGER : Q1 et Q3 conduisent en même temps, l’alimentation est court-circuitée à travers eux. Ils chauffent et grillent en quelques millisecondes. Ne jamais commander ensemble les deux transistors d’un même côté.','ko']};
+function hbSet(k){
+  const h=HB[k],bad=h[4]==='ko',col=bad?'var(--bad)':'var(--wire)';
+  let s='<svg viewBox="0 0 280 224" style="width:100%;max-width:340px" role="img" aria-label="Pont en H">';
+  s+='<g stroke="var(--mute)" stroke-width="2" fill="none"><line x1="40" y1="20" x2="240" y2="20"/><line x1="40" y1="200" x2="240" y2="200"/><line x1="60" y1="20" x2="60" y2="200"/><line x1="220" y1="20" x2="220" y2="200"/><line x1="60" y1="110" x2="220" y2="110"/></g>';
+  if(h[2].length)s+='<polyline points="'+h[2].map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
+  for(const q in QP){const on=h[1].includes(q),x=QP[q][0],y=QP[q][1];
+    s+='<rect x="'+x+'" y="'+y+'" width="28" height="32" rx="4" fill="'+(on?col:'var(--panel)')+'" stroke="var(--mute)" stroke-width="2"/><text x="'+(x+14)+'" y="'+(y+21)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(on?'#fff':'var(--ink)')+'">'+q+'</text>'}
+  s+='<circle cx="140" cy="110" r="19" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="140" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">M</text>';
+  s+='<text x="244" y="24" font-size="11" fill="var(--mute)">+V</text><text x="244" y="204" font-size="11" fill="var(--mute)">0 V</text></svg>';
+  s+='<p><b class="'+h[4]+'">'+h[0]+'</b> — transistors passants : '+(h[1].join(' + ')||'aucun')+'.</p><p>'+h[3]+'</p>';
+  $('mrHo').innerHTML=s;
+  root.querySelectorAll('[data-hb]').forEach(b=>{b.className=b.dataset.hb===k?'p':''});
+}
+
+/* ---------- 3. Commande par transistor ---------- */
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+function e12(r){const dec=Math.pow(10,Math.floor(Math.log10(r))),m=r/dec;let b=E12[0];E12.forEach(e=>{if(e<=m+1e-9)b=e});return b*dec}
+const ohm=r=>r>=1000?nf(r/1000,2)+' kΩ':nf(r,0)+' Ω';
+function mrT(){
+  const I=num('mtI')/1000,Vk=num('mtVk'),h=num('mtH'),o=$('mtO');
+  if(!(I>0&&Vk>0.8&&h>0)){o.innerHTML='<p class="ko">Entre des valeurs positives (la tension de commande doit dépasser 0,7 V).</p>';return}
+  const bf=Math.min(10,h/2),Ib=I/bf,Rb=(Vk-0.7)/Ib,Rs=e12(Rb),IbR=(Vk-0.7)/Rs,P=0.3*I;
+  let m='';
+  if(IbR>0.02)m+='<p class="ko">⚠ Courant de base de '+nf(IbR*1000,1)+' mA : trop pour la broche d’un microcontrôleur (environ 20 mA au plus). Utilise un Darlington (TIP120) ou un MOSFET « logic level ».</p>';
+  if(I>0.5)m+='<p class="ko">⚠ Courant de charge élevé : un petit transistor (2N2222) ne suffit pas. Prends un transistor de puissance ou un MOSFET, avec radiateur si besoin.</p>';
+  o.innerHTML='<p><b>Courant de base voulu</b> : '+nf(Ib*1000,1)+' mA (β forcé = '+nf(bf,1)+')</p><p><b>Résistance de base calculée</b> : '+ohm(Rb)+' → prends la valeur normalisée juste en dessous : <b>'+ohm(Rs)+'</b></p><p><b>Chaleur dissipée</b> par le transistor saturé : environ '+nf(P*1000,0)+' mW (Vce sat ≈ 0,3 V)</p>'+m;
+}
+
+/* ---------- 4. Relais ---------- */
+function mrL(){
+  const V=num('mlV'),R=num('mlR'),Ic=num('mlI'),Vc=num('mlU'),k=parseFloat($('mlT').value),o=$('mlO');
+  if(!(V>0&&R>0&&Ic>0&&Vc>0)){o.innerHTML='<p class="ko">Entre des valeurs positives.</p>';return}
+  const Ib=V/R*1000,P=V*V/R*1000;
+  let m='<p><b>Bobine</b> : '+nf(Ib,0)+' mA, soit '+nf(P,0)+' mW. '+(Ib>20?'Plus de 20 mA : ne branche jamais la bobine directement sur une broche de microcontrôleur, passe par un transistor (calcul plus haut).':'Moins de 20 mA : une broche peut la commander, mais la diode de roue libre reste obligatoire.')+'</p>';
+  m+='<p><b>Contact</b> : choisis un relais dont le calibre est d’au moins <b>'+nf(Ic*k,1)+' A</b> sous <b>'+nf(Vc,0)+' V</b> (règle pratique : courant de charge × '+nf(k,2)+').</p>';
+  m+='<p class="m">Lis bien le calibre en courant continu : un relais « 10 A / 250 V alternatif » accepte souvent seulement 10 A jusqu’à 30 V continu, et beaucoup moins sous une tension continue plus élevée.</p>';
+  if(Vc>50)m+='<p class="ko">⚠ Tension dangereuse : relais dans un boîtier fermé, pistes et fils isolés, et aucune manipulation sous tension.</p>';
+  o.innerHTML=m;
+}
+function fdSet(k){
+  const d=k==='1',pts=d?'20,100 100,100 100,64 112,70 280,70':'20,100 100,100 100,12 118,44 150,70 280,70',col=d?'var(--acc)':'var(--bad)';
+  $('mlD').innerHTML='<svg viewBox="0 0 300 120" style="width:100%;max-width:340px" role="img" aria-label="Tension au collecteur à la coupure"><line x1="20" y1="70" x2="290" y2="70" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="24" y="64" font-size="10" fill="var(--mute)">Vcc</text><text x="24" y="114" font-size="10" fill="var(--mute)">0 V</text><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round"/><text x="124" y="'+(d?58:20)+'" font-size="10" fill="'+col+'">'+(d?'Vcc + 0,7 V':'surtension !')+'</text><text x="92" y="116" font-size="10" fill="var(--mute)">coupure</text></svg>'
+   +'<p class="m">Schéma qualitatif : tension au collecteur du transistor qui commande la bobine.</p>'
+   +(d?'<p class="ok">Avec diode : le courant de la bobine trouve un chemin à travers la diode, la tension reste à Vcc + 0,7 V environ.</p>':'<p class="ko">Sans diode : la bobine refuse l’arrêt brutal du courant (tension = L × di/dt). Elle produit une surtension de plusieurs dizaines à centaines de volts : étincelle, transistor détruit.</p>');
+  root.querySelectorAll('[data-fd]').forEach(b=>{b.className=b.dataset.fd===k?'p':''});
+}
+
+/* ---------- Construction de l’onglet ---------- */
+const ERR=[
+ ['Pas de diode de roue libre','Le transistor ou la broche du microcontrôleur est détruit par les surtensions à chaque coupure.','Une diode (1N4007 ou 1N4148) en parallèle de la bobine ou du moteur, bande (cathode) côté +, comme sur le schéma.'],
+ ['Moteur branché directement sur une broche','Une broche donne environ 20 mA, un moteur en demande des centaines : la broche grille ou le moteur ne tourne pas.','Passer par un transistor, un MOSFET ou un circuit pont en H (L293D jusqu’à 600 mA, L298N jusqu’à 2 A).'],
+ ['Masses non reliées','La commande ne fait rien : le transistor n’a pas de référence commune.','Relier le 0 V de l’alimentation du moteur et le 0 V du microcontrôleur.'],
+ ['Transistor qui chauffe','Il n’est pas bien saturé (résistance de base trop grande) et dissipe de la puissance.','Recalculer Rb avec le β forcé et prendre la valeur normalisée en dessous.'],
+ ['Parasites du moteur, microcontrôleur qui redémarre','Les balais du moteur créent des parasites et des chutes de tension.','Condensateur céramique 100 nF directement aux bornes du moteur, condensateur de découplage sur l’alimentation, alimentation séparée si possible.'],
+ ['Relais sous-dimensionné','Pour un moteur ou une lampe, le courant de démarrage est plusieurs fois le courant nominal : les contacts collent ou brûlent.','Prendre un calibre supérieur (voir le calcul du relais) et ajouter une protection (RC ou varistance) sur les charges inductives.'],
+ ['Pont en H : deux transistors du même côté passants','Court-circuit de l’alimentation, destruction immédiate.','Ne jamais commander ensemble Q1 + Q3 ou Q2 + Q4 ; laisser un petit temps mort au changement de sens, ou utiliser un circuit intégré qui l’interdit.'],
+ ['Relais qui commute le secteur (230 V)','Risque d’électrocution et d’incendie.','Boîtier fermé, fils isolés, sections adaptées, travail hors tension, et par une personne qualifiée.']];
+
+function build(){
+  root.dataset.ok=1;
+  const inp=(id,l,v,g,step)=>`<label>${l} <input type="number" id="${id}" value="${v}" step="${step||'any'}" min="0" data-g="${g}"></label>`;
+  root.innerHTML='<p class="sub">Moteurs à courant continu et relais : comprendre le fonctionnement, calculer la commande par transistor, inverser le sens avec un pont en H et protéger le montage avec la diode de roue libre.</p>'
+  +card('1. Moteur à courant continu',
+    '<div class="mrg">'+inp('mrVn','Tension nominale (V)',12,'m')+inp('mrI0','Courant à vide (A)',0.15,'m')+inp('mrIs','Courant de calage (A)',3,'m')+inp('mrN','Vitesse à vide (tr/min)',3000,'m')+'</div>'
+    +'<div class="mrg"><label>Tension appliquée <input type="range" id="mrV" min="0" max="18" step="0.1" value="12" data-g="m"> <b id="mrVv"></b></label><label>Charge (couple demandé) <input type="range" id="mrC" min="0" max="100" step="1" value="30" data-g="m"> <b id="mrCv"></b></label></div>'
+    +'<svg viewBox="0 0 120 120" style="width:120px" role="img" aria-label="Rotor du moteur"><circle cx="60" cy="60" r="52" fill="var(--panel)" stroke="var(--mute)" stroke-width="3"/><g class="mrR" id="mrRot" style="animation-play-state:paused"><line x1="60" y1="14" x2="60" y2="106" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/><line x1="14" y1="60" x2="106" y2="60" stroke="var(--wire)" stroke-width="6" stroke-linecap="round"/></g><circle cx="60" cy="60" r="8" fill="var(--ink)"/></svg>'
+    +'<div id="mrMo"></div><p class="m">Plus la charge est grande, plus le courant augmente et plus la vitesse baisse. Si tu inverses la polarité de l’alimentation, le moteur tourne dans l’autre sens : c’est le rôle du pont en H.</p>')
+  +card('2. Pont en H : choisir le sens de rotation','<div class="acts" style="margin-bottom:8px"><button type="button" data-hb="av">Avant</button><button type="button" data-hb="ar">Arrière</button><button type="button" data-hb="fr">Frein</button><button type="button" data-hb="rl">Roue libre</button><button type="button" data-hb="cc">⚠ Court-circuit</button></div><div id="mrHo"></div>')
+  +card('3. Commande par transistor (résistance de base)',
+    '<div class="mrg">'+inp('mtI','Courant du moteur ou de la bobine (mA)',100,'t')+inp('mtVk','Tension de commande (V)',5,'t')+inp('mtH','Gain hFE minimal',100,'t')+'</div><div id="mtO"></div><p class="m">Pour qu’un transistor se comporte en interrupteur, on le « sature » : on lui donne beaucoup plus de courant de base que nécessaire (β forcé voisin de 10).</p>')
+  +card('4. Relais : bobine, contacts et diode de roue libre',
+    '<div class="mrg">'+inp('mlV','Tension de la bobine (V)',5,'r')+inp('mlR','Résistance de la bobine (Ω)',70,'r')+'</div>'
+    +'<div class="mrg">'+inp('mlI','Courant de la charge (A)',2,'r')+inp('mlU','Tension du circuit commandé (V)',230,'r')+'<label>Type de charge <select id="mlT" data-g="r"><option value="1.25">Résistive (chauffage, lampe LED)</option><option value="2">Lampe à incandescence</option><option value="3">Moteur ou pompe</option></select></label></div><div id="mlO"></div>'
+    +'<div class="acts" style="margin-top:10px"><button type="button" data-fd="0">Sans diode</button><button type="button" data-fd="1">Avec diode</button></div><div id="mlD"></div>'
+    +'<p class="m">Branchement : diode en parallèle de la bobine, bande (cathode) côté +, anode côté transistor. Contacts : COM (commun), NO (ouvert au repos) et NC (fermé au repos).</p>')
+  +card('Erreurs fréquentes',ERR.map(e=>`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${e[0]}</b></summary><p class="ko">Risque : ${e[1]}</p><p class="ok">À faire : ${e[2]}</p></details>`).join(''));
+  root.addEventListener('input',ev=>{const g=ev.target.dataset&&ev.target.dataset.g;if(g==='m')mrM();else if(g==='t')mrT();else if(g==='r')mrL()});
+  root.addEventListener('change',ev=>{const g=ev.target.dataset&&ev.target.dataset.g;if(g==='r')mrL()});
+  root.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b)return;if(b.dataset.hb)hbSet(b.dataset.hb);else if(b.dataset.fd!=null&&b.dataset.fd!=='')fdSet(b.dataset.fd)});
+  mrM();hbSet('av');mrT();mrL();fdSet('0');
+}
+
+/* ---------- Bouton et routage de l’onglet ---------- */
+const btn=document.createElement('button');btn.id='t32';btn.type='button';btn.textContent='⚙️ Moteur & relais';btn.onclick=()=>window.tab(31);tabs.appendChild(btn);
+window.tab=function(i){
+  if(i!==31){root.hidden=true;btn.className='';return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=31;k++){const b=$('t'+k);if(b)b.className=''}
+  btn.className='p';root.hidden=false;
+  $('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+  if(!root.dataset.ok)build();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglet Coupure de courant : appareils, onduleur + batterie, groupe électrogène, panneaux de recharge */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const root=document.createElement('div');root.id='cpr';root.hidden=true;anchor.after(root);
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const up=(v,L)=>{for(const x of L)if(x>=v-1e-9)return x;return L[L.length-1]};
+
+/* nom, puissance (W), facteur d’appel au démarrage, quantité, heures */
+const AP=[
+ ['Ampoule LED',10,1,4,5],['Ampoule économique',20,1,0,5],['Télévision',80,1,1,4],['Décodeur',20,1,1,4],
+ ['Ventilateur',60,2,1,6],['Radio / chaîne hi-fi',30,1,0,3],['Chargeur de téléphone',10,1,2,3],['Ordinateur portable',65,1,0,4],
+ ['Réfrigérateur',150,4,0,8],['Congélateur',200,4,0,8],['Pompe à eau',750,3,0,1],['Fer à repasser',1000,1,0,1],
+ ['Climatiseur (1 cheval)',900,3,0,4],['Machine à coudre',100,2,0,3],['Fer à souder / outil léger',60,1,0,1]];
+const STD_VA=[500,650,800,1000,1200,1500,2000,3000,4000,5000,6000,8000,10000];
+const STD_KVA=[1,2,3,5,6.5,8,10,15,20,30];
+const BAT={pb:['Plomb / AGM / gel',0.5],li:['Lithium (LiFePO4)',0.8]};
+let R=null;
+
+function calc(){
+  const rows=AP.map((a,i)=>({n:a[0],p:num('cpP'+i),k:num('cpK'+i),q:num('cpQ'+i),h:num('cpH'+i)})).filter(r=>r.q>0&&r.p>0&&r.h>0);
+  const o=$('cpO');
+  if(!rows.length){R=null;o.innerHTML='<p class="m">Indique au moins un appareil (quantité et heures supérieures à 0).</p>';return}
+  const P=rows.reduce((s,r)=>s+r.p*r.q,0),E=rows.reduce((s,r)=>s+r.p*r.q*r.h,0),hmax=Math.max(...rows.map(r=>r.h));
+  const dP=Math.max(...rows.map(r=>r.p*(Math.max(r.k,1)-1))),Ppic=P+dP;
+  const bt=$('cpB').value,DOD=BAT[bt][1],Ah1=num('cpAh'),V1=num('cpVb'),sun=num('cpS'),prix=num('cpPrix'),fuel=$('cpF').value;
+  if(!(Ah1>0&&V1>0&&sun>0&&prix>=0)){o.innerHTML='<p class="ko">Vérifie la batterie, l’ensoleillement et le prix du carburant.</p>';return}
+  /* onduleur */
+  const VAmin=Math.max(P/0.8*1.25,Ppic/0.8/2),VA=up(VAmin,STD_VA);
+  const Vs=VA<=1000?12:VA<=3000?24:48,eta=0.85;
+  const Ah=E/(Vs*DOD*eta),serie=Math.ceil(Vs/V1),par=Math.ceil(Ah/Ah1),nb=serie*par,Idc=P/(Vs*eta);
+  /* groupe */
+  const kVAmin=Math.max(P/0.8*1.25,Ppic/0.8/1.5)/1000,kVA=up(kVAmin,STD_KVA);
+  const spec=fuel==='d'?0.3:0.5,L=spec*(E/1000)*1.2,cost=L*prix;
+  /* panneaux */
+  const Wp=E/eta/(sun*0.75);
+  R={rows,P,Ppic,E,hmax,VA,Vs,Ah,serie,par,nb,Idc,kVA,L,cost,Wp,bt};
+  let m='<p><b>Puissance totale</b> (tout allumé ensemble) : <b>'+nf(P,0)+' W</b> · <b>pointe au démarrage</b> : '+nf(Ppic,0)+' W · <b>énergie</b> : <b>'+nf(E,0)+' Wh</b> ('+nf(E/1000,2)+' kWh)</p>';
+  m+='<hr><p><b>🔋 Onduleur + batterie</b></p><ul><li>Onduleur : au moins <b>'+nf(VA,0)+' VA</b> (onde sinusoïdale pure pour moteurs et réfrigérateur), tension du système <b>'+Vs+' V</b></li>'
+    +'<li>Batterie ('+BAT[bt][0]+', décharge limitée à '+Math.round(DOD*100)+' %) : <b>'+nf(Ah,0)+' Ah sous '+Vs+' V</b>, soit environ <b>'+nb+' batterie(s) de '+V1+' V / '+Ah1+' Ah</b> ('+serie+' en série × '+par+' en parallèle)</li>'
+    +'<li>Courant maximal côté batterie : environ '+nf(Idc,0)+' A'+(Idc>100?' → gros câbles (section forte) et fusible adapté':'')+'</li></ul>';
+  m+='<p><b>⛽ Groupe électrogène</b></p><ul><li>Puissance conseillée : au moins <b>'+nf(kVA,1)+' kVA</b></li><li>Carburant (estimation) : environ <b>'+nf(L,1)+' L</b> pour couvrir cette énergie, soit à peu près <b>'+nf(cost,0)+' GNF</b></li></ul>';
+  m+='<p><b>☀️ Recharge par panneaux solaires</b></p><ul><li>Pour recharger chaque jour cette énergie : environ <b>'+nf(Wp,0)+' Wc</b> de panneaux (avec '+nf(sun,1)+' h de plein soleil par jour). Pour le devis détaillé, va dans l’onglet Solaire.</li></ul>';
+  if(dP>0.5*P)m+='<p class="ko">⚠ Un appareil à moteur (réfrigérateur, pompe, climatiseur) demande un fort courant au démarrage : l’onduleur doit supporter cette pointe, sinon il se coupe.</p>';
+  if(rows.some(r=>r.p>=900&&r.k<=1))m+='<p class="ko">⚠ Les appareils de chauffage (fer à repasser, bouilloire, plaque) consomment beaucoup : sur batterie ils la vident très vite. Évite-les pendant la coupure.</p>';
+  o.innerHTML=m;
+}
+function wa(){
+  if(!R)return;
+  const t='Coupure de courant – dimensionnement\n'+R.rows.map(r=>'- '+r.n+' : '+r.q+' × '+r.p+' W × '+r.h+' h').join('\n')+'\nPuissance : '+nf(R.P,0)+' W (pointe '+nf(R.Ppic,0)+' W)\nÉnergie : '+nf(R.E,0)+' Wh\nOnduleur : '+nf(R.VA,0)+' VA, '+R.Vs+' V\nBatterie : '+nf(R.Ah,0)+' Ah sous '+R.Vs+' V ('+R.nb+' batteries)\nGroupe : '+nf(R.kVA,1)+' kVA\nPanneaux : '+nf(R.Wp,0)+' Wc';
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+
+const TIPS=[
+ ['Ne jamais brancher un groupe sur le réseau sans inverseur','Le courant du groupe peut remonter dans les fils du réseau et électrocuter les agents qui interviennent sur la ligne.','Installer un inverseur de sources (commutateur à trois positions : réseau / 0 / groupe) installé par un électricien qualifié.'],
+ ['Groupe électrogène dans la maison','Les gaz d’échappement contiennent du monoxyde de carbone, un gaz mortel sans odeur.','Le placer dehors, à l’abri de la pluie et loin des fenêtres, jamais dans une pièce fermée ou un garage.'],
+ ['Plein de carburant groupe chaud','Les vapeurs d’essence s’enflamment sur un moteur chaud.','Éteindre et laisser refroidir avant de remettre du carburant, stocker l’essence à l’écart dans un bidon adapté.'],
+ ['Onduleur trop petit pour le réfrigérateur ou la pompe','Au démarrage, le moteur appelle plusieurs fois son courant nominal : l’onduleur se met en défaut.','Choisir un onduleur dont la puissance de pointe couvre le démarrage, de préférence à onde sinusoïdale pure.'],
+ ['Batterie déchargée à fond','Une batterie au plomb déchargée à plus de 50 % régulièrement perd très vite sa durée de vie.','Respecter la décharge conseillée, ajouter une batterie, et couper les appareils inutiles.'],
+ ['Câbles et connexions trop fines côté batterie','À 12 V le courant est énorme : câbles trop fins ou mal serrés chauffent et peuvent brûler.','Utiliser des câbles courts et épais, des cosses serties, un fusible près de la batterie, et passer à 24 V ou 48 V pour les grandes puissances.'],
+ ['Pièce fermée avec batteries au plomb','Elles dégagent de l’hydrogène en charge, gaz explosif.','Local aéré, pas de flamme ni d’étincelle à proximité.']];
+
+function build(){
+  root.dataset.ok=1;
+  const opt=(L,sel)=>Object.keys(L).map(k=>`<option value="${k}"${k===sel?' selected':''}>${L[k][0]}</option>`).join('');
+  const rows=AP.map((a,i)=>`<tr><td>${a[0]}</td><td><input type="number" id="cpP${i}" value="${a[1]}" min="0" step="any" data-g="c" style="width:64px"></td><td><input type="number" id="cpK${i}" value="${a[2]}" min="1" step="any" data-g="c" style="width:48px"></td><td><input type="number" id="cpQ${i}" value="${a[3]}" min="0" step="1" data-g="c" style="width:48px"></td><td><input type="number" id="cpH${i}" value="${a[4]}" min="0" step="any" data-g="c" style="width:56px"></td></tr>`).join('');
+  root.innerHTML='<p class="sub">Coupure de courant : indique les appareils que tu veux faire marcher, l’onglet calcule l’onduleur et la batterie, le groupe électrogène ou les panneaux nécessaires.</p>'
+  +card('1. Appareils à alimenter','<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px"><thead><tr><th align="left">Appareil</th><th>Watts</th><th>Appel au démarrage (×)</th><th>Nombre</th><th>Heures</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="m">« Heures » = durée de fonctionnement pendant la coupure. « Appel au démarrage » : combien de fois la puissance au moment où le moteur démarre (1 = pas de pointe). Les valeurs sont des ordres de grandeur, remplace-les par la plaque signalétique de tes appareils.</p>')
+  +card('2. Équipement envisagé','<div class="mrg" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><label>Batterie <select id="cpB" data-g="c">'+opt(BAT,'pb')+'</select></label><label>Tension d’une batterie (V) <input type="number" id="cpVb" value="12" min="1" step="any" data-g="c" style="width:70px"></label><label>Capacité d’une batterie (Ah) <input type="number" id="cpAh" value="100" min="1" step="any" data-g="c" style="width:76px"></label></div><div class="mrg" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px"><label>Carburant du groupe <select id="cpF" data-g="c"><option value="e">Essence</option><option value="d">Gasoil</option></select></label><label>Prix du litre (GNF) <input type="number" id="cpPrix" value="12000" min="0" step="any" data-g="c" style="width:90px"></label><label>Heures de plein soleil par jour <input type="number" id="cpS" value="5" min="1" step="any" data-g="c" style="width:60px"></label></div><p class="m">Mets à jour le prix du litre selon le prix du jour à la station.</p>')
+  +card('3. Résultat','<div id="cpO"></div><div class="acts"><button type="button" data-w="1">📲 Envoyer par WhatsApp</button></div>')
+  +card('Conseils et dangers',TIPS.map(e=>`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${e[0]}</b></summary><p class="ko">Risque : ${e[1]}</p><p class="ok">À faire : ${e[2]}</p></details>`).join(''));
+  root.addEventListener('input',ev=>{if(ev.target.dataset&&ev.target.dataset.g==='c')calc()});
+  root.addEventListener('change',ev=>{if(ev.target.dataset&&ev.target.dataset.g==='c')calc()});
+  root.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(b&&b.dataset.w)wa()});
+  calc();
+}
+
+const btn=document.createElement('button');btn.id='t33';btn.type='button';btn.textContent='🔌 Coupure de courant';btn.onclick=()=>window.tab(32);tabs.appendChild(btn);
+window.tab=function(i){
+  if(i!==32){root.hidden=true;btn.className='';return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=32;k++){const b=$('t'+k);if(b)b.className=''}
+  btn.className='p';root.hidden=false;
+  $('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+  if(!root.dataset.ok)build();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglets Exercices aléatoires et Carnet de réparateur */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const rootE=document.createElement('div');rootE.id='exo';rootE.hidden=true;anchor.after(rootE);
+const rootC=document.createElement('div');rootC.id='ctn';rootC.hidden=true;rootE.after(rootC);
+
+/* =============== Exercices aléatoires =============== */
+function seedOf(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,L)=>L[Math.floor(r()*L.length)];
+const sg=x=>nf(+x.toPrecision(3),4);
+const RS=[100,220,330,470,680,1000,2200,4700,10000];
+const G=[
+ r=>{const R=pick(r,RS),I=pick(r,[5,10,12,20,25,40]),U=R*I/1000;return{q:'Une résistance de '+nf(R,0)+' Ω est traversée par un courant de '+I+' mA. Calcule la tension à ses bornes.',u:'V',a:U,s:'U = R × I = '+nf(R,0)+' × '+nf(I/1000,3)+' = '+sg(U)+' V'}},
+ r=>{const U=pick(r,[3,5,6,9,12,24]),R=pick(r,RS),I=U/R*1000;return{q:'Une résistance de '+nf(R,0)+' Ω est soumise à une tension de '+U+' V. Calcule le courant qui la traverse, en milliampères.',u:'mA',a:I,s:'I = U / R = '+U+' / '+nf(R,0)+' = '+sg(I/1000)+' A = '+sg(I)+' mA'}},
+ r=>{const a=pick(r,RS),b=pick(r,RS),c=pick(r,RS),T=a+b+c;return{q:'Trois résistances de '+nf(a,0)+' Ω, '+nf(b,0)+' Ω et '+nf(c,0)+' Ω sont montées en série. Calcule la résistance équivalente.',u:'Ω',a:T,s:'Req = R1 + R2 + R3 = '+nf(a,0)+' + '+nf(b,0)+' + '+nf(c,0)+' = '+nf(T,0)+' Ω'}},
+ r=>{const a=pick(r,RS),b=pick(r,RS),T=a*b/(a+b);return{q:'Deux résistances de '+nf(a,0)+' Ω et '+nf(b,0)+' Ω sont montées en parallèle. Calcule la résistance équivalente.',u:'Ω',a:T,s:'Req = (R1 × R2) / (R1 + R2) = ('+nf(a,0)+' × '+nf(b,0)+') / ('+nf(a,0)+' + '+nf(b,0)+') = '+sg(T)+' Ω'}},
+ r=>{const V=pick(r,[5,9,12,24]),a=pick(r,RS),b=pick(r,RS),S=V*b/(a+b);return{q:'Un diviseur de tension est alimenté sous '+V+' V, avec R1 = '+nf(a,0)+' Ω (en haut) et R2 = '+nf(b,0)+' Ω (en bas). Calcule la tension aux bornes de R2.',u:'V',a:S,s:'Us = E × R2 / (R1 + R2) = '+V+' × '+nf(b,0)+' / ('+nf(a,0)+' + '+nf(b,0)+') = '+sg(S)+' V'}},
+ r=>{const I=pick(r,[0.5,1,2,5,10]),P=220*I;return{q:'Un appareil branché sur le secteur (220 V) absorbe un courant de '+nf(I,1)+' A. Calcule sa puissance.',u:'W',a:P,s:'P = U × I = 220 × '+nf(I,1)+' = '+nf(P,0)+' W'}},
+ r=>{const P=pick(r,[40,60,100,150,200,500,1000]),h=pick(r,[2,4,5,6,8]),k=pick(r,[800,1000,1200]),C=P/1000*h*30*k;return{q:'Un appareil de '+nf(P,0)+' W fonctionne '+h+' heures par jour pendant 30 jours. Le kWh coûte '+nf(k,0)+' GNF. Calcule le coût de l’énergie consommée.',u:'GNF',a:C,s:'E = P × t = '+nf(P/1000,3)+' kW × '+(h*30)+' h = '+sg(P/1000*h*30)+' kWh ; coût = E × prix = '+nf(C,0)+' GNF'}},
+ r=>{const V=pick(r,[5,9,12]),Vf=pick(r,[1.8,2,2.2]),I=pick(r,[10,15,20]),R=(V-Vf)/(I/1000);return{q:'Une LED (tension de seuil '+nf(Vf,1)+' V, courant voulu '+I+' mA) est alimentée sous '+V+' V. Calcule la résistance de protection à placer en série.',u:'Ω',a:R,s:'R = (E − Vf) / I = ('+V+' − '+nf(Vf,1)+') / '+nf(I/1000,3)+' = '+sg(R)+' Ω'}},
+ r=>{const R=pick(r,[1000,2200,4700,10000]),C=pick(r,[1,10,47,100]),T=R*C/1000;return{q:'Un circuit RC est formé d’une résistance de '+nf(R,0)+' Ω et d’un condensateur de '+C+' µF. Calcule sa constante de temps τ, en millisecondes.',u:'ms',a:T,s:'τ = R × C = '+nf(R,0)+' × '+C+'×10⁻⁶ = '+sg(T/1000)+' s = '+sg(T)+' ms'}},
+ r=>{const T=pick(r,[0.5,1,2,4,5,10,20]),f=1000/T;return{q:'Un signal périodique a une période de '+nf(T,1)+' ms. Calcule sa fréquence.',u:'Hz',a:f,s:'f = 1 / T = 1 / '+nf(T/1000,4)+' = '+sg(f)+' Hz'}},
+ r=>{const Vs=pick(r,[6,12,24,48]),n=Vs*1100/220;return{q:'Un transformateur a un primaire de 1 100 spires alimenté sous 220 V. On veut '+Vs+' V au secondaire. Calcule le nombre de spires du secondaire.',u:'spires',a:n,s:'ns = np × Us / Up = 1 100 × '+Vs+' / 220 = '+nf(n,0)+' spires'}}];
+let EX=[],ESEED='';
+
+function genExo(){
+  const nom=String($('exN').value||'').trim(),ser=String($('exS').value||'').trim(),n=parseInt($('exC').value,10)||5,o=$('exL');
+  if(!nom){o.innerHTML='<p class="ko">Écris le nom de l’élève.</p>';EX=[];return}
+  ESEED=nom.toLowerCase()+'|'+ser;
+  const r=rng(seedOf(ESEED)),idx=G.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  EX=[];for(let i=0;i<n;i++)EX.push(G[idx[i%G.length]](r));
+  o.innerHTML=EX.map((e,i)=>`<div class="an"><b>Exercice ${i+1}</b><p>${esc(e.q)}</p><label>Ta réponse <input type="text" inputmode="decimal" id="exA${i}" style="width:110px"> ${esc(e.u)}</label><div id="exR${i}"></div></div>`).join('')
+   +'<div class="acts"><button type="button" class="p" data-e="chk">✅ Vérifier mes réponses</button><button type="button" data-e="pr">🖨 Énoncé à imprimer</button><button type="button" data-e="cor">📋 Corrigé enseignant</button></div><div id="exSc"></div>';
+}
+function chkExo(){
+  if(!EX.length)return;let ok=0,vides=0;
+  EX.forEach((e,i)=>{
+    const raw=String($('exA'+i).value).trim().replace(/\s/g,'').replace(',','.'),v=parseFloat(raw),box=$('exR'+i);
+    if(raw===''||isNaN(v)){vides++;box.innerHTML='<p class="m">Pas de réponse.</p>';return}
+    const good=Math.abs(v-e.a)<=Math.max(Math.abs(e.a)*0.02,1e-9);if(good)ok++;
+    box.innerHTML=(good?'<p class="ok">✔ Bonne réponse.</p>':'<p class="ko">✘ Pas tout à fait. La réponse attendue est environ '+sg(e.a)+' '+esc(e.u)+'.</p>')+'<p class="m">'+esc(e.s)+'</p>'});
+  $('exSc').innerHTML='<p><b>Note : '+ok+' / '+EX.length+'</b>'+(vides?' ('+vides+' sans réponse)':'')+'. Une réponse est acceptée à 2 % près.</p>';
+}
+function exoDoc(cor){
+  if(!EX.length)return;const w=window.open('','_blank');if(!w)return;
+  const nom=String($('exN').value||'').trim(),ser=String($('exS').value||'').trim();
+  w.document.write('<title>Exercices</title><body style="font-family:Arial;max-width:760px;margin:20px auto"><h2>'+(cor?'Corrigé – ':'')+'Exercices d’électricité</h2><p>Élève : <b>'+esc(nom)+'</b> · Série : <b>'+esc(ser||'—')+'</b></p>'
+   +EX.map((e,i)=>'<p><b>'+(i+1)+'.</b> '+esc(e.q)+(cor?'<br><i>Réponse : '+sg(e.a)+' '+esc(e.u)+'</i><br><small>'+esc(e.s)+'</small>':'<br>Réponse : ________ '+esc(e.u))+'</p>').join('')+'</body>');
+  w.document.close();if(!cor)w.print();
+}
+function buildE(){
+  rootE.dataset.ok=1;
+  rootE.innerHTML='<p class="sub">Chaque élève reçoit des exercices avec des valeurs différentes. Le même nom et le même numéro de série redonnent toujours les mêmes énoncés, donc l’enseignant peut retrouver le corrigé.</p>'
+  +card('Générer une série','<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><label>Nom de l’élève <input type="text" id="exN" style="width:160px"></label><label>N° de série <input type="text" id="exS" value="1" style="width:70px"></label><label>Nombre d’exercices <select id="exC"><option>5</option><option>8</option><option>10</option></select></label><button type="button" class="p" data-e="gen">🎲 Générer</button></div>')
+  +'<div id="exL"></div>';
+  rootE.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b||!b.dataset.e)return;const k=b.dataset.e;if(k==='gen')genExo();else if(k==='chk')chkExo();else if(k==='pr')exoDoc(false);else if(k==='cor')exoDoc(true)});
+}
+
+/* =============== Carnet de réparateur =============== */
+const KEY='labotech_carnet_v1',ST=['En cours','Terminé','Livré'];
+let blocked=false;
+function load(){try{const t=localStorage.getItem(KEY);if(t==null)return[];const a=JSON.parse(t);if(!Array.isArray(a))throw 0;return a}catch(e){try{blocked=localStorage.getItem(KEY)!==null}catch(x){}return[]}}
+function save(a){if(blocked){$('ctMsg').textContent='Les données enregistrées sont illisibles : pour ne pas les écraser, rien n’est sauvegardé.';return false}
+  try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){$('ctMsg').textContent='Enregistrement impossible sur cet appareil (stockage plein ou bloqué).';return false}}
+const tot=e=>(+e.pieces||0)+(+e.mo||0);
+const today=()=>new Date().toISOString().slice(0,10);
+function ctForm(e){e=e||{};$('ctId').value=e.id||'';$('ctD').value=e.date||today();$('ctC').value=e.client||'';$('ctT').value=e.tel||'';$('ctA').value=e.appareil||'';$('ctP').value=e.panne||'';$('ctW').value=e.travaux||'';$('ctPc').value=e.pieces||'';$('ctMo').value=e.mo||'';$('ctS').value=e.statut||ST[0];$('ctOk').textContent=e.id?'💾 Mettre à jour':'💾 Enregistrer'}
+function ctSave(){
+  const c=$('ctC').value.trim(),a=$('ctA').value.trim(),m=$('ctMsg');
+  if(!c||!a){m.textContent='Indique au moins le client et l’appareil.';return}
+  const L=load(),id=$('ctId').value||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const e={id,date:$('ctD').value||today(),client:c,tel:$('ctT').value.trim(),appareil:a,panne:$('ctP').value.trim(),travaux:$('ctW').value.trim(),pieces:Math.max(0,parseFloat($('ctPc').value)||0),mo:Math.max(0,parseFloat($('ctMo').value)||0),statut:$('ctS').value};
+  const k=L.findIndex(x=>x.id===id);if(k>=0)L[k]=e;else L.push(e);
+  if(save(L)){m.textContent='Intervention enregistrée.';ctForm();ctList()}
+}
+function ctList(){
+  const L=load(),q=String($('ctQ').value||'').toLowerCase().trim(),f=$('ctF').value;
+  const sel=L.filter(e=>(!f||e.statut===f)&&(!q||[e.client,e.tel,e.appareil,e.panne].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id.localeCompare(a.id));
+  const mois=today().slice(0,7),liv=L.filter(e=>e.statut==='Livré'&&(e.date||'').startsWith(mois));
+  $('ctSt').innerHTML='<p><b>'+L.filter(e=>e.statut===ST[0]).length+'</b> en cours · <b>'+L.filter(e=>e.statut===ST[1]).length+'</b> terminée(s) à livrer · Livré ce mois : <b>'+nf(liv.reduce((s,e)=>s+tot(e),0),0)+' GNF</b> dont main-d’œuvre <b>'+nf(liv.reduce((s,e)=>s+(+e.mo||0),0),0)+' GNF</b></p>';
+  $('ctL').innerHTML=(sel.length?'<p class="m">'+sel.length+' intervention(s) affichée(s) · total : '+nf(sel.reduce((s,e)=>s+tot(e),0),0)+' GNF'+(q?' (historique de la recherche)':'')+'</p>':'<p class="m">'+(L.length?'Aucun résultat.':'Aucune intervention enregistrée pour l’instant.')+'</p>')
+   +sel.map(e=>{const nx=ST[ST.indexOf(e.statut)+1];return `<div class="an"><b>${esc(e.appareil)} — ${esc(e.client)}</b> <span class="${e.statut==='Livré'?'ok':'m'}">[${esc(e.statut)}]</span><p class="m">${esc(e.date)}${e.tel?' · '+esc(e.tel):''}</p>${e.panne?'<p><b>Panne :</b> '+esc(e.panne)+'</p>':''}${e.travaux?'<p><b>Travaux :</b> '+esc(e.travaux)+'</p>':''}<p>Pièces : ${nf(e.pieces||0,0)} GNF · Main-d’œuvre : ${nf(e.mo||0,0)} GNF · <b>Total : ${nf(tot(e),0)} GNF</b></p><div class="acts">${nx?`<button type="button" class="p" data-c="nx" data-id="${esc(e.id)}">➜ ${nx}</button>`:''}<button type="button" data-c="wa" data-id="${esc(e.id)}">📲 Reçu</button><button type="button" data-c="ed" data-id="${esc(e.id)}">✏ Modifier</button><button type="button" data-c="del" data-id="${esc(e.id)}">🗑 Supprimer</button></div></div>`}).join('');
+}
+function ctAct(k,id){
+  const L=load(),i=L.findIndex(x=>x.id===id);if(i<0)return;const e=L[i];
+  if(k==='nx'){const n=ST[ST.indexOf(e.statut)+1];if(n){e.statut=n;if(save(L))ctList()}}
+  else if(k==='ed'){ctForm(e);try{$('ctForm').scrollIntoView()}catch(x){}}
+  else if(k==='del'){let go=true;try{go=window.confirm('Supprimer cette intervention ?')}catch(x){}if(go){L.splice(i,1);if(save(L))ctList()}}
+  else if(k==='wa'){
+    const t='Reçu de réparation\nDate : '+e.date+'\nClient : '+e.client+'\nAppareil : '+e.appareil+(e.panne?'\nPanne : '+e.panne:'')+(e.travaux?'\nTravaux : '+e.travaux:'')+'\nPièces : '+nf(e.pieces||0,0)+' GNF\nMain-d’œuvre : '+nf(e.mo||0,0)+' GNF\nTOTAL : '+nf(tot(e),0)+' GNF\nStatut : '+e.statut;
+    let d=String(e.tel||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===9&&d[0]==='6')d='224'+d;
+    window.open('https://wa.me/'+(d.length>=10?d:'')+'?text='+encodeURIComponent(t),'_blank')}
+}
+function dl(name,type,text){try{const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(e){$('ctMsg').textContent='Téléchargement indisponible ici.';return false}}
+function ctCsv(){
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const rows=[['Date','Client','Téléphone','Appareil','Panne','Travaux','Pièces','Main-d’œuvre','Total','Statut']].concat(load().map(e=>[e.date,e.client,e.tel,e.appareil,e.panne,e.travaux,e.pieces,e.mo,tot(e),e.statut]));
+  dl('carnet-reparations.csv','text/csv;charset=utf-8','\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\n'));
+}
+function ctImport(file){
+  if(!file)return;const fr=new FileReader();
+  fr.onload=()=>{try{
+    const a=JSON.parse(fr.result);if(!Array.isArray(a))throw 0;
+    const L=load(),have=new Set(L.map(x=>x.id));let n=0;
+    a.forEach(x=>{if(!x||typeof x!=='object'||!x.id||have.has(String(x.id)))return;
+      const s=v=>String(v==null?'':v).slice(0,300);
+      L.push({id:s(x.id),date:s(x.date),client:s(x.client),tel:s(x.tel),appareil:s(x.appareil),panne:s(x.panne),travaux:s(x.travaux),pieces:Math.max(0,+x.pieces||0),mo:Math.max(0,+x.mo||0),statut:ST.includes(x.statut)?x.statut:ST[0]});have.add(String(x.id));n++});
+    if(save(L)){$('ctMsg').textContent=n+' intervention(s) importée(s).';ctList()}
+  }catch(e){$('ctMsg').textContent='Fichier de sauvegarde non valide.'}};
+  fr.readAsText(file);
+}
+function buildC(){
+  rootC.dataset.ok=1;
+  const f=(id,l,t,w,x)=>`<label>${l} <input type="${t||'text'}" id="${id}" style="width:${w||150}px"${x||''}></label>`;
+  rootC.innerHTML='<p class="sub">Carnet du réparateur : enregistre chaque appareil reçu, la panne, les pièces et la main-d’œuvre en GNF, suis l’état de la réparation et retrouve l’historique de chaque client.</p>'
+  +card('Nouvelle intervention','<div id="ctForm"><input type="hidden" id="ctId"><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">'+f('ctD','Date','date',140)+f('ctC','Client','text',150)+f('ctT','Téléphone','tel',130)+f('ctA','Appareil','text',150)+'</div><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px">'+f('ctP','Panne constatée','text',240)+f('ctW','Travaux effectués','text',240)+'</div><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px">'+f('ctPc','Pièces (GNF)','number',100,' min="0" step="any" inputmode="numeric"')+f('ctMo','Main-d’œuvre (GNF)','number',100,' min="0" step="any" inputmode="numeric"')+'<label>Statut <select id="ctS">'+ST.map(s=>'<option>'+s+'</option>').join('')+'</select></label></div><div class="acts"><button type="button" class="p" id="ctOk" data-c="ok">💾 Enregistrer</button><button type="button" data-c="new">Vider le formulaire</button></div><p class="m" id="ctMsg"></p></div>')
+  +card('Suivi','<div id="ctSt"></div><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><label>Rechercher (client, téléphone, appareil) <input type="text" id="ctQ" style="width:170px"></label><label>Statut <select id="ctF"><option value="">Tous</option>'+ST.map(s=>'<option>'+s+'</option>').join('')+'</select></label></div>')
+  +'<div id="ctL"></div>'
+  +card('Sauvegarde','<p class="m">Les données restent sur cet appareil. Fais régulièrement une sauvegarde pour ne rien perdre si le téléphone ou le navigateur est réinitialisé.</p><div class="acts"><button type="button" data-c="csv">📄 Exporter en CSV (Excel)</button><button type="button" data-c="json">💾 Sauvegarde (fichier)</button><label class="acts" style="cursor:pointer">📥 Restaurer une sauvegarde <input type="file" id="ctImp" accept=".json,application/json" style="max-width:190px"></label></div>');
+  rootC.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b||!b.dataset.c)return;const k=b.dataset.c;
+    if(k==='ok')ctSave();else if(k==='new'){ctForm();$('ctMsg').textContent=''}else if(k==='csv')ctCsv();else if(k==='json')dl('sauvegarde-carnet.json','application/json',JSON.stringify(load()));else ctAct(k,b.dataset.id)});
+  rootC.addEventListener('input',ev=>{if(ev.target.id==='ctQ')ctList()});
+  rootC.addEventListener('change',ev=>{if(ev.target.id==='ctF')ctList();else if(ev.target.id==='ctImp'){ctImport(ev.target.files&&ev.target.files[0]);ev.target.value=''}});
+  ctForm();ctList();
+}
+
+/* =============== Boutons et routage =============== */
+const defs=[['t34','🎲 Exercices',rootE,33,buildE],['t35','📒 Carnet',rootC,34,buildC]];
+const btns=defs.map(d=>{const b=document.createElement('button');b.id=d[0];b.type='button';b.textContent=d[1];b.onclick=()=>window.tab(d[3]);tabs.appendChild(b);return b});
+window.tab=function(i){
+  const hit=defs.findIndex(d=>d[3]===i);
+  if(hit<0){defs.forEach((d,k)=>{d[2].hidden=true;btns[k].className=''});return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=34;k++){const b=$('t'+k);if(b)b.className=''}
+  defs.forEach((d,k)=>{d[2].hidden=k!==hit;btns[k].className=k===hit?'p':''});
+  $('tml').textContent=btns[hit].textContent;try{tmC()}catch(e){}
+  if(!defs[hit][2].dataset.ok)defs[hit][4]();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglet Hors-ligne : état du cache, mise à jour, stockage, sauvegarde et restauration des données */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const root=document.createElement('div');root.id='hlg';root.hidden=true;anchor.after(root);
+const mine=k=>/^(electrolab:|labo|lbm|labotech)/.test(k)&&k!=='labotech_lastbackup';
+const LB='labotech_lastbackup';
+const fmtB=b=>b>=1048576?nf(b/1048576,1)+' Mo':nf(b/1024,0)+' Ko';
+const say=t=>{const m=$('hlM');if(m)m.textContent=t};
+
+/* Demande au service worker de garder cette page en mémoire */
+function keepPage(){
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({t:'cache',urls:[location.href.split('#')[0]]})}).catch(()=>{})}catch(e){}
+}
+addEventListener('load',()=>setTimeout(keepPage,2000));
+
+async function refresh(){
+  const o=$('hlS');if(!o)return;
+  let h='<p><b>Connexion</b> : '+(navigator.onLine?'<span class="ok">en ligne</span>':'<span class="ko">hors ligne</span>')+'</p>';
+  let sw='non pris en charge ici (ouvre l’app depuis une adresse sécurisée https, ou installe-la)';
+  if('serviceWorker' in navigator){
+    try{const reg=await navigator.serviceWorker.getRegistration();
+      sw=!reg?'pas encore installé (recharge la page une fois en ligne)':reg.active?(navigator.serviceWorker.controller?'<span class="ok">actif : l’app peut s’ouvrir sans internet</span>':'installé : recharge la page une fois pour l’activer'):'en cours d’installation…'}catch(e){sw='indisponible'}
+  }
+  h+='<p><b>Mode hors-ligne</b> : '+sw+'</p>';
+  if('caches' in window){
+    try{const ks=await caches.keys();let n=0;for(const k of ks){n+=(await(await caches.open(k)).keys()).length}
+      const hit=await caches.match(location.href.split('#')[0],{ignoreSearch:true});
+      h+='<p><b>Mémoire de l’app</b> : '+n+' fichier(s) gardé(s) · page principale '+(hit?'<span class="ok">disponible hors connexion</span>':'<span class="ko">pas encore gardée</span> (appuie sur « Préparer »)')+'</p>'}catch(e){}
+  }
+  if(navigator.storage&&navigator.storage.estimate){
+    try{const e=await navigator.storage.estimate(),p=navigator.storage.persisted?await navigator.storage.persisted():null;
+      h+='<p><b>Stockage</b> : '+fmtB(e.usage||0)+' utilisés sur '+fmtB(e.quota||0)+(p===true?' · <span class="ok">protégé contre l’effacement automatique</span>':p===false?' · <span class="ko">non protégé</span>':'')+'</p>'}catch(e){}
+  }
+  let last=null,nb=0;try{last=localStorage.getItem(LB);for(let i=0;i<localStorage.length;i++)if(mine(localStorage.key(i)))nb++}catch(e){}
+  if(last){const d=Math.floor((Date.now()-new Date(last).getTime())/86400000);
+    h+='<p><b>Dernière sauvegarde</b> : '+new Date(last).toLocaleDateString('fr-FR')+(d>=7&&nb?' · <span class="ko">il y a '+d+' jours, pense à en refaire une</span>':'')+'</p>'}
+  else h+='<p><b>Dernière sauvegarde</b> : '+(nb?'<span class="ko">jamais faite alors que l’app contient des données</span>':'aucune (rien à sauvegarder pour l’instant)')+'</p>';
+  o.innerHTML=h;
+}
+
+async function prepare(){
+  say('Préparation en cours…');
+  if(!('caches' in window)){say('Cet appareil ou cette adresse ne permet pas la mémoire hors-ligne (il faut https ou une app installée).');return}
+  try{
+    const c=await caches.open('labotech-v1'),list=[location.href.split('#')[0],'manifest.webmanifest','icon-192.png'];let ok=0;
+    for(const u of list){try{const r=await fetch(u,{cache:'reload'});if(r&&r.ok){await c.put(u,r);ok++}}catch(e){}}
+    keepPage();
+    say(ok?ok+' fichier(s) gardé(s) en mémoire. Pour vérifier : active le mode avion puis rouvre l’app.':'Impossible de garder les fichiers : vérifie ta connexion et réessaie.');
+  }catch(e){say('Préparation impossible ici.')}
+  refresh();
+}
+async function update(){
+  if(!('serviceWorker' in navigator)){say('Mise à jour indisponible ici.');return}
+  try{const reg=await navigator.serviceWorker.getRegistration();
+    if(!reg){say('Le mode hors-ligne n’est pas encore installé : recharge la page en ligne.');return}
+    say('Recherche d’une nouvelle version…');await reg.update();
+    if(reg.waiting){reg.waiting.postMessage({t:'skip'});say('Nouvelle version trouvée, rechargement…');setTimeout(()=>location.reload(),900)}
+    else say('Tu as déjà la dernière version.');
+  }catch(e){say('Impossible de vérifier : es-tu connecté à internet ?')}
+}
+async function persist(){
+  try{if(navigator.storage&&navigator.storage.persist){const ok=await navigator.storage.persist();say(ok?'Stockage protégé : le navigateur n’effacera pas tes données automatiquement.':'Le navigateur a refusé. Installe l’app sur l’écran d’accueil puis réessaie.')}else say('Fonction indisponible ici.')}catch(e){say('Fonction indisponible ici.')}
+  refresh();
+}
+
+/* ---------- Sauvegarde et restauration ---------- */
+function collect(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(mine(k))d[k]=localStorage.getItem(k)}}catch(e){}return d}
+function backupFile(){
+  const d=collect(),n=Object.keys(d).length;
+  if(!n)return null;
+  const txt=JSON.stringify({app:'labotech',version:1,date:new Date().toISOString(),data:d});
+  return{n,txt,name:'labotech-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json'};
+}
+function markBackup(){try{localStorage.setItem(LB,new Date().toISOString())}catch(e){}}
+function exportFile(){
+  const f=backupFile();if(!f){say('Aucune donnée à sauvegarder pour l’instant.');return}
+  try{const b=new Blob([f.txt],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+    markBackup();say('Sauvegarde créée ('+f.n+' élément(s)). Copie le fichier sur une clé USB ou envoie-le par WhatsApp.');refresh()}catch(e){say('Téléchargement indisponible ici.')}
+}
+async function shareFile(){
+  const f=backupFile();if(!f){say('Aucune donnée à sauvegarder pour l’instant.');return}
+  try{const file=new File([f.txt],f.name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Labotech'});markBackup();say('Sauvegarde partagée.');refresh()}
+    else say('Le partage de fichier n’est pas disponible ici : utilise « Créer la sauvegarde ».')}catch(e){say('Partage annulé ou impossible.')}
+}
+function importFile(file){
+  if(!file)return;const fr=new FileReader();
+  fr.onload=()=>{try{
+    const j=JSON.parse(fr.result);
+    if(!j||j.app!=='labotech'||!j.data||typeof j.data!=='object')throw 0;
+    const keys=Object.keys(j.data).filter(k=>mine(k)&&typeof j.data[k]==='string'&&j.data[k].length<5000000);
+    if(!keys.length){say('Ce fichier ne contient aucune donnée à restaurer.');return}
+    const replace=$('hlR').value==='replace';
+    if(replace){let go=true;try{go=window.confirm('Remplacer toutes les données actuelles de l’app par celles du fichier ?')}catch(e){}if(!go){say('Restauration annulée.');return}
+      const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(mine(k))old.push(k)}old.forEach(k=>localStorage.removeItem(k))}
+    keys.forEach(k=>localStorage.setItem(k,j.data[k]));
+    say(keys.length+' élément(s) restauré(s). Recharge l’app pour tout afficher.');$('hlRl').hidden=false;refresh();
+  }catch(e){say('Fichier de sauvegarde non valide.')}};
+  fr.readAsText(file);
+}
+
+const GUIDE=[
+ ['Installer l’app sur le téléphone','Ouvre l’adresse de l’app dans Chrome, ouvre le menu du navigateur et choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Ensuite elle s’ouvre comme une application.'],
+ ['Installer l’app sur l’ordinateur','Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse, ou ouvre le menu et choisis « Installer ».'],
+ ['Vérifier que tout marche sans internet','1) Ouvre l’app en ligne et appuie sur « Préparer l’utilisation hors-ligne ». 2) Active le mode avion. 3) Ferme et rouvre l’app : elle doit s’ouvrir normalement.'],
+ ['Passer ses données sur un autre appareil','Crée la sauvegarde, copie le fichier (clé USB, WhatsApp, Bluetooth), puis sur l’autre appareil utilise « Restaurer une sauvegarde ».'],
+ ['Les données ne sont pas envoyées sur internet','Elles restent dans le navigateur de l’appareil : sans sauvegarde, elles disparaissent si on efface les données du navigateur ou si on change de téléphone.']];
+
+function build(){
+  root.dataset.ok=1;
+  root.innerHTML='<p class="sub">Utiliser Labotech sans internet, garder l’app à jour et sauvegarder ses données (carnet, réglages, progression) sur une clé USB ou par WhatsApp.</p>'
+  +card('État','<div id="hlS"><p class="m">Vérification…</p></div><div class="acts"><button type="button" class="p" data-h="prep">📴 Préparer l’utilisation hors-ligne</button><button type="button" data-h="upd">🔄 Chercher une mise à jour</button><button type="button" data-h="per">🛡 Protéger mes données</button></div><p class="m" id="hlM"></p>')
+  +card('Sauvegarde et restauration','<div class="acts"><button type="button" class="p" data-h="exp">💾 Créer la sauvegarde (fichier)</button><button type="button" data-h="shr">📤 Partager la sauvegarde</button></div><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><label>Restaurer <select id="hlR"><option value="merge">en ajoutant aux données actuelles</option><option value="replace">en remplaçant les données actuelles</option></select></label><input type="file" id="hlF" accept=".json,application/json" style="max-width:200px"></div><div class="acts" id="hlRl" hidden><button type="button" class="p" data-h="rl">↻ Recharger l’app</button></div><p class="m">La sauvegarde contient les données de l’app (carnet de réparateur, réglages, progression…). Garde le fichier à plusieurs endroits.</p>')
+  +card('Guide',GUIDE.map(e=>`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${e[0]}</b></summary><p>${e[1]}</p></details>`).join(''));
+  root.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b||!b.dataset.h)return;const k=b.dataset.h;
+    if(k==='prep')prepare();else if(k==='upd')update();else if(k==='per')persist();else if(k==='exp')exportFile();else if(k==='shr')shareFile();else if(k==='rl')location.reload()});
+  root.addEventListener('change',ev=>{if(ev.target.id==='hlF'){importFile(ev.target.files&&ev.target.files[0]);ev.target.value=''}});
+  addEventListener('online',refresh);addEventListener('offline',refresh);
+}
+
+const btn=document.createElement('button');btn.id='t36';btn.type='button';btn.textContent='📴 Hors-ligne';btn.onclick=()=>window.tab(35);tabs.appendChild(btn);
+window.tab=function(i){
+  if(i!==35){root.hidden=true;btn.className='';return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=35;k++){const b=$('t'+k);if(b)b.className=''}
+  btn.className='p';root.hidden=false;
+  $('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+  if(!root.dataset.ok)build();
+  refresh();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
 </body>
 </html>
