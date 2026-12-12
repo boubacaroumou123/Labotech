@@ -175,6 +175,7 @@ button,select,input[type=number]{padding:calc(12px*var(--s)) calc(10px*var(--s))
 #sd svg[aria-label="Schéma du montage"]{max-height:none!important}
 }
 </style>
+<style id="pcgrand">@media (min-width:900px){#rsch svg[aria-label="Schéma du montage"],#s2sch svg{max-height:none!important;min-height:420px}}</style>
 <style id="prt">@page{size:A4 portrait;margin:10mm}#fchp{display:none}@media print{body>*:not(#fchp){display:none!important}#fchp{display:block!important;padding:0;color:#000;background:#fff}body{background:#fff!important;padding:0!important;max-width:none!important;margin:0!important}}</style>
 <style id="lockcss">
 #lock{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:var(--bg);color:var(--ink)}
@@ -2174,9 +2175,9 @@ function fitBoard(){
     const de=document.documentElement,top=bw.getBoundingClientRect().top+(FSB?0:(window.scrollY||0)),
       left=bw.parentElement.getBoundingClientRect().left,
       T=Math.max(480,(FSB?innerWidth:de.clientWidth)-2*gap),
-      SW=side?Math.round(Math.min(560,Math.max(340,T*.3))):0,
+      SW=side?Math.round(Math.min(760,Math.max(360,T*.42))):0,
       W=T-(side?SW+gap:0),
-      H=Math.max(Math.round(innerHeight*.6),360,innerHeight-top-gap),
+      H=FSB?Math.max(Math.round(innerHeight*.6),360,innerHeight-top-gap):Math.max(900,Math.round(innerHeight*1.25)),
       k=Math.max(1.1,innerHeight/600)*sc;
     bw.style.width=T+'px';bw.style.marginLeft=(gap-left)+'px';
     svg.style.width=Math.round(W*BZ)+'px';svg.style.height=Math.round(H*BZ)+'px';bzw.style.width=W+'px';bzw.style.height=H+'px';
