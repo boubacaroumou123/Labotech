@@ -10438,5 +10438,677 @@ window.tab=function(i){
   try{window.scrollTo(0,0)}catch(e){}};
 })();
 </script>
+<script>
+/* Onglet Démarrage moteur : contacteur, marche avant/arrière, étoile-triangle (schéma de commande interactif) */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const st=document.createElement('style');
+st.textContent='@keyframes sdSpin{to{transform:rotate(360deg)}}.sdR{transform-box:fill-box;transform-origin:center;animation:sdSpin 1s linear infinite}'
++'.ldRow{display:flex;align-items:center;overflow-x:auto;padding:6px 0}.ldRail{font-weight:700;font-size:12px;padding:0 6px;color:var(--mute)}'
++'.ldE{border:2px solid var(--mute);border-radius:6px;padding:3px 6px;font-size:11px;text-align:center;min-width:58px;background:var(--panel);color:var(--ink);line-height:1.25}'
++'.ldE small{display:block;color:var(--mute);font-size:9px}.ldE.cl{border-color:var(--acc)}.ldE.on{background:var(--wire);border-color:var(--wire);color:#000}.ldE.on small{color:#000}'
++'.ldW{height:3px;width:12px;background:var(--mute);flex:none}.ldW.on{background:var(--wire)}'
++'.ldP{display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--mute);border-right:3px solid var(--mute);padding:2px 0}.ldP.on{border-color:var(--wire)}.ldPb{display:flex;align-items:center}'
++'.ldC{border:2px solid var(--mute);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;background:var(--panel);color:var(--ink)}.ldC.on{background:var(--wire);border-color:var(--wire);color:#000}';
+document.head.appendChild(st);
+const root=document.createElement('div');root.id='sdm';root.hidden=true;anchor.after(root);
+
+/* ---------- Schéma de commande simulé ---------- */
+const MODES={
+ d:{n:'Démarrage direct',rungs:[['KM1',['F2','S1',{p:[['S2'],['KM1']]}]]]},
+ r:{n:'Marche avant / arrière',rungs:[['KM1',['F2','S1',{p:[['S2'],['KM1']]},'KM2!']],['KM2',['F2','S1',{p:[['S3'],['KM2']]},'KM1!']]]},
+ s:{n:'Étoile-triangle',rungs:[['KM1',['F2','S1',{p:[['S2'],['KM1']]}]],['KT1',['KM1']],['KM2',['KM1','KT1o','KM3!']],['KM3',['KM1','KT1f','KM2!']]]}};
+let mode='d',pr={S1:false,S2:false,S3:false},trip=false,coil={KM1:false,KM2:false,KM3:false,KT1:false},done=false,tm=0,interlock=true,timer=null;
+
+function elClosed(t){
+  if(t==='S1')return !pr.S1;
+  if(t==='S2'||t==='S3')return !!pr[t];
+  if(t==='F2')return !trip;
+  if(t==='KT1o')return !done;
+  if(t==='KT1f')return done;
+  if(t.slice(-1)==='!'){if(!interlock)return true;return !coil[t.slice(0,-1)]}
+  return !!coil[t];
+}
+const serOk=L=>L.every(x=>typeof x==='string'?elClosed(x):x.p.some(b=>b.every(elClosed)));
+function solve(){
+  const M=MODES[mode];
+  for(let it=0;it<25;it++){
+    let ch=false;
+    if(!coil.KT1){done=false;tm=0}
+    M.rungs.forEach(r=>{const v=serOk(r[1]);if(coil[r[0]]!==v){coil[r[0]]=v;ch=true}});
+    if(!ch)break;
+  }
+}
+function tick(){
+  if(coil.KT1&&!done){tm+=0.1;if(tm>=num('sdT')-1e-9){tm=num('sdT');done=true}solve();render()}
+  else if(!coil.KT1&&timer){clearInterval(timer);timer=null}
+}
+function after(){solve();if(coil.KT1&&!done&&!timer)timer=setInterval(tick,100);render()}
+function pulse(k){pr[k]=true;after();setTimeout(()=>{pr[k]=false;after()},300)}
+function setMode(m){mode=m;coil={KM1:false,KM2:false,KM3:false,KT1:false};done=false;tm=0;trip=false;pr={S1:false,S2:false,S3:false};if(timer){clearInterval(timer);timer=null}
+  root.querySelectorAll('[data-m]').forEach(b=>{b.className=b.dataset.m===m?'p':''});$('sdLk').hidden=m==='d';after()}
+
+const LB={S1:['S1','arrêt · NF'],S2:['S2','marche · NO'],S3:['S3','marche arrière · NO'],F2:['F2','thermique · NF'],KT1o:['KT1','NF temporisé'],KT1f:['KT1','NO temporisé']};
+function lab(t){
+  if(t==='S2'&&mode==='r')return['S2','marche avant · NO'];
+  if(LB[t])return LB[t];
+  const m=t.match(/^(KM\d)(!?)$/);return[m[1],m[2]?'contact NF':'contact NO'];
+}
+function render(){
+  const M=MODES[mode];let h='';
+  M.rungs.forEach(r=>{
+    let run=true,s='<div class="ldRow"><span class="ldRail">L1</span>';
+    const wire=on=>'<span class="ldW'+(on?' on':'')+'"></span>';
+    s+=wire(true);
+    r[1].forEach(x=>{
+      if(typeof x==='string'){const c=elClosed(x),l=lab(x);s+='<div class="ldE '+(c?'cl':'')+(run&&c?' on':'')+'">'+l[0]+'<small>'+l[1]+'</small></div>';run=run&&c;s+=wire(run)}
+      else{
+        const bs=x.p.map(b=>{let rr=run,t='<div class="ldPb">';b.forEach(y=>{const c=elClosed(y),l=lab(y);t+='<div class="ldE '+(c?'cl':'')+(rr&&c?' on':'')+'">'+l[0]+'<small>'+l[1]+'</small></div>';rr=rr&&c});return{h:t+'</div>',ok:rr}});
+        const any=bs.some(b=>b.ok);s+='<div class="ldP'+(any?' on':'')+'">'+bs.map(b=>b.h).join('')+'</div>';run=run&&any;s+=wire(run)}
+    });
+    s+='<div class="ldC'+(coil[r[0]]?' on':'')+'">'+r[0]+'</div>'+wire(coil[r[0]])+'<span class="ldRail">N</span></div>';
+    h+=s;
+  });
+  $('sdL').innerHTML=h;
+  /* état du moteur */
+  const on=coil.KM1||coil.KM2||coil.KM3;let msg='',cls='m',spin=0,rev=false;
+  if(mode==='d'){if(coil.KM1){msg='KM1 est collé : le moteur est alimenté et tourne.';spin=0.4;cls='ok'}else msg='Le moteur est à l’arrêt.'}
+  else if(mode==='r'){
+    if(coil.KM1&&coil.KM2){msg='DANGER : KM1 et KM2 sont collés ensemble. Deux phases sont croisées sur le réseau : c’est un court-circuit, les fusibles fondent ou les contacts soudent.';cls='ko'}
+    else if(coil.KM1){msg='KM1 collé : le moteur tourne en sens avant.';spin=0.4;cls='ok'}
+    else if(coil.KM2){msg='KM2 collé : deux phases sont inversées, le moteur tourne en sens arrière.';spin=0.4;rev=true;cls='ok'}
+    else msg='Le moteur est à l’arrêt. Pour changer de sens, il faut d’abord appuyer sur S1.'}
+  else{
+    if(coil.KM2&&coil.KM3){msg='DANGER : KM2 (étoile) et KM3 (triangle) sont collés ensemble : court-circuit entre les trois phases.';cls='ko'}
+    else if(coil.KM1&&coil.KM2){msg='Couplage étoile : chaque enroulement reçoit U / √3 (environ 58 % de la tension). Le courant d’appel et le couple sont divisés par 3.';spin=1.2;cls='ok'}
+    else if(coil.KM1&&coil.KM3){msg='Couplage triangle : le moteur reçoit sa pleine tension, il donne toute sa puissance.';spin=0.4;cls='ok'}
+    else msg='Le moteur est à l’arrêt.'}
+  if(trip)msg='Le relais thermique F2 a déclenché : la commande est coupée. Cherche la cause de la surcharge avant de réarmer.';
+  if(mode==='s'&&coil.KT1)msg+=' Temporisation KT1 : '+nf(tm,1)+' / '+nf(num('sdT'),0)+' s.';
+  const rot=$('sdRot');
+  if(spin&&!trip&&cls!=='ko'){rot.style.animationPlayState='running';rot.style.animationDuration=spin+'s';rot.style.animationDirection=rev?'reverse':'normal'}else rot.style.animationPlayState='paused';
+  $('sdSt').innerHTML='<p class="'+cls+'">'+msg+'</p><p class="m">Bobines : '+['KM1','KM2','KM3','KT1'].filter(k=>MODES[mode].rungs.some(r=>r[0]===k)).map(k=>k+(coil[k]?' ●':' ○')).join(' · ')+'</p>';
+  $('sdBtn3').hidden=mode!=='r';$('sdTr').textContent=trip?'↻ Réarmer F2':'⚠ Simuler une surcharge (F2)';
+}
+
+/* ---------- Calculateur moteur triphasé ---------- */
+const FUS=[2,4,6,8,10,12,16,20,25,32,40,50,63,80,100,125,160,200,250];
+const SEC=[[1.5,15.5],[2.5,21],[4,28],[6,36],[10,50],[16,68],[25,89],[35,110]];
+function calc(){
+  const P=num('mcP'),U=num('mcU'),cs=num('mcC'),et=num('mcE'),o=$('mcO');
+  if(!(P>0&&U>0&&cs>0&&cs<=1&&et>0&&et<=1)){o.innerHTML='<p class="ko">Vérifie les valeurs (cos φ et rendement entre 0 et 1).</p>';return}
+  const I=P*1000/(Math.sqrt(3)*U*cs*et),F=FUS.find(x=>x>=I)||null,S=F?SEC.find(s=>s[1]>=F):null;
+  const pl=$('mcPl').value,lo=pl==='230'?230:400,hi=pl==='230'?400:690;
+  let cp,sd=false;
+  if(U===lo){cp='triangle';sd=true}else if(U===hi)cp='étoile';else cp=null;
+  let m='<p><b>Courant nominal</b> : <b>'+nf(I,1)+' A</b> · <b>Relais thermique</b> à régler sur environ <b>'+nf(I,1)+' A</b> (courant de la plaque signalétique)</p>';
+  m+='<p><b>Fusibles aM</b> : '+(F?'<b>'+F+' A</b>':'calibre plus grand que la liste, consulte un catalogue')+' · <b>Contacteur</b> (catégorie AC-3) : calibre d’au moins '+nf(I,1)+' A</p>';
+  m+='<p><b>Câble</b> (cuivre, trois conducteurs chargés, valeurs indicatives) : '+(S?'au moins <b>'+nf(S[0],1)+' mm²</b>':'section à calculer avec la norme')+'</p>';
+  m+='<p><b>Démarrage direct</b> : courant d’appel d’environ 5 à 8 fois le courant nominal, soit '+nf(I*5,0)+' à '+nf(I*8,0)+' A. <b>Étoile-triangle</b> : environ '+nf(I*5/3,0)+' à '+nf(I*8/3,0)+' A, mais le couple de démarrage est aussi divisé par 3.</p>';
+  m+=cp===null?'<p class="ko">⚠ La tension du réseau ne correspond à aucune des tensions de la plaque : ne branche pas ce moteur.</p>':sd?'<p class="ok">Sur ce réseau, le moteur fonctionne en <b>couplage triangle</b> : le démarrage étoile-triangle est possible (moteur à 6 bornes).</p>':'<p class="ko">Sur ce réseau, le moteur doit fonctionner en <b>étoile</b> : le démarrage étoile-triangle est impossible (il recevrait une tension trop faible ou trop forte). Utilise le démarrage direct ou un démarreur progressif.</p>';
+  m+='<p class="m">Le démarrage direct est en général réservé aux petits moteurs : la limite de puissance dépend du distributeur d’électricité, renseigne-toi. Vérifie toujours avec la plaque signalétique et la norme en vigueur.</p>';
+  o.innerHTML=m;
+}
+
+const PANNES=[
+ ['Le contacteur colle quand j’appuie, puis retombe dès que je lâche','L’auto-maintien ne fonctionne pas.','Vérifier le contact auxiliaire 13-14 du contacteur et son câblage en parallèle sur S2, et le serrage des bornes.'],
+ ['Le contacteur ne colle pas du tout','La bobine n’est pas alimentée.','Mesurer la tension sur la bobine (A1-A2). Chercher la coupure : relais thermique déclenché, bouton d’arrêt mal câblé, fusible de commande fondu, neutre non relié.'],
+ ['Le moteur ronronne et ne démarre pas','Il est alimenté sur deux phases seulement.','Couper, puis vérifier fusibles, contacts du contacteur et bornes. Un moteur qui ronronne chauffe très vite : ne pas insister.'],
+ ['Le relais thermique déclenche souvent','Surcharge, réglage trop bas ou démarrage trop long.','Comparer le courant mesuré à la plaque signalétique, vérifier le réglage, la charge mécanique (roulements, courroie) et les connexions.'],
+ ['Le moteur tourne dans le mauvais sens','Ordre des phases inversé.','Couper et consigner, puis inverser deux phases à l’arrivée du moteur (jamais la terre).'],
+ ['Le contacteur vibre ou bourdonne','Tension de bobine trop faible, bobine mal alimentée ou noyau encrassé.','Mesurer la tension sur la bobine, vérifier les connexions et nettoyer ou remplacer le contacteur.'],
+ ['Étoile-triangle : le moteur reste en étoile','La temporisation ou le contacteur triangle ne fonctionne pas.','Contrôler le temporisateur KT1, la bobine de KM3 et les contacts auxiliaires de verrouillage.'],
+ ['Les contacts du contacteur sont brûlés ou soudés','Courant trop fort, calibre trop faible ou démarrages trop fréquents.','Prendre un calibre supérieur, vérifier la charge, éviter les démarrages rapprochés.']];
+const CONS=['Séparer : ouvrir le sectionneur ou le disjoncteur qui alimente l’installation.','Condamner : cadenasser l’appareil ouvert et poser une étiquette avec ton nom.','Identifier : vérifier que tu es bien sur le bon départ et le bon moteur.','Vérifier l’absence de tension : avec un détecteur ou un voltmètre adapté, sur toutes les phases, après l’avoir testé sur une source connue.','Mettre à la terre et en court-circuit si le risque de retour de tension existe (groupe électrogène, installation voisine).'];
+
+function build(){
+  root.dataset.ok=1;
+  root.innerHTML='<p class="sub">Contacteur et démarrage des moteurs : manipule le schéma de commande (appuie sur les boutons, déclenche le relais thermique) et vois quand les bobines et le moteur s’activent.</p>'
+  +card('1. Schéma de commande interactif','<div class="acts" style="margin-bottom:8px"><button type="button" data-m="d">Démarrage direct</button><button type="button" data-m="r">Marche avant / arrière</button><button type="button" data-m="s">Étoile-triangle</button></div>'
+   +'<div id="sdL"></div>'
+   +'<div class="acts"><button type="button" class="p" data-b="S2">▶ S2 Marche</button><button type="button" id="sdBtn3" data-b="S3" hidden>◀ S3 Marche arrière</button><button type="button" data-b="S1">■ S1 Arrêt</button><button type="button" id="sdTr" data-b="F2">⚠ Simuler une surcharge (F2)</button></div>'
+   +'<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px"><label id="sdLk"><input type="checkbox" id="sdLkc" checked> Verrouillage (contacts NF croisés)</label><label>Délai de la temporisation KT1 (s) <input type="number" id="sdT" value="4" min="1" max="10" step="1" style="width:60px"></label></div>'
+   +'<div style="display:flex;gap:12px;align-items:center;margin-top:8px"><svg viewBox="0 0 120 120" style="width:90px;flex:none" role="img" aria-label="Moteur"><circle cx="60" cy="60" r="52" fill="var(--panel)" stroke="var(--mute)" stroke-width="3"/><g class="sdR" id="sdRot" style="animation-play-state:paused"><line x1="60" y1="14" x2="60" y2="106" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/><line x1="14" y1="60" x2="106" y2="60" stroke="var(--wire)" stroke-width="6" stroke-linecap="round"/></g><circle cx="60" cy="60" r="8" fill="var(--ink)"/></svg><div id="sdSt"></div></div>'
+   +'<p class="m">Chaque ligne est un circuit de commande entre la phase (L1) et le neutre (N). Le trait orange montre où le courant passe. Retire le verrouillage pour voir pourquoi il est indispensable.</p>')
+  +card('2. Calcul pour un moteur triphasé','<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><label>Puissance (kW) <input type="number" id="mcP" value="5.5" min="0" step="any" style="width:76px"></label><label>Tension du réseau (V) <select id="mcU"><option value="400">400</option><option value="230">230</option></select></label><label>cos φ <input type="number" id="mcC" value="0.85" min="0" max="1" step="0.01" style="width:70px"></label><label>Rendement <input type="number" id="mcE" value="0.87" min="0" max="1" step="0.01" style="width:70px"></label><label>Plaque du moteur <select id="mcPl"><option value="230">230 / 400 V</option><option value="400">400 / 690 V</option></select></label></div><div id="mcO"></div>')
+  +card('3. Pannes fréquentes',PANNES.map(e=>`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${e[0]}</b></summary><p class="ko">Cause probable : ${e[1]}</p><p class="ok">Vérifier : ${e[2]}</p></details>`).join(''))
+  +card('4. Sécurité : consignation avant toute intervention','<ol>'+CONS.map(c=>'<li>'+c+'</li>').join('')+'</ol><p class="m">Ne jamais intervenir sous tension si tu n’es pas habilité, et toujours avec les protections adaptées.</p>');
+  root.addEventListener('click',ev=>{
+    const b=ev.target.closest&&ev.target.closest('button');if(!b)return;
+    if(b.dataset.m)setMode(b.dataset.m);
+    else if(b.dataset.b==='F2'){trip=!trip;after()}
+    else if(b.dataset.b)pulse(b.dataset.b);
+  });
+  root.addEventListener('change',ev=>{const t=ev.target;if(t.id==='sdLkc'){interlock=t.checked;after()}else if(t.id&&t.id.indexOf('mc')===0)calc();else if(t.id==='sdT')render()});
+  root.addEventListener('input',ev=>{const t=ev.target;if(t.id&&t.id.indexOf('mc')===0)calc()});
+  setMode('d');calc();
+}
+
+const btn=document.createElement('button');btn.id='t37';btn.type='button';btn.textContent='🔧 Démarrage moteur';btn.onclick=()=>window.tab(36);tabs.appendChild(btn);
+window.tab=function(i){
+  if(i!==36){root.hidden=true;btn.className='';return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=36;k++){const b=$('t'+k);if(b)b.className=''}
+  btn.className='p';root.hidden=false;
+  $('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+  if(!root.dataset.ok)build();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglet Stock : stock de composants, alerte de rupture, liste d'achats */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?0:d});
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='labotech_stock_v1';
+const CATS=['Résistance','Condensateur','Semi-conducteur','Circuit intégré','Connectique','Consommable','Autre'];
+const PRESETS=[['Résistance 1 kΩ','Résistance'],['Résistance 10 kΩ','Résistance'],['Résistance 220 Ω','Résistance'],['Condensateur 100 µF','Condensateur'],['Condensateur 1000 µF','Condensateur'],['Diode 1N4007','Semi-conducteur'],['LED rouge 5 mm','Semi-conducteur'],['Transistor 2N2222','Semi-conducteur'],['Transistor BC547','Semi-conducteur'],['NE555','Circuit intégré'],['LM7805','Circuit intégré'],['Fil de soudure','Consommable'],['Fusible 5 A','Consommable'],['Bornier à vis','Connectique']];
+let items=[];
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[]}catch(e){items=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const st=document.createElement('style');
+st.textContent='.stRow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}.stRow:last-child{border-bottom:0}'
++'.stInf{flex:1 1 auto;min-width:0}.stInf b{display:block;overflow-wrap:anywhere}.stInf small{color:var(--mute)}'
++'.stQ{display:flex;align-items:center;gap:4px;flex:none}.stQ button{padding:6px 10px}.stQ input{width:54px;text-align:center;padding:6px 2px}'
++'.stTag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}.stTag.ko{background:var(--bad);color:#fff}'
++'.stF{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.stF label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}'
++'.stF input[type=text],.stF select{width:100%}';
+document.head.appendChild(st);
+const root=document.createElement('div');root.id='stm';root.hidden=true;anchor.after(root);
+
+const buyQty=i=>Math.max((+i.m||0)*2-i.q,1);
+const low=i=>i.q<=(+i.m||0);
+
+function render(){
+  const q=($('stS')?$('stS').value:'').trim().toLowerCase(),cat=$('stC')?$('stC').value:'';
+  const list=items.filter(i=>(!cat||i.c===cat)&&(!q||i.n.toLowerCase().indexOf(q)>=0)).sort((a,b)=>(low(b)-low(a))||a.n.localeCompare(b.n,'fr'));
+  const alerts=items.filter(low).length,val=items.reduce((s,i)=>s+i.q*(+i.p||0),0);
+  $('stSum').innerHTML='<p><b>'+items.length+'</b> référence'+(items.length>1?'s':'')+' · <span class="'+(alerts?'ko':'ok')+'"><b>'+alerts+'</b> en alerte</span> · valeur du stock : <b>'+nf(val)+' GNF</b></p>';
+  $('stL').innerHTML=list.length?list.map(i=>{
+    const tag=i.q===0?'<span class="stTag ko">Rupture</span>':low(i)?'<span class="stTag ko">Stock bas</span>':'';
+    return '<div class="stRow"><div class="stInf"><b>'+esc(i.n)+tag+'</b><small>'+esc(i.c)+' · minimum '+nf(i.m)+(i.p?' · '+nf(i.p)+' GNF':'')+'</small></div>'
+    +'<div class="stQ"><button type="button" data-a="-" data-id="'+i.id+'" aria-label="Retirer un">−</button><input type="number" inputmode="numeric" min="0" step="1" value="'+i.q+'" data-q="'+i.id+'" aria-label="Quantité"><button type="button" data-a="+" data-id="'+i.id+'" aria-label="Ajouter un">+</button>'
+    +'<button type="button" data-a="x" data-id="'+i.id+'" aria-label="Supprimer">🗑</button></div></div>';
+  }).join(''):'<p class="m">'+(items.length?'Aucun composant ne correspond à la recherche.':'Le stock est vide. Ajoute un composant ou les composants courants.')+'</p>';
+  const buy=items.filter(low);
+  if(!buy.length){$('stB').innerHTML='<p class="ok">Rien à racheter : tout le stock est au-dessus du minimum.</p>';return}
+  const tot=buy.reduce((s,i)=>s+buyQty(i)*(+i.p||0),0);
+  $('stB').innerHTML='<table><tr><th>Composant</th><th>À acheter</th><th>Coût</th></tr>'+buy.map(i=>'<tr><td>'+esc(i.n)+'</td><td>'+nf(buyQty(i))+'</td><td>'+(i.p?nf(buyQty(i)*i.p)+' GNF':'—')+'</td></tr>').join('')
+  +'</table><p><b>Total estimé : '+nf(tot)+' GNF</b></p><p class="m">Quantité à acheter = de quoi remonter jusqu’à deux fois le minimum.</p>'
+  +'<div class="acts"><button type="button" class="p" data-a="wa">Envoyer par WhatsApp</button><button type="button" data-a="cp">Copier la liste</button></div>';
+}
+function listText(){
+  const buy=items.filter(low);
+  let t='Liste d’achats – Labotech\n'+buy.map(i=>'- '+buyQty(i)+' × '+i.n+(i.p?' (≈ '+nf(buyQty(i)*i.p)+' GNF)':'')).join('\n');
+  const tot=buy.reduce((s,i)=>s+buyQty(i)*(+i.p||0),0);
+  return t+(tot?'\nTotal estimé : '+nf(tot)+' GNF':'');
+}
+function add(){
+  const n=$('stN').value.trim();if(!n){$('stN').focus();return}
+  const q=Math.max(0,parseInt($('stQ').value,10)||0),m=Math.max(0,parseInt($('stM').value,10)||0),p=Math.max(0,parseFloat(String($('stP').value).replace(',','.'))||0);
+  const ex=items.find(i=>i.n.toLowerCase()===n.toLowerCase());
+  if(ex){ex.q+=q;ex.m=m||ex.m;if(p)ex.p=p}else items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),n,c:$('stCat').value,q,m,p});
+  save();$('stN').value='';$('stQ').value='0';$('stP').value='';render();
+}
+function build(){
+  root.dataset.ok=1;
+  root.innerHTML='<p class="sub">Stock de composants : note ce que tu as, vois ce qui manque et prépare la liste d’achats. Les données restent sur ce téléphone.</p>'
+  +card('1. Ajouter un composant','<div class="stF"><label style="flex:1 1 100%">Nom<input type="text" id="stN" placeholder="Ex. Résistance 4,7 kΩ"></label>'
+   +'<label style="flex:1 1 45%">Catégorie<select id="stCat">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select></label>'
+   +'<label style="flex:1 1 20%">Quantité<input type="number" id="stQ" value="0" min="0" step="1" style="width:100%"></label>'
+   +'<label style="flex:1 1 20%">Minimum<input type="number" id="stM" value="5" min="0" step="1" style="width:100%"></label>'
+   +'<label style="flex:1 1 45%">Prix unitaire (GNF)<input type="number" id="stP" min="0" step="any" placeholder="facultatif" style="width:100%"></label></div>'
+   +'<div class="acts"><button type="button" class="p" data-a="add">+ Ajouter au stock</button><button type="button" data-a="pre">Ajouter les composants courants</button></div>'
+   +'<p class="m">Si le nom existe déjà, la quantité est ajoutée à l’existant.</p>')
+  +card('2. Mon stock','<div class="stF"><label style="flex:1 1 55%">Recherche<input type="text" id="stS" placeholder="Nom du composant"></label><label style="flex:1 1 35%">Catégorie<select id="stC"><option value="">Toutes</option>'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select></label></div><div id="stSum"></div><div id="stL"></div>')
+  +card('3. Liste d’achats (alerte de rupture)','<div id="stB"></div>');
+  root.addEventListener('click',ev=>{
+    const b=ev.target.closest&&ev.target.closest('button');if(!b||!b.dataset.a)return;
+    const a=b.dataset.a,it=items.find(i=>i.id===b.dataset.id);
+    if(a==='add')return add();
+    if(a==='pre'){PRESETS.forEach(p=>{if(!items.some(i=>i.n.toLowerCase()===p[0].toLowerCase()))items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:p[0],c:p[1],q:0,m:5,p:0})});save();return render()}
+    if(a==='+'&&it){it.q++;save();return render()}
+    if(a==='-'&&it){it.q=Math.max(0,it.q-1);save();return render()}
+    if(a==='x'&&it){if(confirm('Supprimer « '+it.n+' » du stock ?')){items=items.filter(i=>i!==it);save();render()}return}
+    if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(listText()),'_blank');return}
+    if(a==='cp'){const t=listText();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{b.textContent='Copié ✓'},()=>{b.textContent='Copie impossible'});else b.textContent='Copie impossible'}
+  });
+  root.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.q){const it=items.find(i=>i.id===t.dataset.q);if(it){it.q=Math.max(0,parseInt(t.value,10)||0);save();render()}}else if(t.id==='stC')render()});
+  root.addEventListener('input',ev=>{if(ev.target.id==='stS')render()});
+  root.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='stN')add()});
+  render();
+}
+
+const btn=document.createElement('button');btn.id='t38';btn.type='button';btn.textContent='📦 Stock';btn.onclick=()=>window.tab(37);tabs.appendChild(btn);
+window.tab=function(i){
+  if(i!==37){root.hidden=true;btn.className='';return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=37;k++){const b=$('t'+k);if(b)b.className=''}
+  btn.className='p';root.hidden=false;
+  $('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+  if(!root.dataset.ok)build();else render();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglets : Kit solaire, Transformateur et redressement, Triphasé */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('stm')||$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?1:d});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=document.createElement('style');
+st.textContent='.k3F{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:6px 0}.k3F label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}.k3F input,.k3F select{width:92px}'
++'.k3R{display:flex;gap:4px;align-items:center;margin:4px 0}.k3R input[type=text]{flex:1 1 auto;min-width:0;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}.k3R input[type=number]{width:62px;padding:8px 4px}'
++'.k3S{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:var(--board);margin:6px 0}';
+document.head.appendChild(st);
+
+/* ---------- 1. Kit solaire ---------- */
+function buildSol(r){
+  let rows=[['Lampe LED',10,4,5],['Téléviseur',60,1,5],['Ventilateur',50,1,6],['Chargeur de téléphone',10,2,3]].map(x=>({n:x[0],w:x[1],q:x[2],h:x[3]}));
+  r.innerHTML='<p class="sub">Dimensionne un kit solaire : liste tes appareils, l’appli donne les panneaux, les batteries, le régulateur et l’onduleur.</p>'
+  +card('1. Mes appareils','<div id="soR"></div><div class="acts"><button type="button" data-a="add">+ Ajouter un appareil</button></div><p class="m">Colonnes : nom, puissance (W), quantité, heures par jour.</p>')
+  +card('2. Réglages','<div class="k3F"><label>Heures de soleil par jour<input type="number" id="soS" value="5" min="1" max="8" step="0.5"></label>'
+   +'<label>Jours d’autonomie<input type="number" id="soA" value="1" min="0.5" max="5" step="0.5"></label>'
+   +'<label>Tension du système<select id="soV"><option>12</option><option>24</option><option>48</option></select></label>'
+   +'<label>Batterie<select id="soD"><option value="0.5">Plomb (50 % utilisable)</option><option value="0.8">Lithium (80 % utilisable)</option></select></label>'
+   +'<label>Panneau (Wc)<input type="number" id="soP" value="200" min="50" step="10"></label></div>')
+  +card('3. Résultat','<div id="soO"></div>');
+  function list(){
+    $('soR').innerHTML=rows.map((x,i)=>'<div class="k3R"><input type="text" value="'+esc(x.n)+'" data-i="'+i+'" data-k="n" aria-label="Nom"><input type="number" value="'+x.w+'" min="0" data-i="'+i+'" data-k="w" aria-label="Watts"><input type="number" value="'+x.q+'" min="0" data-i="'+i+'" data-k="q" aria-label="Quantité"><input type="number" value="'+x.h+'" min="0" max="24" step="0.5" data-i="'+i+'" data-k="h" aria-label="Heures"><button type="button" data-a="del" data-i="'+i+'" aria-label="Supprimer">🗑</button></div>').join('');
+  }
+  function calc(){
+    const S=num('soS'),A=num('soA'),V=num('soV'),D=num('soD'),Pw=num('soP');
+    const E=rows.reduce((s,x)=>s+x.w*x.q*x.h,0),Pm=rows.reduce((s,x)=>s+x.w*x.q,0);
+    if(!(S>0&&A>0&&Pw>0)||E<=0){$('soO').innerHTML='<p class="ko">Ajoute au moins un appareil avec une puissance et des heures.</p>';return}
+    const Wc=E/(S*0.75),n=Math.ceil(Wc/Pw),Ah=E*A/(V*D*0.9),nb=Math.ceil(Ah/100)*(V/12),reg=Math.ceil(n*Pw/V*1.25),inv=Math.ceil(Pm*1.3/100)*100;
+    let m='<p><b>Consommation</b> : <b>'+nf(E,0)+' Wh</b> par jour · puissance maximale : <b>'+nf(Pm,0)+' W</b></p>'
+    +'<p><b>Panneaux</b> : '+nf(Wc,0)+' Wc nécessaires, soit <b>'+n+' panneau'+(n>1?'x':'')+' de '+Pw+' Wc</b></p>'
+    +'<p><b>Batterie</b> : <b>'+nf(Ah,0)+' Ah</b> sous '+V+' V, soit environ <b>'+nb+' batterie'+(nb>1?'s':'')+' 12 V 100 Ah</b>'+(V>12?' (montées par '+(V/12)+' en série)':'')+'</p>'
+    +'<p><b>Régulateur</b> : au moins <b>'+reg+' A</b> sous '+V+' V (MPPT de préférence)</p>'
+    +'<p><b>Onduleur</b> : au moins <b>'+nf(inv,0)+' W</b> (puissance maximale + 30 %)</p>';
+    if(inv>1000&&V===12)m+='<p class="ko">⚠ Au-dessus de 1 000 W, passe en 24 V : sous 12 V, les courants deviennent trop forts pour les câbles.</p>';
+    m+='<p class="m">Calcul avec 75 % de rendement du système et 90 % de rendement de la batterie. Valeurs indicatives : confirme avec les fiches des matériels.</p>';
+    $('soO').innerHTML=m;
+  }
+  r.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b)return;
+    if(b.dataset.a==='add'){rows.push({n:'Appareil',w:20,q:1,h:4});list();calc()}
+    else if(b.dataset.a==='del'){rows.splice(+b.dataset.i,1);list();calc()}});
+  r.addEventListener('input',ev=>{const t=ev.target;
+    if(t.dataset&&t.dataset.k){const x=rows[+t.dataset.i];if(x)x[t.dataset.k]=t.dataset.k==='n'?t.value:(parseFloat(t.value)||0)}
+    calc()});
+  r.addEventListener('change',calc);
+  list();calc();
+}
+
+/* ---------- 2. Transformateur et redressement ---------- */
+function buildTr(r){
+  r.innerHTML='<p class="sub">Transformateur, pont de diodes et condensateur de filtrage : change les valeurs et regarde la tension redressée comme sur un oscilloscope.</p>'
+  +card('1. Montage','<div class="k3F"><label>Tension primaire (V)<input type="number" id="trP" value="220" min="1"></label>'
+   +'<label>Tension secondaire (V)<input type="number" id="trS" value="12" min="1" step="any"></label>'
+   +'<label>Fréquence (Hz)<input type="number" id="trF" value="50" min="1"></label>'
+   +'<label>Redressement<select id="trT"><option value="b">Pont de diodes (double alternance)</option><option value="h">Une diode (simple alternance)</option></select></label>'
+   +'<label>Condensateur (µF)<input type="number" id="trC" value="2200" min="0" step="any"></label>'
+   +'<label>Courant de charge (mA)<input type="number" id="trI" value="500" min="1" step="any"></label></div>')
+  +card('2. Oscillogramme','<svg id="trW" class="k3S" viewBox="0 0 320 150" role="img" aria-label="Tension redressée et filtrée"></svg><p class="m">Trait pointillé : tension après les diodes, avant le condensateur. Trait plein orange : tension filtrée aux bornes de la charge.</p>')
+  +card('3. Résultats','<div id="trO"></div>');
+  function calc(){
+    const V1=num('trP'),V2=num('trS'),f=num('trF'),C=num('trC')/1e6,I=num('trI')/1000,br=$('trT').value==='b';
+    if(!(V1>0&&V2>0&&f>0&&I>0&&C>=0)){$('trO').innerHTML='<p class="ko">Vérifie les valeurs : elles doivent être positives.</p>';return}
+    const drop=br?1.4:0.7,Vpk=V2*Math.SQRT2-drop,fr=br?2*f:f;
+    if(Vpk<=0){$('trO').innerHTML='<p class="ko">La tension secondaire est trop faible pour passer les diodes.</p>';return}
+    const dV=C>0?I/(fr*C):Vpk,Vmin=Math.max(Vpk-dV,0),Vdc=C>0?Math.max(Vpk-dV/2,0):Vpk*(br?0.637:0.318),Cadv=I/(fr*0.1*Vpk)*1e6;
+    const Ip=Vdc*I/(V1*0.9);
+    let m='<p><b>Rapport de transformation</b> : '+nf(V2/V1,3)+' (le secondaire donne '+nf(V2,1)+' V efficaces)</p>'
+    +'<p><b>Tension de crête</b> après '+(br?'deux diodes (−1,4 V)':'la diode (−0,7 V)')+' : <b>'+nf(Vpk,1)+' V</b></p>'
+    +'<p><b>Tension continue</b> d’environ <b>'+nf(Vdc,1)+' V</b>'+(C>0?' · ondulation de <b>'+nf(Math.min(dV,Vpk),2)+' V</b> crête à crête ('+nf(Math.min(dV,Vpk)/Math.max(Vdc,0.01)*100,0)+' %)':'')+'</p>'
+    +'<p><b>Fréquence d’ondulation</b> : '+nf(fr,0)+' Hz · <b>Courant au primaire</b> : environ '+nf(Ip*1000,0)+' mA</p>'
+    +'<p><b>Tension du condensateur</b> : choisis au moins '+nf(Vpk*1.3,0)+' V (marge de 30 %).</p>';
+    if(C>0&&dV>0.3*Vpk)m+='<p class="ko">⚠ Ondulation importante. Pour environ 10 % d’ondulation, prends au moins '+nf(Cadv,0)+' µF.</p>';
+    else if(C>0)m+='<p class="ok">Ondulation correcte pour une alimentation simple.</p>';
+    else m+='<p class="ko">Sans condensateur, la tension est très ondulée : ajoute un condensateur de filtrage.</p>';
+    m+='<p class="m">Pour une tension fixe et propre, ajoute un régulateur (Zener ou LM78xx) après le condensateur.</p>';
+    $('trO').innerHTML=m;
+    const W=320,H=150,pad=10,T=1/f,N=900,steps=N*5,dt=T*3/N;let vc=0,pts=[],pin=[];
+    // on simule 3 périodes de mise en régime, puis on trace 3 périodes
+    for(let k=0;k<steps;k++){const t=k*dt;let s=Math.sin(2*Math.PI*f*t);const vin=br?Math.abs(s)*Vpk:Math.max(s,0)*Vpk;
+      if(C>0){if(vin>vc)vc=vin;else vc=Math.max(vc-I/C*dt,0)}else vc=vin;
+      if(k>=steps-N){const x=pad+(k-(steps-N))/N*(W-2*pad);pin.push([x,vin]);pts.push([x,vc])}}
+    const ymax=Vpk*1.1,y=v=>H-pad-v/ymax*(H-2*pad),line=(a,c,d)=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+(d?1.5:2.5)+'"'+(d?' stroke-dasharray="4 3"':'')+' points="'+a.map(p=>nf(p[0],1).replace(',','.')+','+nf(y(p[1]),1).replace(',','.')).join(' ')+'"/>';
+    $('trW').innerHTML='<line x1="'+pad+'" y1="'+y(0)+'" x2="'+(W-pad)+'" y2="'+y(0)+'" stroke="var(--mute)"/>'+line(pin,'var(--acc)',1)+line(pts,'var(--wire)',0)
+      +'<text x="'+(pad+2)+'" y="14" font-size="10" fill="var(--mute)">'+nf(Vpk,1)+' V</text>';
+  }
+  r.addEventListener('input',calc);r.addEventListener('change',calc);calc();
+}
+
+/* ---------- 3. Triphasé ---------- */
+function buildTri(r){
+  r.innerHTML='<p class="sub">Réseau triphasé : vois les trois tensions déphasées de 120°, l’effet de l’ordre des phases et le courant qui circule dans le neutre quand les phases sont déséquilibrées.</p>'
+  +card('1. Réseau','<div class="k3F"><label>Tension phase-neutre (V)<input type="number" id="tfV" value="230" min="1"></label>'
+   +'<label>Fréquence (Hz)<input type="number" id="tfF" value="50" min="1"></label>'
+   +'<label>Ordre des phases<select id="tfO"><option value="d">Direct (L1, L2, L3)</option><option value="i">Inverse (L2 et L3 permutées)</option></select></label></div>'
+   +'<svg id="tfW" class="k3S" viewBox="0 0 320 150" role="img" aria-label="Trois tensions déphasées de 120 degrés"></svg><div id="tfA"></div>')
+  +card('2. Courants et neutre','<div class="k3F"><label>Courant L1 (A)<input type="number" id="tfI1" value="10" min="0" step="any"></label><label>Courant L2 (A)<input type="number" id="tfI2" value="10" min="0" step="any"></label><label>Courant L3 (A)<input type="number" id="tfI3" value="10" min="0" step="any"></label></div><div id="tfN"></div>');
+  function calc(){
+    const V=num('tfV'),f=num('tfF'),inv=$('tfO').value==='i';
+    if(!(V>0&&f>0)){$('tfA').innerHTML='<p class="ko">Vérifie la tension et la fréquence.</p>';return}
+    const sg=inv?1:-1,ang=[0,sg*2*Math.PI/3,sg*4*Math.PI/3],col=['#e00000','var(--acc)','var(--wire)'],W=320,H=150,pad=10,Vp=V*Math.SQRT2,N=300;
+    let svg='<line x1="'+pad+'" y1="'+H/2+'" x2="'+(W-pad)+'" y2="'+H/2+'" stroke="var(--mute)"/>';
+    ang.forEach((a,k)=>{let p=[];for(let i=0;i<=N;i++){const th=i/N*4*Math.PI,x=pad+i/N*(W-2*pad),y=H/2-Math.sin(th+a)/1*(H/2-pad);p.push(x.toFixed(1)+','+y.toFixed(1))}
+      svg+='<polyline fill="none" stroke="'+col[k]+'" stroke-width="2" points="'+p.join(' ')+'"/>'});
+    svg+='<text x="12" y="14" font-size="10" fill="#e00000">L1</text><text x="30" y="14" font-size="10" fill="var(--acc)">L2</text><text x="48" y="14" font-size="10" fill="var(--wire)">L3</text><text x="'+(W-60)+'" y="14" font-size="10" fill="var(--mute)">'+nf(Vp,0)+' V crête</text>';
+    $('tfW').innerHTML=svg;
+    $('tfA').innerHTML='<p><b>Tension entre phases</b> : '+nf(V*Math.sqrt(3),0)+' V (phase-neutre × √3) · <b>Période</b> : '+nf(1000/f,0)+' ms, chaque phase en retard de '+nf(1000/f/3,1)+' ms sur la précédente</p>'
+    +(inv?'<p class="ko">Ordre inverse : un moteur triphasé tourne à l’envers. Pour changer son sens, on permute deux phases (jamais la terre).</p>':'<p class="ok">Ordre direct : un moteur raccordé L1-L2-L3 aux bornes U-V-W tourne dans son sens normal.</p>');
+    const I=[num('tfI1'),num('tfI2'),num('tfI3')];
+    if(I.some(x=>!(x>=0))){$('tfN').innerHTML='<p class="ko">Entre des courants positifs.</p>';return}
+    let re=0,im=0;I.forEach((c,k)=>{re+=c*Math.cos(ang[k]);im+=c*Math.sin(ang[k])});
+    const In=Math.hypot(re,im),mo=(I[0]+I[1]+I[2])/3,des=mo>0?(Math.max(...I)-mo)/mo*100:0,eq=Math.abs(I[0]-I[1])<1e-9&&Math.abs(I[1]-I[2])<1e-9;
+    $('tfN').innerHTML='<p><b>Courant dans le neutre</b> : <b>'+nf(In,1)+' A</b> · <b>Déséquilibre</b> : '+nf(des,0)+' %</p>'
+    +(eq?'<p class="ok">Charge équilibrée : les trois courants s’annulent, le neutre ne transporte rien.</p>':In>Math.max(...I)*0.5?'<p class="ko">⚠ Fort déséquilibre : le neutre est très chargé. Vérifie sa section et répartis mieux les charges.</p>':'<p class="m">Déséquilibre modéré : le neutre transporte la différence entre les phases.</p>')
+    +'<p class="m">Essaie de mettre L2 et L3 à 0 A : le neutre reprend tout le courant de L1. Si le neutre est coupé sur un réseau déséquilibré, les tensions sur les phases deviennent anormales : c’est dangereux pour les appareils.</p>';
+  }
+  r.addEventListener('input',calc);r.addEventListener('change',calc);calc();
+}
+
+const defs=[[38,'t39','☀️ Kit solaire',buildSol],[39,'t40','🔌 Transformateur',buildTr],[40,'t41','⚡ Triphasé',buildTri]].map(x=>({i:x[0],bid:x[1],label:x[2],build:x[3]}));
+let at=anchor;
+defs.forEach(d=>{const r=document.createElement('div');r.hidden=true;at.after(r);at=r;d.root=r;
+  const b=document.createElement('button');b.id=d.bid;b.type='button';b.textContent=d.label;b.onclick=()=>window.tab(d.i);tabs.appendChild(b);d.btn=b});
+window.tab=function(i){
+  const d=defs.find(x=>x.i===i);
+  defs.forEach(x=>{if(x!==d){x.root.hidden=true;x.btn.className=''}});
+  if(!d)return prev.apply(this,arguments);
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=41;k++){const b=$('t'+k);if(b)b.className=''}
+  d.btn.className='p';d.root.hidden=false;
+  $('tml').textContent=d.label;try{tmC()}catch(e){}
+  if(!d.root.dataset.ok){d.root.dataset.ok=1;d.build(d.root)}
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglet Fresnel : construction du diagramme de Fresnel (RL, RC, RLC en série ou en parallèle) */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('stm')||$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const fx=x=>(+x).toFixed(1);
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const st=document.createElement('style');
+st.textContent='.frF{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:6px 0}.frF label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}.frF input,.frF select{width:92px}'
++'.frS{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:var(--board);margin:6px 0}';
+document.head.appendChild(st);
+const root=document.createElement('div');root.id='frm';root.hidden=true;anchor.after(root);
+let step=1,maxStep=1;
+
+function arrow(x1,y1,x2,y2,col,w,lab,dx,dy){
+  const a=Math.atan2(y2-y1,x2-x1),h=9,b=Math.PI/7;
+  let s='<line x1="'+fx(x1)+'" y1="'+fx(y1)+'" x2="'+fx(x2)+'" y2="'+fx(y2)+'" stroke="'+col+'" stroke-width="'+w+'"/>'
+  +'<polygon fill="'+col+'" points="'+fx(x2)+','+fx(y2)+' '+fx(x2-h*Math.cos(a-b))+','+fx(y2-h*Math.sin(a-b))+' '+fx(x2-h*Math.cos(a+b))+','+fx(y2-h*Math.sin(a+b))+'"/>';
+  if(lab)s+='<text x="'+fx((x1+x2)/2+dx)+'" y="'+fx((y1+y2)/2+dy)+'" font-size="12" font-weight="700" fill="'+col+'" text-anchor="middle">'+lab+'</text>';
+  return s;
+}
+function niceStep(mx){const c=[];for(let e=-3;e<=4;e++)[1,2,5].forEach(m=>c.push(m*Math.pow(10,e)));return c.find(s=>mx/s<=8)||c[c.length-1]}
+
+function calc(){
+  const par=$('frM').value==='p',k=$('frK').value,R=num('frR'),L=num('frL')/1000,C=num('frC')/1e6,f=num('frF'),U=num('frU');
+  const hasL=k!=='RC',hasC=k!=='RL',o=$('frO');
+  if(!(R>0&&f>0&&U>0&&(!hasL||L>0)&&(!hasC||C>0))){o.innerHTML='<p class="ko">Vérifie les valeurs : elles doivent être strictement positives.</p>';$('frW').innerHTML='';$('frT').innerHTML='';return}
+  const w=2*Math.PI*f,XL=hasL?w*L:0,XC=hasC?1/(w*C):0,un=par?'A':'V',lab=par?['I_R','I_L','I_C']:['U_R','U_L','U_C'];
+  let el=[];
+  if(!par){const Z=Math.hypot(R,XL-XC),I=U/Z;
+    el.push({n:lab[0],v:[R*I,0],c:'#e00000',t:'Trace le vecteur courant I, horizontal : c’est la référence (même courant dans tous les éléments). U_R = R·I = '+nf(R*I)+' V, dans la même direction que I (en phase).'});
+    if(hasL)el.push({n:lab[1],v:[0,XL*I],c:'var(--acc)',t:'U_L = L·ω·I = '+nf(XL*I)+' V est en avance de 90° sur I : trace-le vers le haut, à la suite de U_R.'});
+    if(hasC)el.push({n:lab[2],v:[0,-XC*I],c:'var(--wire)',t:'U_C = I/(C·ω) = '+nf(XC*I)+' V est en retard de 90° sur I : trace-le vers le bas, à la suite du vecteur précédent.'})}
+  else{
+    el.push({n:lab[0],v:[U/R,0],c:'#e00000',t:'Trace le vecteur tension U, horizontal : c’est la référence (même tension sur tous les éléments). I_R = U/R = '+nf(U/R)+' A, en phase avec U.'});
+    if(hasL)el.push({n:lab[1],v:[0,-U/XL],c:'var(--acc)',t:'I_L = U/(L·ω) = '+nf(U/XL)+' A est en retard de 90° sur U : trace-le vers le bas, à la suite de I_R.'});
+    if(hasC)el.push({n:lab[2],v:[0,U*w*C],c:'var(--wire)',t:'I_C = U·C·ω = '+nf(U*w*C)+' A est en avance de 90° sur U : trace-le vers le haut, à la suite du vecteur précédent.'})}
+  const cum=[[0,0]];el.forEach(e=>{const p=cum[cum.length-1];cum.push([p[0]+e.v[0],p[1]+e.v[1]])});
+  const res=cum[cum.length-1],Rm=Math.hypot(res[0],res[1]),phi=Math.atan2(res[1],res[0]),pd=phi*180/Math.PI;
+  const rn=par?'I':'U',refn=par?'U':'I',Itot=par?Rm:U/Math.hypot(R,XL-XC),Zt=U/Itot;
+  maxStep=el.length+1;if(step>maxStep)step=maxStep;
+  el.push({n:rn,v:res,c:'var(--ink)',t:'Le vecteur '+rn+' ferme le polygone : de l’origine à l’extrémité du dernier vecteur. Mesure sa longueur ('+nf(Rm)+' '+un+') et l’angle φ = '+nf(Math.abs(pd),1)+'° avec l’axe de référence.'});
+  // dessin
+  const W=320,H=230,mg=36,pts=cum.concat([[0,0]]);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),xmin=Math.min(...xs,0),xmax=Math.max(...xs,0),ymin=Math.min(...ys,0),ymax=Math.max(...ys,0);
+  const xr=Math.max(xmax-xmin,1e-9),yr=Math.max(ymax-ymin,xr*0.25),sc=Math.min((W-2*mg)/xr,(H-2*mg)/yr),cx=(xmax+xmin)/2,cy=(ymax+ymin)/2;
+  const X=x=>W/2+(x-cx)*sc,Y=y=>H/2-(y-cy)*sc;
+  let svg='<line x1="'+fx(X(0))+'" y1="'+fx(Y(0))+'" x2="'+(W-8)+'" y2="'+fx(Y(0))+'" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="'+(W-10)+'" y="'+(fx(Y(0))-5)+'" font-size="11" fill="var(--mute)" text-anchor="end">'+refn+' (référence)</text>';
+  const show=Math.min(step,el.length-1);
+  for(let i=0;i<show;i++){const e=el[i],a=cum[i],b=cum[i+1];
+    const horiz=Math.abs(e.v[0])>=Math.abs(e.v[1]);
+    svg+=arrow(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]),e.c,3,e.n.replace('_',''),horiz?0:(e.v[0]===0?18:0),horiz?(e.v[1]===0&&a[1]===0?16:-8):0)}
+  if(step===maxStep){
+    svg+=arrow(X(0),Y(0),X(res[0]),Y(res[1]),'var(--ink)',3.5,rn,-12,-8);
+    if(Rm>0&&Math.abs(pd)>0.5){const rr=Math.min(34,Rm*sc*0.5),ex=X(0)+rr*Math.cos(phi),ey=Y(0)-rr*Math.sin(phi);
+      svg+='<path d="M '+fx(X(0)+rr)+' '+fx(Y(0))+' A '+fx(rr)+' '+fx(rr)+' 0 0 '+(phi>0?0:1)+' '+fx(ex)+' '+fx(ey)+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="'+fx(X(0)+rr+6)+'" y="'+fx(Y(0)+(phi>0?-6:14))+'" font-size="12" fill="var(--ink)">φ</text>'}}
+  $('frW').innerHTML=svg;
+  $('frT').innerHTML='<p><b>Étape '+step+' sur '+maxStep+'</b> : '+el[step-1].t+'</p>';
+  $('frP').disabled=step<=1;$('frN').disabled=step>=maxStep;
+  // résultats
+  const sc2=niceStep(Math.max(...el.map(e=>Math.hypot(e.v[0],e.v[1])))),cosf=Math.cos(phi),S=U*Itot,P=S*cosf,Q=S*Math.abs(Math.sin(phi));
+  let nat,cls='m';
+  if(hasL&&hasC&&Math.abs(XL-XC)/Math.max(XL,XC)<0.02){nat='Résonance : les effets de la bobine et du condensateur se compensent, le circuit se comporte comme une résistance pure.';cls='ok'}
+  else{const lead=par?(res[1]>0):(res[1]<0);// courant en avance sur la tension
+    nat=Math.abs(pd)<0.5?'Circuit résistif : courant et tension sont en phase.':'Circuit '+(lead?'capacitif : le courant est en avance':'inductif : le courant est en retard')+' de '+nf(Math.abs(pd),1)+'° sur la tension.'}
+  let m='<p class="'+cls+'"><b>'+nat+'</b></p><table><tr><th>Vecteur</th><th>Valeur</th><th>Longueur</th></tr>'
+   +el.map(e=>'<tr><td>'+e.n.replace('_','<sub>')+(e.n.indexOf('_')>0?'</sub>':'')+'</td><td>'+nf(Math.hypot(e.v[0],e.v[1]))+' '+un+'</td><td>'+nf(Math.hypot(e.v[0],e.v[1])/sc2,1)+' cm</td></tr>').join('')+'</table>'
+   +'<p><b>Échelle conseillée</b> pour le papier : 1 cm pour '+nf(sc2,3)+' '+un+'.</p>'
+   +'<p><b>Impédance</b> Z = '+nf(Zt)+' Ω · <b>Courant total</b> = '+nf(Itot)+' A · <b>cos φ</b> = '+nf(cosf,3)+'</p>'
+   +'<p><b>Puissances</b> : active P = '+nf(P,1)+' W · réactive Q = '+nf(Q,1)+' var · apparente S = '+nf(S,1)+' VA</p>';
+  if(hasL&&hasC)m+='<p class="m">Fréquence de résonance : f₀ = '+nf(1/(2*Math.PI*Math.sqrt(L*C)),1)+' Hz.</p>';
+  m+='<p class="m">Vérification : '+(par?'I² = I_R² + (I_C − I_L)²':'U² = U_R² + (U_L − U_C)²')+' donne bien '+nf(Rm,2)+' '+un+'.</p>';
+  o.innerHTML=m;
+}
+function build(){
+  root.dataset.ok=1;
+  root.innerHTML='<p class="sub">Construction de Fresnel : choisis un circuit, puis suis la construction pas à pas. Les longueurs en cm te permettent de refaire le tracé sur papier.</p>'
+  +card('1. Circuit','<div class="frF"><label>Montage<select id="frM"><option value="s">Série</option><option value="p">Parallèle</option></select></label>'
+   +'<label>Composants<select id="frK"><option value="RLC">R, L et C</option><option value="RL">R et L</option><option value="RC">R et C</option></select></label>'
+   +'<label>R (Ω)<input type="number" id="frR" value="50" min="0" step="any"></label>'
+   +'<label>L (mH)<input type="number" id="frL" value="100" min="0" step="any"></label>'
+   +'<label>C (µF)<input type="number" id="frC" value="47" min="0" step="any"></label>'
+   +'<label>f (Hz)<input type="number" id="frF" value="50" min="0" step="any"></label>'
+   +'<label>U efficace (V)<input type="number" id="frU" value="24" min="0" step="any"></label></div>')
+  +card('2. Construction pas à pas','<svg id="frW" class="frS" viewBox="0 0 320 230" role="img" aria-label="Diagramme de Fresnel"></svg><div id="frT"></div>'
+   +'<div class="acts"><button type="button" id="frP" data-a="p">◀ Précédent</button><button type="button" id="frN" class="p" data-a="n">Suivant ▶</button><button type="button" data-a="all">Tout afficher</button></div>')
+  +card('3. Résultats','<div id="frO"></div>');
+  root.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b||!b.dataset.a)return;
+    if(b.dataset.a==='p')step=Math.max(1,step-1);else if(b.dataset.a==='n')step=Math.min(maxStep,step+1);else step=maxStep;calc()});
+  const reset=()=>{step=1;calc()};
+  root.addEventListener('change',ev=>{if(ev.target.id==='frM'||ev.target.id==='frK')reset();else calc()});
+  root.addEventListener('input',ev=>{if(ev.target.tagName==='INPUT')calc()});
+  calc();
+}
+
+const btn=document.createElement('button');btn.id='t42';btn.type='button';btn.textContent='📐 Fresnel';btn.onclick=()=>window.tab(41);tabs.appendChild(btn);
+window.tab=function(i){
+  if(i!==41){root.hidden=true;btn.className='';return prev.apply(this,arguments)}
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=42;k++){const b=$('t'+k);if(b)b.className=''}
+  btn.className='p';root.hidden=false;
+  $('tml').textContent=btn.textContent;try{tmC()}catch(e){}
+  if(!root.dataset.ok)build();else calc();
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+/* Onglets : Onduleur 12 V → 220 V, Code couleur (scanner photo), Capteurs Arduino virtuel */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('frm')||$('stm')||$('sdm')||$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?1:d});
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=document.createElement('style');
+st.textContent='.k4F{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:6px 0}.k4F label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}.k4F input,.k4F select{width:100px}'
++'.k4S{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:var(--board);margin:6px 0}'
++'.k4B{display:flex;align-items:center;gap:8px;margin:5px 0}.k4B i{width:30px;height:30px;border-radius:6px;border:2px solid var(--mute);flex:none}.k4B select{flex:1 1 auto;width:auto}.k4B span{font-size:12px;color:var(--mute);width:78px;flex:none}'
++'#cdC{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin:6px 0;touch-action:manipulation}'
++'.k4P{background:#0b1428;color:#9fe8b0;border-radius:8px;padding:8px 10px;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre;overflow-x:auto;margin:6px 0}'
++'.k4L{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:2px solid var(--mute)}';
+document.head.appendChild(st);
+
+/* ---------- 1. Onduleur ---------- */
+const FUS=[10,16,20,25,32,40,50,63,80,100,125,160,200,250,300,400],SEC=[1.5,2.5,4,6,10,16,25,35,50,70,95,120],INV=[300,500,800,1000,1500,2000,3000,5000];
+function buildInv(r){
+  r.innerHTML='<p class="sub">Choisis un onduleur 12/24/48 V → 220 V : puissance, câble, fusible et batterie. Pratique avec les coupures de courant.</p>'
+  +card('1. Ce que tu veux alimenter','<div class="k4F"><label>Puissance totale (W)<input type="number" id="ivP" value="600" min="1" step="any"></label>'
+   +'<label>Plus gros moteur (W)<input type="number" id="ivM" value="0" min="0" step="any"></label>'
+   +'<label>Type de moteur<select id="ivK"><option value="3">Frigo, ventilateur (×3)</option><option value="5">Pompe, compresseur (×5)</option><option value="1">Aucun moteur</option></select></label>'
+   +'<label>Autonomie voulue (h)<input type="number" id="ivH" value="4" min="0.5" step="0.5"></label></div>')
+  +card('2. Installation','<div class="k4F"><label>Tension batterie<select id="ivV"><option>12</option><option>24</option><option>48</option></select></label>'
+   +'<label>Batterie<select id="ivD"><option value="0.5">Plomb (50 %)</option><option value="0.8">Lithium (80 %)</option></select></label>'
+   +'<label>Câble batterie (m)<input type="number" id="ivL" value="1.5" min="0.2" step="0.1"></label>'
+   +'<label>Rendement onduleur<input type="number" id="ivE" value="0.88" min="0.5" max="1" step="0.01"></label></div>')
+  +card('3. Résultat','<div id="ivO"></div><svg class="k4S" viewBox="0 0 320 90" role="img" aria-label="Schéma : batterie, fusible, onduleur, prises"><g font-size="11" fill="var(--ink)" text-anchor="middle"><rect x="6" y="25" width="62" height="40" rx="6" fill="var(--panel)" stroke="var(--mute)" stroke-width="2"/><text x="37" y="49">Batterie</text><rect x="100" y="33" width="36" height="24" rx="4" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><text x="118" y="49">Fusible</text><rect x="168" y="20" width="72" height="50" rx="6" fill="var(--panel)" stroke="var(--acc)" stroke-width="2"/><text x="204" y="42">Onduleur</text><text x="204" y="57">12 V → 220 V</text><rect x="266" y="25" width="50" height="40" rx="6" fill="var(--panel)" stroke="var(--mute)" stroke-width="2"/><text x="291" y="49">Prises</text></g><g stroke="var(--wire)" stroke-width="3"><line x1="68" y1="45" x2="100" y2="45"/><line x1="136" y1="45" x2="168" y2="45"/><line x1="240" y1="45" x2="266" y2="45"/></g><text x="84" y="38" font-size="9" fill="var(--mute)" text-anchor="middle">gros câble</text></svg>');
+  function calc(){
+    const P=num('ivP'),M=Math.min(num('ivM')||0,P),k=num('ivK'),H=num('ivH'),V=num('ivV'),D=num('ivD'),L=num('ivL'),E=num('ivE');
+    if(!(P>0&&H>0&&L>0&&E>0&&E<=1)){$('ivO').innerHTML='<p class="ko">Vérifie les valeurs (rendement entre 0 et 1).</p>';return}
+    const surge=(P-M)+M*k,need=Math.max(P*1.25,surge/2),inv=INV.find(x=>x>=need)||Math.ceil(need/500)*500;
+    const Ib=inv/(V*E),fus=FUS.find(x=>x>=Ib*1.25)||null,Smin=2*0.0172*L*Ib/(0.03*V),sec=SEC.find(x=>x>=Smin)||null;
+    const Ah=P*H/(V*E*D),nb=Math.ceil(Ah/100)*(V/12),Ibl=P/(V*E);
+    let m='<p><b>Onduleur</b> : <b>'+nf(inv,0)+' W</b> minimum (charge continue + 25 %'+(M>0?' · pointe au démarrage : '+nf(surge,0)+' W':'')+')</p>'
+    +'<p><b>Courant batterie</b> à pleine puissance : <b>'+nf(Ib,0)+' A</b> sous '+V+' V (en usage normal : '+nf(Ibl,0)+' A)</p>'
+    +'<p><b>Fusible</b> sur le câble positif, près de la batterie : <b>'+(fus?fus+' A':'calibre plus grand que la liste, consulte un catalogue')+'</b></p>'
+    +'<p><b>Câble batterie</b> (cuivre, '+nf(L,1)+' m, chute de tension limitée à 3 %) : au moins <b>'+(sec?nf(sec,1)+' mm²':'section à calculer avec la norme')+'</b></p>'
+    +'<p><b>Batterie</b> pour '+nf(H,1)+' h d’autonomie : <b>'+nf(Ah,0)+' Ah</b> sous '+V+' V, soit environ <b>'+nb+' batterie'+(nb>1?'s':'')+' 12 V 100 Ah</b></p>';
+    if(inv>1000&&V===12)m+='<p class="ko">⚠ Au-dessus de 1 000 W, passe en 24 V : sous 12 V le courant devient très fort ('+nf(Ib,0)+' A) et les câbles chauffent.</p>';
+    if(M>0)m+='<p class="m">Les moteurs appellent plusieurs fois leur puissance au démarrage : vérifie que l’onduleur accepte cette pointe pendant quelques secondes.</p>';
+    m+='<p class="m"><b>Onde pure ou modifiée ?</b> Prends une onde sinusoïdale pure pour les moteurs, les frigos, les ordinateurs et les chargeurs : l’onde modifiée les fait chauffer et bourdonner. Les lampes et les résistances chauffantes acceptent les deux. Valeurs indicatives : vérifie avec la fiche de l’onduleur.</p>';
+    $('ivO').innerHTML=m;
+  }
+  r.addEventListener('input',calc);r.addEventListener('change',calc);calc();
+}
+
+/* ---------- 2. Code couleur et scanner ---------- */
+const COL=[
+ {n:'noir',h:'#111',rgb:[25,25,25],mu:1},{n:'marron',h:'#7a3e12',rgb:[115,62,30],mu:10,t:1},{n:'rouge',h:'#d01818',rgb:[205,30,30],mu:100,t:2},
+ {n:'orange',h:'#f27a10',rgb:[240,125,20],mu:1e3},{n:'jaune',h:'#f1d21a',rgb:[240,210,40],mu:1e4},{n:'vert',h:'#2a9a48',rgb:[40,150,70],mu:1e5,t:0.5},
+ {n:'bleu',h:'#2850c8',rgb:[40,80,200],mu:1e6,t:0.25},{n:'violet',h:'#8a32aa',rgb:[135,50,170],mu:1e7,t:0.1},{n:'gris',h:'#888',rgb:[135,135,135],mu:1e8,t:0.05},
+ {n:'blanc',h:'#f4f4f4',rgb:[240,240,240],mu:1e9},{n:'or',h:'#c29a30',rgb:[195,150,55],mu:0.1,t:5},{n:'argent',h:'#bdbdbd',rgb:[190,190,190],mu:0.01,t:10}];
+function buildCd(r){
+  let nb=4,sel=[1,0,2,10],next=0,hasImg=false;
+  const roles=n=>n===4?['1er chiffre','2e chiffre','Multiplicateur','Tolérance']:['1er chiffre','2e chiffre','3e chiffre','Multiplicateur','Tolérance'];
+  const allowed=(role,n)=>{const i=roles(n).indexOf(role);const last=n-1,mu=n-2;return i===last?COL.map((c,k)=>k).filter(k=>COL[k].t!=null):i===mu?COL.map((c,k)=>k):COL.map((c,k)=>k).filter(k=>k<10)};
+  r.innerHTML='<p class="sub">Lis la valeur d’une résistance avec ses bandes de couleur : choisis les couleurs, ou prends une photo et touche chaque bande.</p>'
+  +card('1. Photo (scanner)','<input type="file" id="cdF" accept="image/*" capture="environment" style="width:100%"><canvas id="cdC" hidden></canvas><p class="m" id="cdH">Prends en photo la résistance en pleine lumière, sur un fond clair. Puis touche les bandes de gauche à droite, une par une.</p>')
+  +card('2. Les bandes','<div class="k4F"><label>Nombre de bandes<select id="cdN"><option value="4">4 bandes</option><option value="5">5 bandes</option></select></label><button type="button" id="cdR">Recommencer la lecture</button></div><div id="cdB"></div>')
+  +card('3. Valeur','<div id="cdO"></div>');
+  function fmt(v){return v>=1e6?nf(v/1e6,3)+' MΩ':v>=1e3?nf(v/1e3,3)+' kΩ':nf(v,2)+' Ω'}
+  function bands(){
+    const ro=roles(nb);
+    $('cdB').innerHTML=ro.map((role,i)=>'<div class="k4B"><span>'+role+'</span><i id="cdW'+i+'" style="background:'+COL[sel[i]].h+'"></i><select data-b="'+i+'">'+allowed(role,nb).map(k=>'<option value="'+k+'"'+(k===sel[i]?' selected':'')+'>'+COL[k].n+'</option>').join('')+'</select></div>').join('');
+    show();
+  }
+  function show(){
+    const d=nb-2;let v=0;for(let i=0;i<d;i++)v=v*10+sel[i];
+    const mu=COL[sel[d]].mu,t=COL[sel[nb-1]].t,R=v*mu;
+    sel.slice(0,nb).forEach((k,i)=>{const w=$('cdW'+i);if(w)w.style.background=COL[k].h});
+    $('cdO').innerHTML='<p style="font-size:22px"><b>'+fmt(R)+'</b> ± '+nf(t,2)+' %</p><p class="m">Valeur réelle entre '+fmt(R*(1-t/100))+' et '+fmt(R*(1+t/100))+'. Lecture : '+sel.slice(0,nb).map(k=>COL[k].n).join(' – ')+'.</p>'
+    +(sel[0]===0?'<p class="ko">⚠ La première bande n’est jamais noire : tu lis peut-être la résistance à l’envers. La bande de tolérance (or ou argent) se met à droite.</p>':'');
+  }
+  function hint(){$('cdH').innerHTML=next<nb?'Touche la bande n° <b>'+(next+1)+'</b> ('+roles(nb)[next].toLowerCase()+').':'<span class="ok">Toutes les bandes sont lues. Corrige avec les listes si une couleur est fausse.</span>'}
+  r.addEventListener('change',ev=>{const t=ev.target;
+    if(t.id==='cdN'){nb=+t.value;sel=nb===4?[1,0,2,10]:[1,0,0,1,1];next=0;bands();if(hasImg)hint()}
+    else if(t.id==='cdF'&&t.files&&t.files[0]){const im=new Image();im.onload=()=>{const c=$('cdC'),s=Math.min(1,640/im.width);c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.hidden=false;hasImg=true;next=0;hint();try{URL.revokeObjectURL(im.src)}catch(e){}};im.src=URL.createObjectURL(t.files[0])}
+    else if(t.dataset&&t.dataset.b!=null){sel[+t.dataset.b]=+t.value;show()}});
+  r.addEventListener('click',ev=>{const t=ev.target;
+    if(t.id==='cdR'){next=0;if(hasImg)hint()}
+    else if(t.id==='cdC'&&next<nb){
+      const c=t,rc=c.getBoundingClientRect(),x=Math.round((ev.clientX-rc.left)*c.width/rc.width),y=Math.round((ev.clientY-rc.top)*c.height/rc.height);
+      let d;try{d=c.getContext('2d').getImageData(Math.max(0,x-2),Math.max(0,y-2),5,5).data}catch(e){return}
+      let R=0,G=0,B=0,n=d.length/4;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}R/=n;G/=n;B/=n;
+      const al=allowed(roles(nb)[next],nb);let best=al[0],bd=1e9;
+      al.forEach(k=>{const q=COL[k].rgb,dd=(q[0]-R)**2+(q[1]-G)**2+(q[2]-B)**2;if(dd<bd){bd=dd;best=k}});
+      sel[next]=best;next++;bands();hint()}});
+  bands();
+}
+
+/* ---------- 3. Capteurs Arduino virtuel ---------- */
+const SENS={
+ lm35:{nom:'Température LM35',un:'°C',min:0,max:100,step:0.5,def:25,thr:35,rule:'>',act:'LED allumée au-dessus du seuil (alarme chaleur)',
+  fil:'LM35 : broche gauche (+Vs) au 5 V, broche du milieu (Vout) à A0, broche droite à GND. Il donne 10 mV par °C.',pins:['5V','A0','GND'],
+  sim:x=>({V:0.01*x,txt:'Température : '+nf(x,1)+' °C'}),
+  code:t=>['const int CAPTEUR = A0;','const int LED = 13;','','void setup() {','  Serial.begin(9600);','  pinMode(LED, OUTPUT);','}','','void loop() {','  int v = analogRead(CAPTEUR);','  float temp = v * 5.0 / 1023.0 * 100.0;  // 10 mV par °C','  Serial.print("Temperature : ");','  Serial.println(temp);','  digitalWrite(LED, temp > '+t+');','  delay(500);','}']},
+ ntc:{nom:'Température NTC 10 kΩ',un:'°C',min:0,max:100,step:0.5,def:25,thr:35,rule:'>',act:'LED allumée au-dessus du seuil (alarme chaleur)',
+  fil:'5 V → NTC → A0 → résistance fixe 10 kΩ → GND (pont diviseur). A0 est relié entre la NTC et la 10 kΩ.',pins:['5V','A0','GND'],
+  sim:x=>{const T=x+273.15,Rn=10000*Math.exp(3950*(1/T-1/298.15));return{V:5*10000/(Rn+10000),txt:'Température : '+nf(x,1)+' °C (NTC = '+nf(Rn/1000,2)+' kΩ)'}},
+  code:t=>['const int CAPTEUR = A0;','const int LED = 13;','','void setup() {','  Serial.begin(9600);','  pinMode(LED, OUTPUT);','}','','void loop() {','  int v = analogRead(CAPTEUR);','  float r = 10000.0 * (1023.0 / v - 1.0);   // résistance de la NTC','  float temp = 1.0 / (1.0/298.15 + log(r/10000.0)/3950.0) - 273.15;','  Serial.print("Temperature : ");','  Serial.println(temp);','  digitalWrite(LED, temp > '+t+');','  delay(500);','}']},
+ ldr:{nom:'Lumière LDR',un:'lux',min:0,max:100,step:1,def:60,thr:100,rule:'<',act:'LED allumée quand il fait sombre (lampe automatique)',
+  fil:'5 V → LDR → A0 → résistance fixe 10 kΩ → GND (pont diviseur). Plus il y a de lumière, plus la tension sur A0 monte.',pins:['5V','A0','GND'],
+  lux:s=>Math.pow(10,s/25),
+  sim:s=>{const lx=Math.pow(10,s/25),R=20000*Math.pow(10/lx,0.7);return{V:5*10000/(R+10000),txt:'Lumière : '+nf(lx,0)+' lux (LDR = '+nf(R/1000,1)+' kΩ)',val:lx}},
+  code:t=>['const int CAPTEUR = A0;','const int LED = 13;','','void setup() {','  Serial.begin(9600);','  pinMode(LED, OUTPUT);','}','','void loop() {','  int v = analogRead(CAPTEUR);','  float r = 10000.0 * (1023.0 / v - 1.0);   // résistance de la LDR','  float lux = 10.0 * pow(20000.0 / r, 1.0 / 0.7);  // valeur approximative','  Serial.print("Lumiere : ");','  Serial.println(lux);','  digitalWrite(LED, lux < '+t+');   // allume dans le noir','  delay(500);','}']},
+ us:{nom:'Distance HC-SR04',un:'cm',min:2,max:400,step:1,def:100,thr:20,rule:'<',act:'LED allumée quand un obstacle est proche (radar de recul)',
+  fil:'HC-SR04 : VCC au 5 V, GND à GND, TRIG à la broche 9, ECHO à la broche 10.',pins:['TRIG 9','ECHO 10','5V/GND'],
+  sim:x=>({V:null,us:x*58,txt:'Distance : '+nf(x,0)+' cm (écho : '+nf(x*58,0)+' µs)'}),
+  code:t=>['const int TRIG = 9;','const int ECHO = 10;','const int LED = 13;','','void setup() {','  Serial.begin(9600);','  pinMode(TRIG, OUTPUT);','  pinMode(ECHO, INPUT);','  pinMode(LED, OUTPUT);','}','','void loop() {','  digitalWrite(TRIG, LOW);  delayMicroseconds(2);','  digitalWrite(TRIG, HIGH); delayMicroseconds(10);','  digitalWrite(TRIG, LOW);','  long duree = pulseIn(ECHO, HIGH);   // temps de l\'écho en µs','  float cm = duree / 58.0;','  Serial.print("Distance : ");','  Serial.println(cm);','  digitalWrite(LED, cm < '+t+');','  delay(200);','}']}
+};
+function buildSn(r){
+  r.innerHTML='<p class="sub">Arduino virtuel : choisis un capteur, fais varier la grandeur et vois la valeur lue par la carte, le moniteur série et la LED. Le code Arduino est prêt à copier.</p>'
+  +card('1. Capteur','<div class="k4F"><label>Capteur<select id="snS" style="width:190px">'+Object.keys(SENS).map(k=>'<option value="'+k+'">'+SENS[k].nom+'</option>').join('')+'</select></label><label>Seuil (<span id="snU"></span>)<input type="number" id="snT" step="any"></label></div>'
+   +'<label style="display:block;font-size:12px;color:var(--mute)" id="snLb"></label><input type="range" id="snV" style="width:100%"><p class="m" id="snF"></p>')
+  +card('2. Ce que lit la carte','<div id="snO"></div><svg id="snW" class="k4S" viewBox="0 0 320 130" role="img" aria-label="Montage du capteur sur la carte Arduino"></svg>')
+  +card('3. Code Arduino','<div class="acts"><button type="button" id="snCp">Copier le code</button></div><pre class="k4P" id="snK"></pre><p class="m">Pour l’essayer : ouvre le logiciel Arduino IDE, colle ce code, branche la carte et ouvre le moniteur série à 9600 bauds.</p>');
+  const cur=()=>SENS[$('snS').value];
+  function setup(keepThr){const s=cur();$('snV').min=s.min;$('snV').max=s.max;$('snV').step=s.step;$('snV').value=s.def;$('snU').textContent=s.un;if(!keepThr)$('snT').value=s.thr;$('snF').textContent='Montage : '+s.fil;upd()}
+  function upd(){
+    const k=$('snS').value,s=cur(),x=num('snV'),thr=num('snT'),o=s.sim(x),val=k==='ldr'?o.val:x;
+    if(k==='ldr')$('snLb').textContent='Lumière : de la nuit (1 lux) au plein soleil (10 000 lux)';else if(k==='us')$('snLb').textContent='Distance de l’obstacle (cm)';else $('snLb').textContent='Température (°C)';
+    const on=isFinite(thr)&&(s.rule==='>'?val>thr:val<thr);
+    let m;
+    if(o.V!=null){const adc=Math.min(1023,Math.max(0,Math.round(o.V/5*1023)));m='<p><b>Tension sur A0</b> : '+nf(o.V,2)+' V · <b>analogRead</b> : <b>'+adc+'</b> (sur 1023)</p>'}
+    else m='<p><b>Durée de l’écho</b> (pulseIn) : <b>'+nf(o.us,0)+' µs</b> · distance = durée ÷ 58</p>';
+    m+='<p><span class="k4L" style="background:'+(on?'var(--wire)':'transparent')+'"></span><b>LED broche 13 : '+(on?'allumée':'éteinte')+'</b> — '+s.act+'</p><div class="k4P">&gt; '+esc(o.txt)+'</div>';
+    $('snO').innerHTML=m;
+    const p=s.pins,col=['#e00000','var(--acc)','var(--mute)'];
+    $('snW').innerHTML='<g font-size="11" text-anchor="middle" fill="var(--ink)"><rect x="8" y="12" width="90" height="70" rx="8" fill="var(--panel)" stroke="var(--acc)" stroke-width="2"/><text x="53" y="42">'+esc(s.nom.split(' ')[1]||'Capteur')+'</text><text x="53" y="58" fill="var(--mute)">capteur</text>'
+    +'<rect x="222" y="8" width="90" height="114" rx="8" fill="var(--panel)" stroke="var(--mute)" stroke-width="2"/><text x="267" y="28">Arduino</text><text x="267" y="42" fill="var(--mute)">UNO</text>'
+    +p.map((t,i)=>'<text x="205" y="'+(34+i*22)+'" text-anchor="end" font-size="10" fill="var(--mute)"></text>').join('')+'</g>'
+    +p.map((t,i)=>'<line x1="98" y1="'+(28+i*20)+'" x2="222" y2="'+(28+i*20)+'" stroke="'+col[i]+'" stroke-width="3"/><text x="160" y="'+(24+i*20)+'" font-size="10" text-anchor="middle" fill="var(--ink)">'+esc(t)+'</text>').join('')
+    +'<circle cx="267" cy="104" r="9" fill="'+(on?'var(--wire)':'transparent')+'" stroke="var(--mute)" stroke-width="2"/><text x="244" y="108" font-size="10" text-anchor="end" fill="var(--ink)">LED 13</text>';
+    $('snK').textContent=s.code(isFinite(thr)?thr:s.thr).join('\n');
+  }
+  r.addEventListener('change',ev=>{if(ev.target.id==='snS')setup(false);else upd()});
+  r.addEventListener('input',upd);
+  r.addEventListener('click',ev=>{if(ev.target.id==='snCp'){const b=ev.target,t=$('snK').textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{b.textContent='Copié ✓'},()=>{b.textContent='Copie impossible'});else b.textContent='Copie impossible'}});
+  setup(false);
+}
+
+const defs=[[42,'t43','🔋 Onduleur',buildInv],[43,'t44','🎨 Code couleur',buildCd],[44,'t45','🌡️ Capteurs',buildSn]].map(x=>({i:x[0],bid:x[1],label:x[2],build:x[3]}));
+let at=anchor;
+defs.forEach(d=>{const r=document.createElement('div');r.hidden=true;at.after(r);at=r;d.root=r;
+  const b=document.createElement('button');b.id=d.bid;b.type='button';b.textContent=d.label;b.onclick=()=>window.tab(d.i);tabs.appendChild(b);d.btn=b});
+window.tab=function(i){
+  const d=defs.find(x=>x.i===i);
+  defs.forEach(x=>{if(x!==d){x.root.hidden=true;x.btn.className=''}});
+  if(!d)return prev.apply(this,arguments);
+  try{prev.call(this,30)}catch(e){}
+  const dg=$('dgn');if(dg)dg.hidden=true;
+  for(let k=1;k<=45;k++){const b=$('t'+k);if(b)b.className=''}
+  d.btn.className='p';d.root.hidden=false;
+  $('tml').textContent=d.label;try{tmC()}catch(e){}
+  if(!d.root.dataset.ok){d.root.dataset.ok=1;d.build(d.root)}
+  try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
 </body>
 </html>
