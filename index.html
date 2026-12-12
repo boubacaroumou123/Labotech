@@ -1043,10 +1043,10 @@ function dpShow(){
   const cus=[['','— Composant défectueux —']].concat(Object.keys(DPC).map(k=>[k,DPC[k][0]])),nas=[['','— Nature du défaut —'],['coupé','coupé (circuit ouvert)'],['en court-circuit','en court-circuit'],['perdu sa capacité','a perdu sa capacité']];
   const res=dp.res===null?'':dp.res?`<div class="ok"><b>Diagnostic correct</b> en ${dp.j.length} mesure(s).<br>${mesc(f.why)}<br><b>Remède :</b> ${mesc(f.fix)}</div>`:`<div class="ko"><b>Diagnostic incorrect.</b> Revois tes mesures : compare chaque valeur relevée à la valeur normale (T3 = 12 V alternatifs, T5 ≈ 15 V, T6 = 5,1 V). Le défaut n’est pas dévoilé : essaie encore.</div>`;
   $('dep').innerHTML=`<p class="sub">Un client apporte un bloc d’alimentation 5,1 V en panne. Mesure, localise le défaut, remplis la fiche de diagnostic.</p>`
-  +mcard('Situation',`<p style="margin:2px 0"><b>Symptôme :</b> ${mesc(f.s)}</p>${sch}<div class="m">Transformateur 230/12 V, fusible F1 (0,5 A), pont D1–D4 (1N4007), C1 2 200 µF, RS 330 Ω, Zener DZ1 5,1 V.</div><div class="acts"><button onclick="dpNew();dpShow()">Nouvelle panne</button><button onclick="document.getElementById('dpmt').scrollIntoView({behavior:'smooth'})">Montages réels ↓</button></div>`)
+  +mcard('Situation',`<p style="margin:2px 0"><b>Symptôme :</b> ${mesc(f.s)}</p>${sch}<div class="m">Transformateur 230/12 V, fusible F1 (0,5 A), pont D1–D4 (1N4007), C1 2 200 µF, RS 330 Ω, Zener DZ1 5,1 V.</div><div class="acts"><button onclick="dpNew();dpShow()">Nouvelle panne</button><button onclick="document.getElementById('dpmt').scrollIntoView({behavior:'smooth'})">Montages réels ↓</button><button onclick="document.getElementById('mpx').scrollIntoView({behavior:'smooth'})">Montages sur plaque et schémas ↓</button></div>`)
   +mcard('Mesurer',`<label style="display:block;margin:2px 0"><input type="checkbox" ${dp.on?'checked':''} onchange="dpOn(this.checked?1:0)"> Appareil sous tension (avec lampe-série)</label><select onchange="dpPl(this.value)" style="width:100%;margin:6px 0">${pls}</select><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${dmSvg(dp.fn,m||'',u||'',t||'',!!bp,1,1,'dpF')}<div style="flex:1 1 220px"><b>${mesc(DPT[dp.pl]?DPT[dp.pl][0]:DPC[dp.pl][0])}</b><div class="m" style="margin:4px 0">Fonction : ${DMN[dp.fn]} ${DML[dp.fn]}</div>${nt?`<div class="${wn?'ko':'ok'}">${mesc(nt)}</div>`:''}<div class="acts"><button class="p" onclick="dpLog()">Relever la mesure</button>${dp.pl[0]==='T'?'<button onclick="dpHz()">Fréquence (oscilloscope)</button>':''}</div></div></div>`)
   +mcard('Fiche de diagnostic',`${jr}<select onchange="dpSet('cu',this.value)" style="width:100%;margin:8px 0 4px">${cus.map(o=>opt(o,dp.cu)).join('')}</select><select onchange="dpSet('na',this.value)" style="width:100%;margin:4px 0">${nas.map(o=>opt(o,dp.na)).join('')}</select><div class="acts"><button class="p" onclick="dpOk()">Valider le diagnostic</button><button onclick="dpPrint()">Imprimer / PDF (A4)</button></div>${res}`)
-  +mcard('Méthode',`<ol style="margin:4px 0;padding-left:22px"><li>Constate le symptôme et examine l’appareil (odeur, composant noirci).</li><li>Mesure bloc par bloc, du plus proche de l’alimentation vers la sortie : T1, T2, T3, T4, T5, T6.</li><li>Le défaut se trouve entre le dernier point correct et le premier point incorrect.</li><li>Coupe l’alimentation, puis teste les composants suspects hors tension : fusible, diodes, condensateur, résistance.</li><li>Ne conclus jamais sur une seule mesure : confirme le composant hors tension.</li><li>Cherche la cause racine avant de remplacer la pièce.</li></ol>`)+pgCard()+mrCard()+apDepCard()}
+  +mcard('Méthode',`<ol style="margin:4px 0;padding-left:22px"><li>Constate le symptôme et examine l’appareil (odeur, composant noirci).</li><li>Mesure bloc par bloc, du plus proche de l’alimentation vers la sortie : T1, T2, T3, T4, T5, T6.</li><li>Le défaut se trouve entre le dernier point correct et le premier point incorrect.</li><li>Coupe l’alimentation, puis teste les composants suspects hors tension : fusible, diodes, condensateur, résistance.</li><li>Ne conclus jamais sur une seule mesure : confirme le composant hors tension.</li><li>Cherche la cause racine avant de remplacer la pièce.</li></ol>`)+pgCard()+mrCard()+mpCard()+apDepCard()}
 
 /* ===== Dépannage des appareils : 20 appareils, symptôme, cause et solution ===== */
 let dpAI=0,dpAS=0,dpAR=false;
@@ -1418,6 +1418,242 @@ function mrCh(v){mrs.ch=v}
 function mrOk(){const a=MRA[mrs.i];if(!mrs.ch){mrs.res=-1;dpShow();return}mrs.res=mrs.ch===a.ans?1:0;if(mrs.res)mrs.sol=1;dpShow()}
 function mrHint(){mrs.hint=1;dpShow()}
 function mrSol(){mrs.sol=1;dpShow()}
+/* ===== Dépannage : catalogue de tous les montages sur plaque, avec schémas ===== */
+const mpS={i:0,q:'',g:'',l:'',f:'',x:0};
+const mpGrp=(n,i)=>/^[A-I] · /.test(n)?'Cours : lois de l’électricité (A à I)':/^26-/.test(n)?'Module 26 : cas et exercices':/^Arduino/.test(n)?'Arduino et domotique':/^Électroménager/.test(n)?'Électroménager':/^Téléphone/.test(n)?'Téléphone':/^Appareil en 2 parties/.test(n)?'Appareils en 2 parties':i<=15?'Montages de base et alimentations':'Composants, instruments et sécurité';
+const mpNorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function mpGroups(){const g=[];REAL.forEach((r,i)=>{const k=mpGrp(r.n,i);if(g.indexOf(k)<0)g.push(k)});return g}
+function mpMatch(r,i){const q=mpNorm(mpS.q.trim());return(!mpS.g||mpGrp(r.n,i)===mpS.g)&&(!mpS.l||mpLv(i)===+mpS.l)&&(!mpS.f||(mpS.f==='fav'?mpHas('fav',i):mpS.f==='ok'?mpHas('ok',i):!mpHas('ok',i)))&&(!q||mpNorm(r.n+' '+(r.mat||'')).indexOf(q)>=0)}
+const mpZi=(r,x)=>{const z=r.zn||[];for(let k=0;k<z.length;k++)if(x>=z[k][0]-4&&x<z[k][0]+z[k][2])return k;return -1};
+const mpZl=(r,k)=>k<0||!r.zn||!r.zn[k]?'—':`<span style="color:${r.zn[k][5]};font-weight:700">${mesc(r.zn[k][4])}</span>`;
+function mpWz(r,w){const a=mpZi(r,r.c[w[0]][1]),b=mpZi(r,r.c[w[2]][1]);return a===b?a:-2}
+function mpPz(r,x){return x[0]==='c'?mpZi(r,r.c[x[1][0]][1]):mpWz(r,r.w[x[1]])}
+function mpPl(r,k){return k===-2?'<b>Liaison entre les deux parties</b>':mpZl(r,k)}
+function mpZn(svg,r){
+  if(!r.zn||!r.zn.length)return svg;
+  const m=svg.match(/viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/);if(!m)return svg;
+  const vx=+m[1],vy=+m[2],vw=+m[3],vh=+m[4];
+  const g=r.zn.map(z=>{const x0=Math.max(z[0],vx+2),y0=Math.max(z[1],vy+2),x1=Math.min(z[0]+z[2],vx+vw-2),y1=Math.min(z[1]+z[3],vy+vh-2);
+    if(x1<=x0||y1<=y0)return'';
+    return`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="8" fill="${z[5]}" fill-opacity=".09" stroke="${z[5]}" stroke-width="2" stroke-dasharray="7 4"/><text x="${x0+8}" y="${y0+16}" font-size="13" font-weight="700" fill="${z[5]}">${mesc(z[4])}</text>`}).join('');
+  return svg.replace(/(<svg[^>]*>)/,'$1'+g)}
+function mpNom(r){
+  return r.c.map(a=>{let lab=a[0],v='';
+    try{const p=Object.assign({},SIM[a[0]],a[3]||{});lab=p.n||(SIM[a[0]]?nm(a[0]):(NAMES[a[0]]||a[0]));
+      if(p.R!==undefined&&p.t==='res')v=fmtR(p.R);else if(p.C!==undefined&&(p.t==='cap'||p.t==='cer'||p.t==='elc'))v=fmtC(p.C);else if(p.E!==undefined&&p.t==='bat')v=p.E+' V'}catch(e){}
+    const row=[mesc(lab),mesc(v||'—')];if(r.zn)row.push(mpZl(r,mpZi(r,a[1])));return row})}
+function mpList(){
+  const cur=mpGrp(REAL[mpS.i].n,mpS.i);let h='',n=0;
+  mpGroups().forEach(g=>{const it=REAL.map((r,i)=>[r,i]).filter(([r,i])=>mpGrp(r.n,i)===g&&mpMatch(r,i));if(!it.length)return;n+=it.length;
+    h+=`<details${(mpS.q||mpS.g||mpS.l||mpS.f||g===cur)?' open':''} style="margin:4px 0"><summary><b>${mesc(g)}</b> <span class="m">(${it.length})</span></summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${it.map(([r,i])=>`<button type="button" data-mp="${i}"${i===mpS.i?' class="p"':''} onclick="mpSel(${i})"><span style="color:${mpLvC[mpLv(i)]}" title="${mpLvN[mpLv(i)]}">●</span> ${mpHas('ok',i)?'✔ ':''}${mpHas('fav',i)?'★ ':''}${i+1}. ${mesc(r.n)}</button>`).join('')}</div></details>`});
+  return(n?h:'<div class="m">Aucun montage ne correspond à la recherche.</div>')+`<div class="m" style="margin-top:4px">${n} montage(s) affiché(s) sur ${REAL.length}.</div>`}
+
+/* appareils en 2 parties : explications et exercice « quelle partie est en panne ? » */
+let mpQz={i:-1,k:-1};
+function mpTwo(i){
+  const r=REAL[i];if(!r.zn||!r.exp)return'';
+  const e=r.exp,z=r.zn;
+  const parts=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">${z.map((q,k)=>`<div style="flex:1 1 200px;border:2px solid ${q[5]};border-radius:8px;padding:6px 8px"><div style="font-weight:700;color:${q[5]}">${mesc(q[4])}</div><div class="m">${r.c.filter(a=>mpZi(r,a[1])===k).map(a=>mesc((a[3]&&a[3].n)||nm(a[0]))).join(' · ')||'—'}</div></div>`).join('')}</div>`;
+  const rol=e.r&&e.r.length?mtb(['Bloc','Rôle'],e.r.map(x=>[mesc(x[0]),mesc(x[1])])):'';
+  const qs=e.q&&e.q.length?`<details style="margin-top:6px"><summary><b>Questions de réflexion (${e.q.length})</b></summary>${e.q.map(x=>`<p style="margin:6px 0"><b>${mesc(x[0])}</b><br><span class="m">${mesc(x[1])}</span></p>`).join('')}</details>`:'';
+  const pn=PAN[i]||[];
+  const qz=pn.length?`<div style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px"><b>Exercice : dans quelle partie est la panne ?</b><div id="mpqz">${mpQzH(i)}</div></div>`:'';
+  return `<div style="margin-top:10px;padding:8px;border:2px solid var(--line);border-radius:10px"><div style="font-weight:700;margin-bottom:4px">🧩 Cet appareil est fait de 2 parties</div><div>${e.p}</div>${parts}${rol}${e.s?`<div class="ko" style="margin-top:6px"><b>Sécurité :</b> ${e.s}</div>`:''}${qs}${qz}</div>`}
+function mpQzH(i,res){
+  const r=REAL[i],pn=PAN[i]||[];if(!pn.length)return'';
+  if(mpQz.i!==i||mpQz.k<0||mpQz.k>=pn.length)mpQz={i,k:Math.floor(Math.random()*pn.length)};
+  const x=pn[mpQz.k],tr=mpPz(r,x);
+  let h=`<p style="margin:6px 0"><b>Symptôme :</b> ${mesc(x[2])}</p><div class="acts">${r.zn.map((q,k)=>`<button type="button" onclick="mpQzA(${i},${k})" style="border-color:${q[5]}">${mesc(q[4])}</button>`).join('')}<button type="button" onclick="mpQzA(${i},-2)">Liaison entre les deux</button></div>`;
+  if(res!==undefined)h+=res===tr?`<div class="ok" style="margin-top:6px"><b>Bonne réponse.</b> ${mesc(x[4])}</div>`:`<div class="ko" style="margin-top:6px"><b>Pas tout à fait.</b> Indice : ${mesc(x[3])}</div>`;
+  return h+`<div class="acts" style="margin-top:6px"><button type="button" onclick="mpQz.k=-1;mpQzR(${i})">Autre symptôme</button></div>`}
+function mpQzA(i,c){const e=$('mpqz');if(e)e.innerHTML=mpQzH(i,c)}
+function mpQzR(i){const e=$('mpqz');if(e)e.innerHTML=mpQzH(i)}
+
+/* ===== niveau, favoris, progression, fiche PDF, schéma à compléter ===== */
+const mpLvN=['','Facile','Moyen','Difficile'],mpLvC=['','#2e7d32','#ed8a00','#c62828'];
+function mpLv(i){const r=REAL[i],sc=r.c.length+(r.zn?3:0)+(/^Arduino/.test(r.n)?2:0);return sc<=5?1:sc<=9?2:3}
+let mpP={fav:[],ok:[]};
+try{const t=JSON.parse(localStorage.getItem('lbmp')||'null');if(t&&Array.isArray(t.fav)&&Array.isArray(t.ok))mpP=t}catch(e){}
+function mpSv(){try{localStorage.setItem('lbmp',JSON.stringify(mpP))}catch(e){}}
+const mpHas=(k,i)=>mpP[k].indexOf(REAL[i].n)>=0;
+function mpRef(){const l=$('mpl');if(l)l.innerHTML=mpList();const v=$('mpv');if(v)v.innerHTML=mpView();const g=$('mpprog');if(g)g.innerHTML=mpProg()}
+function mpTg(k,i){const n=REAL[i].n,x=mpP[k].indexOf(n);if(x>=0)mpP[k].splice(x,1);else mpP[k].push(n);mpSv();mpRef()}
+function mpProg(){const N=REAL.length,o=REAL.filter((r,i)=>mpHas('ok',i)).length,f=REAL.filter((r,i)=>mpHas('fav',i)).length;
+  return `<div style="margin:8px 0 4px"><b>Progression :</b> ${o} / ${N} montages réussis · ${f} favori(s)</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="height:8px;width:${Math.round(o/N*100)}%;background:#2e7d32"></div></div>`}
+/* schéma à compléter : une valeur est masquée, l'élève la retrouve */
+let mpX={i:-1};
+const mpFm=(t,v)=>t==='res'?fmtR(v):t==='bat'?v+' V':fmtC(v);
+function mpMk(i,sv){
+  const r=REAL[i],c=[];
+  r.c.forEach(a=>{try{const q=Object.assign({},SIM[a[0]],a[3]||{});const t=q.t;let v;
+    if(t==='res'&&q.R!==undefined)v=q.R;else if((t==='cap'||t==='cer'||t==='elc')&&q.C!==undefined)v=q.C;else if(t==='bat'&&q.E!==undefined)v=q.E;else return;
+    const lab=q.n||(SIM[a[0]]?nm(a[0]):(NAMES[a[0]]||a[0])),txt=mesc(lab+' '+mpFm(t,v));
+    if(sv.split('>'+txt+'</text>').length===2)c.push({lab,t,v,txt})}catch(e){}});
+  return c}
+function mpOpts(t,v){const f=t==='bat'?[v+3,v-3,v*2,Math.max(1,v/2)]:[v*10,v/10,v*2,v/2,v*4.7,v/4.7,v*22,v/22];const out=[mpFm(t,v)];
+  f.sort(()=>Math.random()-.5).forEach(x=>{if(out.length<4){const l=mpFm(t,t==='bat'?Math.round(x):x);if(out.indexOf(l)<0)out.push(l)}});return out.sort(()=>Math.random()-.5)}
+function mpXn(i,sv){
+  const c=mpMk(i,sv);if(!c.length){mpX={i,none:1};return}
+  const k=c[Math.floor(Math.random()*c.length)];mpX={i,k,opts:mpOpts(k.t,k.v),ans:null}}
+function mpXt(){mpS.x=mpS.x?0:1;mpX={i:-1};mpRef()}
+function mpXa(j){mpX.ans=j;mpRef()}
+function mpXr(){mpX={i:-1};mpRef()}
+function mpXs(i,sv){ /* retourne [svg éventuellement masqué, html question] */
+  if(!mpS.x)return[sv,''];
+  if(mpX.i!==i)mpXn(i,sv);
+  if(mpX.none)return[sv,'<div class="m" style="margin:6px 0">Ce montage n’a pas de valeur à deviner (pas de résistance, condensateur ni pile). Passe à un autre montage.</div>'];
+  const k=mpX.k,ok=mpX.ans!==null&&mpX.opts[mpX.ans]===mpFm(k.t,k.v);
+  const out=mpX.ans===null?sv.replace('>'+k.txt+'</text>','>'+mesc(k.lab)+' <tspan fill="#d00000" font-weight="700">?</tspan></text>'):sv;
+  const q=`<div style="margin:6px 0;padding:8px;border:2px solid #d00000;border-radius:8px"><b>Schéma à compléter :</b> quelle est la valeur du composant marqué « ? » (${mesc(k.lab)}) ?<div class="acts">${mpX.opts.map((o,j)=>`<button type="button" onclick="mpXa(${j})"${mpX.ans===j?' class="p"':''}>${mesc(o)}</button>`).join('')}</div>`
+   +(mpX.ans===null?'<div class="m">Aide : utilise les mesures et les formules du cours (loi d’Ohm, diviseur, constante de temps).</div>':ok?`<div class="ok" style="margin-top:6px"><b>Bonne réponse :</b> ${mesc(mpFm(k.t,k.v))}.</div>`:`<div class="ko" style="margin-top:6px"><b>Pas tout à fait.</b> La bonne valeur est ${mesc(mpFm(k.t,k.v))}.</div>`)
+   +`<div class="acts" style="margin-top:6px"><button type="button" onclick="mpXr()">Autre composant</button></div></div>`;
+  return[out,q]}
+/* fiche imprimable A4 */
+const mpPre={'Cours : lois de l’électricité (A à I)':'tension, courant et résistance ; loi d’Ohm ; utilisation du multimètre','Module 26 : cas et exercices':'lecture d’un schéma ; mesures de tension et de courant ; règles de sécurité de l’atelier','Arduino et domotique':'circuit LED + résistance ; notions du langage C simplifié ; câblage d’une plaque d’essai','Électroménager':'loi d’Ohm et puissance P = U × I ; sécurité 230 V ; test de continuité','Téléphone':'tensions continues basse tension ; diviseur de tension ; respect des polarités','Appareils en 2 parties':'alimentation et redressement ; méthode de dépannage bloc par bloc ; sécurité','Montages de base et alimentations':'symboles des composants ; circuits série et parallèle ; utilisation de la plaque d’essai','Composants, instruments et sécurité':'symboles normalisés ; mesures au multimètre ; règles de sécurité'};
+function mpPrint(i){
+  const r=REAL[i],g=mpGrp(r.n,i);let sv='';
+  try{sv=mpZn(schemaSvg(r,null,false).replace('max-height:340px','max-height:none'),r)}catch(e){}
+  let o=$('fchp');if(!o){o=document.createElement('div');o.id='fchp';document.body.appendChild(o)}
+  const td='border:1px solid #444;padding:5px',th=td+';background:#eee;text-align:left';
+  const tb=(h,rows)=>`<table style="width:100%;border-collapse:collapse;font-size:12px"><tr>${h.map(x=>`<th style="${th}">${x}</th>`).join('')}</tr>${rows.map(a=>`<tr>${a.map(x=>`<td style="${td}">${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  const pn=PAN[i]||[],h2='font-weight:700;margin:12px 0 4px;font-size:14px';
+  const obj=['Lire et interpréter le schéma du montage « '+mesc(r.n)+' »','Réaliser le câblage sur la plaque d’essai en respectant la nomenclature','Mesurer les grandeurs principales et les comparer aux valeurs attendues',r.zn?'Localiser une panne dans la bonne partie de l’appareil (alimentation ou carte mère) puis dans le bon composant':'Localiser et corriger une panne simple du montage'];
+  o.innerHTML=`<div style="font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;max-width:780px;margin:0 auto">${typeof lbLogo==='function'?lbLogo(22):''}<div style="text-align:center;border-bottom:3px solid #1f5fbf;padding-bottom:6px;margin-bottom:8px"><div style="font-size:12px;color:#444">Labotech Électronique · ${mesc(g)} · niveau ${mpLvN[mpLv(i)].toLowerCase()}</div><h1 style="margin:4px 0;font-size:20px">${mesc(r.n)}</h1></div>`
+  +`<div style="${h2}">Prérequis</div><div style="font-size:13px">${mesc(mpPre[g]||'')}</div>`
+  +`<div style="${h2}">Objectifs spécifiques</div><ul style="margin:2px 0;padding-left:20px;font-size:13px">${obj.map(x=>`<li>${x}</li>`).join('')}</ul>`
+  +`<div style="${h2}">Matériel didactique</div><div style="font-size:13px">${r.mat||''} · plaque d’essai, fils de liaison, multimètre, schéma imprimé.</div>`
+  +(r.goal?`<div style="${h2}">Principe</div><div style="font-size:13px">${r.goal}</div>`:'')
+  +`<div style="${h2}">Schéma du montage</div><div style="border:1px solid #888;padding:4px">${sv}</div>`
+  +`<div style="${h2}">Nomenclature</div>${tb(r.zn?['Composant','Valeur','Partie']:['Composant','Valeur'],mpNom(r))}`
+  +(r.cab&&r.cab.length?`<div style="${h2}">Câblage sur la plaque</div><ol style="margin:2px 0;padding-left:22px;font-size:13px">${r.cab.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')
+  +(pn.length?`<div style="${h2}">Pannes classiques</div>${tb(r.zn?['Symptôme','Partie','Où mesurer','Cause et remède']:['Symptôme','Où mesurer','Cause et remède'],pn.map(x=>r.zn?[mesc(x[2]),mpPl(r,mpPz(r,x)),mesc(x[3]),mesc(x[4])]:[mesc(x[2]),mesc(x[3]),mesc(x[4])]))}`:'')
+  +`<table style="width:100%;margin-top:18px;font-size:13px"><tr><td style="width:50%">Nom de l’élève :<br><br>……………………………</td><td>Visa de l’enseignant :<br><br>……………………………</td></tr></table></div>`;
+  try{window.print()}catch(e){}}
+
+/* ===== défi de diagnostic chronométré, pannes cumulées, fiche de diagnostic automatique ===== */
+let mpD={i:-1},mpDi=null;
+function mpDe(i){const r=REAL[i],pn=PAN[i]||[];
+  return pn.length?pn:[['w',Math.floor(r.w.length/2),'le montage ne fonctionne pas comme prévu.','Compare chaque liaison avec le câblage du montage.','Une liaison est coupée. Câblage attendu : '+(r.cab||[]).join(' ; ')+'.']]}
+const mpDk=x=>x[0]==='c'?'c:'+x[1][0]:'w:'+x[1];
+function mpDl(r,k,nom){const n=+k.slice(2),cn=j=>`${j+1}. ${nom[j][0]}${nom[j][1]!=='—'?' '+nom[j][1]:''}`;
+  if(k[0]==='c')return cn(n);const w=r.w[n];return cn(w[0])+' (broche '+(w[1]+1)+') → '+cn(w[2])+' (broche '+(w[3]+1)+')'}
+function mpDSv(){if(mpD.i<0||mpD.end)return;mpD.sel=[0,1].map(k=>{const e=$('mpds'+k);return e?e.value:''})}
+function mpDRe(){mpDSv();const v=$('mpv');if(v)v.innerHTML=mpView()}
+function mpDTick(){const e=$('mpdt');if(!e||mpD.i<0||mpD.end){clearInterval(mpDi);mpDi=null;return}const t=Math.floor((Date.now()-mpD.t0)/1000);e.textContent=Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'}
+function mpDStart(i,n,forced,w){const pn=mpDe(i),pool=pn.slice().sort(()=>Math.random()-.5),tg=[];
+  if(forced)forced.forEach(x=>tg.push(x));else pool.forEach(x=>{if(tg.length<n&&!tg.some(y=>mpDk(y)===mpDk(x)))tg.push(x)});
+  mpD={i,w:w||null,n:tg.length,tg,t0:Date.now(),hints:0,wrong:0,log:[],sel:['',''],end:null,sc:null,ok:0};
+  clearInterval(mpDi);mpDi=setInterval(mpDTick,1000);mpDRe()}
+function mpDHint(){if(mpD.i<0||mpD.end||mpD.hints>=2)return;mpDSv();mpD.hints++;mpDRe()}
+function mpDCheck(){
+  if(mpD.i<0||mpD.end)return;mpDSv();const r=REAL[mpD.i],nom=mpNom(r);
+  if(mpD.sel.slice(0,mpD.n).some(x=>!x)||(mpD.n===2&&mpD.sel[0]===mpD.sel[1])){const e=$('mpdm');if(e)e.innerHTML='<div class="ko">Choisis '+(mpD.n===2?'deux éléments différents.':'un élément.')+'</div>';return}
+  const keys=mpD.tg.map(mpDk),pk=mpD.sel.slice(0,mpD.n),good=pk.filter(k=>keys.indexOf(k)>=0).length;
+  mpD.log.push({t:Math.round((Date.now()-mpD.t0)/1000),p:pk.map(k=>mpDl(r,k,nom)),g:good});
+  if(good===mpD.n){mpDEnd(1)}else{mpD.wrong+=mpD.n-good;mpDRe();const e=$('mpdm');if(e)e.innerHTML='<div class="ko"><b>'+(mpD.n===2?good+' bonne(s) sur 2.':'Ce n’est pas la bonne réponse.')+'</b> Mesure encore, ou demande un indice (−15 points).</div>'}}
+function mpDEnd(ok){const sec=Math.round((Date.now()-mpD.t0)/1000);mpD.end=Date.now();mpD.ok=ok;mpD.sec=sec;
+  mpD.sc=ok?Math.max(0,100-15*mpD.hints-10*mpD.wrong-Math.max(0,Math.floor((sec-60*mpD.n)/10))):0;
+  if(ok&&mpD.sc>=50&&!mpHas('ok',mpD.i)){mpP.ok.push(REAL[mpD.i].n);mpSv()}
+  clearInterval(mpDi);mpDi=null;if(mpD.w&&ok)mpWsave();mpRef()}
+function mpDGive(){if(mpD.i<0||mpD.end)return;mpDEnd(0)}
+function mpDg(i){
+  const r=REAL[i],pn=PAN[i]||[],nom=mpNom(r);
+  const box=h=>`<div style="margin-top:10px;padding:8px;border:2px solid #1f5fbf;border-radius:10px"><div style="font-weight:700;margin-bottom:4px">⏱ Défi de diagnostic chronométré</div>${h}</div>`;
+  if(mpD.i!==i){
+    const two=new Set(mpDe(i).map(mpDk)).size>=2;
+    return box(`<div class="m" style="margin-bottom:6px">Un symptôme t’est donné. Trouve le composant ou la liaison en panne le plus vite possible, avec le moins d’indices et d’erreurs. Score sur 100 : −15 par indice, −10 par erreur, −1 par 10 s au-delà de ${'1 min'}.</div><div class="acts"><button class="p" type="button" onclick="mpDStart(${i},1)">Démarrer : 1 panne</button><button type="button" onclick="mpDStart(${i},2)"${two?'':' disabled'}>Démarrer : 2 pannes cumulées</button></div>${two?'':'<div class="m">Les pannes cumulées ne sont pas disponibles pour ce montage (une seule panne préparée).</div>'}`)}
+  const d=mpD,sym=d.tg.map(x=>mesc(x[2])).join(' <b>et</b> ');
+  const opts=`<option value="">— Choisis —</option><optgroup label="Composants">${r.c.map((a,j)=>`<option value="c:${j}">${mesc(mpDl(r,'c:'+j,nom))}</option>`).join('')}</optgroup><optgroup label="Liaisons (fils)">${r.w.map((w,j)=>`<option value="w:${j}">${mesc(mpDl(r,'w:'+j,nom))}</option>`).join('')}</optgroup>`;
+  const selH=[...Array(d.n).keys()].map(k=>`<label style="display:block;margin:4px 0">${d.n===2?'Panne '+(k+1)+' : ':''}<select id="mpds${k}" style="width:100%">${opts.replace('value="'+(d.sel[k]||'§')+'"','value="'+(d.sel[k]||'§')+'" selected')}</select></label>`).join('');
+  if(!d.end){
+    const hs=[];if(d.hints>=1)hs.push('Indice 1 : '+d.tg.map(x=>(x[0]==='c'?'un composant':'une liaison (fil)')+(r.zn?' ('+mpPl(r,mpPz(r,x))+')':'')).join(' · '));
+    if(d.hints>=2)hs.push('Indice 2 : '+d.tg.map(x=>mesc(x[3])).join(' · '));
+    return box(`${d.w?`<div class="m" style="margin-bottom:4px">🏆 Défi de la semaine ${mesc(d.w)} (une seule panne, imposée à tous)</div>`:''}<div>Temps : <b id="mpdt">0 min 00 s</b> · indices : ${d.hints}/2 · erreurs : ${d.wrong}</div><p style="margin:6px 0"><b>Symptôme${d.n===2?'s (2 pannes cumulées)':''} :</b> ${sym}</p>${hs.map(h=>`<div class="m" style="margin:4px 0">${h}</div>`).join('')}${selH}<div id="mpdm"></div><div class="acts"><button class="p" type="button" onclick="mpDCheck()">Valider le diagnostic</button><button type="button" onclick="mpDHint()"${d.hints>=2?' disabled':''}>Indice (−15)</button><button type="button" onclick="mpDGive()">Voir la solution</button></div>${d.log.length?`<div class="m" style="margin-top:6px"><b>Essais :</b> ${d.log.map(l=>l.t+' s : '+l.p.map(mesc).join(' + ')+(l.g?' ('+l.g+' bonne)':' (faux)')).join(' · ')}</div>`:''}`)}
+  const m=Math.floor(d.sec/60),sc=d.sc;
+  return box(`<div class="${d.ok?'ok':'ko'}"><b>${d.ok?'Diagnostic correct':'Solution affichée'}</b> en ${m} min ${String(d.sec%60).padStart(2,'0')} s · indices : ${d.hints} · erreurs : ${d.wrong}<br><b>Score : ${sc} / 100</b>${d.ok&&sc>=50?' · montage marqué « réussi »':''}</div>${d.tg.map(x=>`<p style="margin:6px 0"><b>Panne :</b> ${mesc(x[2])}<br><b>Cause et remède :</b> ${mesc(x[4])}</p>`).join('')}${mpWend()}<div class="acts"><button class="p" type="button" onclick="mpDPrint()">🖨 Fiche de diagnostic (A4)</button><button type="button" onclick="mpDStart(${i},${d.n})">Nouveau défi</button><button type="button" onclick="mpDStart(${i},2)"${new Set(mpDe(i).map(mpDk)).size>=2?'':' disabled'}>Défi à 2 pannes</button></div>`)}
+function mpDPrint(){
+  if(mpD.i<0||!mpD.end)return;const d=mpD,r=REAL[d.i];
+  let o=$('fchp');if(!o){o=document.createElement('div');o.id='fchp';document.body.appendChild(o)}
+  const td='border:1px solid #444;padding:6px',th=td+';background:#eee;text-align:left',e=x=>mesc(String(x==null?'':x));
+  const rows=d.log.length?d.log.map((l,k)=>`<tr><td style="${td}">${k+1}</td><td style="${td}">${l.t} s</td><td style="${td}">${l.p.map(e).join('<br>')}</td><td style="${td}">${l.g===d.n?'Correct':l.g?l.g+' correct(s) sur '+d.n:'Incorrect'}</td></tr>`).join(''):`<tr><td colspan="4" style="${td}">Aucun essai (solution affichée).</td></tr>`;
+  const dt=new Date().toLocaleDateString('fr-FR');
+  o.innerHTML=`<div style="font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;max-width:780px;margin:0 auto">${typeof lbLogo==='function'?lbLogo(22):''}<div style="text-align:center;border-bottom:3px solid #1f5fbf;padding-bottom:6px;margin-bottom:10px"><div style="font-size:12px;color:#444">Labotech Électronique · Dépannage</div><h1 style="margin:4px 0;font-size:22px">FICHE DE DIAGNOSTIC</h1></div>
+<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="${td};width:30%"><b>Date</b></td><td style="${td}">${dt}</td></tr><tr><td style="${td}"><b>Montage</b></td><td style="${td}">${e(r.n)}</td></tr><tr><td style="${td}"><b>Symptôme${d.n===2?'s':''}</b></td><td style="${td}">${d.tg.map(x=>e(x[2])).join('<br>')}</td></tr><tr><td style="${td}"><b>Durée</b></td><td style="${td}">${Math.floor(d.sec/60)} min ${String(d.sec%60).padStart(2,'0')} s</td></tr><tr><td style="${td}"><b>Indices utilisés</b></td><td style="${td}">${d.hints} sur 2</td></tr><tr><td style="${td}"><b>Résultat</b></td><td style="${td}">${d.ok?'Diagnostic correct':'Solution affichée'} · score ${d.sc} / 100</td></tr><tr><td style="${td}"><b>Technicien</b></td><td style="${td}">&nbsp;</td></tr></table>
+<div style="font-weight:700;margin:14px 0 4px">Essais de diagnostic</div><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="${th}">N°</th><th style="${th}">Temps</th><th style="${th}">Élément désigné</th><th style="${th}">Verdict</th></tr>${rows}</table>
+<div style="font-weight:700;margin:14px 0 4px">Cause et remède</div><table style="width:100%;border-collapse:collapse;font-size:13px">${d.tg.map(x=>`<tr><td style="${td};width:30%"><b>${e(x[0]==='c'?'Composant défectueux':'Liaison défectueuse')}</b></td><td style="${td}">${e(mpDl(r,mpDk(x),mpNom(r)))}<br>${e(x[4])}</td></tr>`).join('')}</table>
+<table style="width:100%;margin-top:26px;font-size:14px"><tr><td style="width:50%">Signature du technicien :<br><br><br>……………………………</td><td>Visa de l’enseignant :<br><br><br>……………………………</td></tr></table></div>`;
+  try{window.print()}catch(x){}}
+
+/* ===== Défi de la semaine du club : même montage et même panne pour tous, classement ===== */
+let mpW={msg:'',rank:null,uid:null,nom:''};
+try{mpW.nom=localStorage.getItem('lbmp_nom')||''}catch(e){}
+function mpWk(d){d=d||new Date();const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())),dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-S'+String(w).padStart(2,'0')}
+function mpWh(wk){let h=2166136261;for(const c of 'labotech'+wk){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function mpWd(){const wk=mpWk(),h=mpWh(wk),L=[];REAL.forEach((r,i)=>{if((PAN[i]||[]).length)L.push(i)});const i=L[h%L.length],pn=PAN[i];return{wk,i,x:pn[(h>>>7)%pn.length]}}
+function mpWL(){try{return JSON.parse(localStorage.getItem('lbmw')||'{}')}catch(e){return{}}}
+function mpWsaveLocal(rec){const o=mpWL(),b=o[rec.wk];if(!b||b.sc<rec.sc||(b.sc===rec.sc&&b.sec>rec.sec)){o[rec.wk]=rec;try{localStorage.setItem('lbmw',JSON.stringify(o))}catch(e){}}}
+function mpWnom(v){mpW.nom=String(v).slice(0,20);try{localStorage.setItem('lbmp_nom',mpW.nom)}catch(e){}}
+async function mpWcloud(rec){
+  const B='https://www.gstatic.com/firebasejs/10.14.1/';
+  const [a,au,f]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=a.getApp(),u=au.getAuth(app).currentUser;if(!u)throw new Error('auth');
+  const db=f.getFirestore(app),wk=mpWk();
+  if(rec){const ref=f.doc(db,'defis_semaine',wk+'_'+u.uid),old=await f.getDoc(ref);
+    if(!old.exists()||old.data().score<rec.sc||(old.data().score===rec.sc&&old.data().sec>rec.sec))await f.setDoc(ref,{semaine:wk,uid:u.uid,nom:rec.nom,score:rec.sc,sec:rec.sec,indices:rec.h,erreurs:rec.w,montage:rec.mont,ts:Date.now()})}
+  const q=f.query(f.collection(db,'defis_semaine'),f.where('semaine','==',wk),f.limit(100)),sn=await f.getDocs(q);
+  return{uid:u.uid,rows:sn.docs.map(d=>d.data())}}
+async function mpWrk(rec){
+  mpW.msg='Chargement du classement…';mpWre();
+  try{const r=await mpWcloud(rec);mpW.uid=r.uid;mpW.rank=r.rows.sort((x,y)=>y.score-x.score||x.sec-y.sec).slice(0,10);mpW.msg=''}
+  catch(e){mpW.msg='Classement en ligne indisponible (pas de connexion, ou règles Firestore à autoriser). Ton score reste enregistré sur cet appareil.'}
+  mpWre()}
+function mpWre(){const e=$('mpw');if(e)e.innerHTML=mpWi()}
+function mpWi(){
+  const d=mpWd(),r=REAL[d.i],loc=mpWL()[d.wk],lv=mpLv(d.i);
+  const rk=mpW.rank?`<table style="width:100%;border-collapse:collapse;font-size:90%;margin-top:6px"><tr><th align="left">Rang</th><th align="left">Pseudo</th><th align="left">Score</th><th align="left">Temps</th></tr>${mpW.rank.map((x,k)=>`<tr${x.uid===mpW.uid?' style="font-weight:700;background:rgba(46,125,50,.12)"':''}><td style="border-top:1px solid var(--line);padding:3px">${k+1}${k===0?' 🥇':k===1?' 🥈':k===2?' 🥉':''}</td><td style="border-top:1px solid var(--line);padding:3px">${mesc(x.nom||'—')}</td><td style="border-top:1px solid var(--line);padding:3px">${+x.score} / 100</td><td style="border-top:1px solid var(--line);padding:3px">${Math.floor(x.sec/60)} min ${String(x.sec%60).padStart(2,'0')} s</td></tr>`).join('')}</table>`:'';
+  return `<div style="font-weight:700">🏆 Défi de la semaine du club · ${d.wk}</div><p style="margin:4px 0">Même montage et même panne pour tous les élèves cette semaine : <b>${d.i+1}. ${mesc(r.n)}</b> <b style="color:${mpLvC[lv]}">● ${mpLvN[lv]}</b></p>`
+  +`<div style="display:flex;gap:6px;flex-wrap:wrap"><input type="text" id="mpwn" maxlength="20" value="${mesc(mpW.nom)}" placeholder="Ton nom ou pseudo (classement)" oninput="mpWnom(this.value)" aria-label="Pseudo" style="flex:1 1 200px"><button class="p" type="button" onclick="mpWgo()">Relever le défi</button><button type="button" onclick="mpWrk()">Actualiser le classement</button></div>`
+  +(loc?`<div class="m" style="margin-top:6px">Ton meilleur score cette semaine sur cet appareil : <b>${loc.sc} / 100</b> en ${Math.floor(loc.sec/60)} min ${String(loc.sec%60).padStart(2,'0')} s.</div>`:'<div class="m" style="margin-top:6px">Tu n’as pas encore relevé le défi cette semaine.</div>')
+  +(mpW.msg?`<div class="m" style="margin-top:4px">${mesc(mpW.msg)}</div>`:'')+rk}
+function mpWgo(){
+  if(!mpW.nom.trim()){mpW.msg='Entre d’abord ton nom ou ton pseudo pour apparaître au classement.';mpWre();const e=$('mpwn');if(e)e.focus();return}
+  const d=mpWd();mpS.i=d.i;mpS.x=0;mpDStart(d.i,1,[d.x],d.wk);mpRef();const v=$('mpv');if(v)v.scrollIntoView({behavior:'smooth',block:'start'})}
+function mpWend(){
+  const d=mpD;if(!d.w)return'';
+  return `<div class="m" style="margin:6px 0">🏆 Défi de la semaine ${mesc(d.w)} : ${d.ok?'score enregistré sur cet appareil et envoyé au classement du club (si tu es connecté).':'solution affichée, rien n’est enregistré.'}</div>${d.ok?'<div class="acts"><button type="button" onclick="mpWcopy()">Copier mon résultat</button><button type="button" onclick="mpWcsv()">Télécharger (CSV)</button></div>':''}`}
+function mpWtxt(){const d=mpD;return 'Labotech · Défi de la semaine '+d.w+' · '+REAL[d.i].n+' · '+(mpW.nom||'—')+' · score '+d.sc+'/100 · '+d.sec+' s · indices '+d.hints+' · erreurs '+d.wrong}
+function mpWcopy(){const t=mpWtxt();try{navigator.clipboard.writeText(t).then(()=>{mpW.msg='Résultat copié.';mpWre()},()=>mpWcsv())}catch(e){mpWcsv()}}
+function mpWcsv(){const d=mpD,q=x=>'"'+String(x).replace(/"/g,'""')+'"',l=['semaine;pseudo;montage;score;duree_s;indices;erreurs;date',[q(d.w),q(mpW.nom||''),q(REAL[d.i].n),d.sc,d.sec,d.hints,d.wrong,new Date().toISOString().slice(0,10)].join(';')].join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+l],{type:'text/csv;charset=utf-8'}));a.download='defi-'+d.w+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+function mpWsave(){const d=mpD,rec={wk:d.w,nom:(mpW.nom||'').trim()||'Anonyme',sc:d.sc,sec:d.sec,h:d.hints,w:d.wrong,mont:REAL[d.i].n};mpWsaveLocal(rec);mpWrk(rec)}
+function mpView(){
+  const i=mpS.i,r=REAL[i],N=REAL.length;let sv='';
+  try{sv=schemaSvg(r,null,false).replace('max-height:340px','max-height:520px');sv=mpZn(sv,r)}catch(e){sv='<div class="ko">Schéma indisponible pour ce montage.</div>'}
+  const xq=mpXs(i,sv);sv=xq[0];const xh=xq[1];const lv=mpLv(i);const hid=!!(mpS.x&&mpX.i===i&&mpX.k&&mpX.ans===null);
+  const pn=PAN[i]||[];
+  const pt=pn.length?`<details style="margin-top:8px"><summary><b>Pannes classiques de ce montage (${pn.length})</b></summary>${mtb(r.zn?['Symptôme','Partie','Où mesurer','Cause et remède']:['Symptôme','Où mesurer','Cause et remède'],pn.map(x=>r.zn?[mesc(x[2]),mpPl(r,mpPz(r,x)),mesc(x[3]),mesc(x[4])]:[mesc(x[2]),mesc(x[3]),mesc(x[4])]))}</details>`:`<div class="m" style="margin-top:8px">Aucune panne préparée : « Exercice de panne » coupe une liaison du montage au hasard. Compare alors chaque liaison avec le câblage ci-dessus.</div>`;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 6px"><button type="button" onclick="mpSel(${(i+N-1)%N})" aria-label="Montage précédent">◀</button><b style="flex:1 1 180px;text-align:center">${i+1} / ${N} · ${mesc(r.n)}</b><button type="button" onclick="mpSel(${(i+1)%N})" aria-label="Montage suivant">▶</button></div>`
+  +`<div class="m" style="margin:2px 0 6px">${mesc(mpGrp(r.n,i))} · <b style="color:${mpLvC[lv]}">● ${mpLvN[lv]}</b></div><div class="acts" style="margin:4px 0"><button type="button" onclick="mpTg('fav',${i})"${mpHas('fav',i)?' class="p"':''}>${mpHas('fav',i)?'★ Favori':'☆ Ajouter aux favoris'}</button><button type="button" onclick="mpTg('ok',${i})"${mpHas('ok',i)?' class="p"':''}>${mpHas('ok',i)?'✔ Réussi':'Marquer comme réussi'}</button><button type="button" onclick="mpPrint(${i})">🖨 Fiche PDF (A4)</button><button type="button" onclick="mpXt()"${mpS.x?' class="p"':''}>✏️ Schéma à compléter</button></div>`
+  +(r.goal?`<p style="margin:4px 0"><b>Objectif :</b> ${r.goal}</p>`:'')
+  +`<div style="font-weight:700;margin:8px 0 2px">Schéma du montage</div>${sv}<div class="m" style="font-size:.85em;margin:2px 0 6px">Un fil = une couleur par nœud électrique ; un point marque une jonction (3 liaisons ou plus).</div>${xh}`
+  +`<p style="margin:6px 0"><b>Matériel :</b> ${hid?'<span class="m">(masqué pendant l’exercice : il donne les valeurs)</span>':(r.mat||'—')}</p>`
+  +`<div style="font-weight:700;margin:8px 0 2px">Composants (nomenclature)</div>${mtb(r.zn?['Composant','Valeur','Partie']:['Composant','Valeur'],mpNom(r).map(w=>hid&&w[0]===mesc(mpX.k.lab)&&w[1]===mesc(mpFm(mpX.k.t,mpX.k.v))?[w[0],'?'].concat(w.slice(2)):w))}`
+  +(r.cab&&r.cab.length?`<div style="font-weight:700;margin:8px 0 2px">Câblage sur la plaque</div><ol style="margin:4px 0;padding-left:22px">${r.cab.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')
+  +mpTwo(i)+`<div class="acts" style="margin-top:10px"><button class="p" onclick="mpGo(${i},0)">Monter sur la plaque</button><button onclick="mpGo(${i},1)">Je câble moi-même</button><button onclick="mpGo(${i},2)" style="background:#e5484d;color:#fff">Monter avec une panne</button></div>`+pt+mpDg(i)}
+function mpSel(i){mpS.i=+i;const v=$('mpv');if(v)v.innerHTML=mpView();document.querySelectorAll('#mpl [data-mp]').forEach(b=>{b.className=+b.dataset.mp===mpS.i?'p':''});if(v)v.scrollIntoView({behavior:'smooth',block:'start'})}
+function mpFlt(k,v){mpS[k]=v;const l=$('mpl');if(l)l.innerHTML=mpList()}
+function mpGo(i,m){$('real').value=String(i);tab(0);realInfo();if(m===2)realPanne();else realGo(m===0);window.scrollTo(0,0)}
+function mpCard(){
+  try{
+    const gs=mpGroups();
+    return `<div id="mpx">`+mcard('Tous les montages sur plaque et leurs schémas ('+REAL.length+')',
+     `<p class="m" style="margin:4px 0 8px">Choisis un montage : tu vois son schéma, son matériel, sa nomenclature, son câblage et ses pannes classiques. Un bouton le monte directement sur la plaque (onglet Montage), prêt, à câbler toi-même ou avec une panne à trouver.</p>`
+     +`<div id="mpw" style="margin:0 0 10px;padding:8px;border:2px solid #ed8a00;border-radius:10px">${mpWi()}</div>`
+     +`<div style="display:flex;gap:6px;flex-wrap:wrap"><input type="search" id="mpq" value="${mesc(mpS.q)}" placeholder="Rechercher (LED, transistor, NE555, Arduino…)" oninput="mpFlt('q',this.value)" aria-label="Rechercher un montage" style="flex:2 1 220px"><select onchange="mpFlt('g',this.value)" aria-label="Catégorie" style="flex:1 1 200px"><option value="">Toutes les catégories</option>${gs.map(g=>`<option value="${mesc(g)}"${g===mpS.g?' selected':''}>${mesc(g)}</option>`).join('')}</select></div>`
+     +`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><select onchange="mpFlt('l',this.value)" aria-label="Niveau" style="flex:1 1 140px"><option value="">Tous les niveaux</option>${[1,2,3].map(k=>`<option value="${k}"${+mpS.l===k?' selected':''}>${mpLvN[k]}</option>`).join('')}</select><select onchange="mpFlt('f',this.value)" aria-label="Suivi" style="flex:1 1 140px"><option value="">Tous les montages</option><option value="fav"${mpS.f==='fav'?' selected':''}>★ Mes favoris</option><option value="ok"${mpS.f==='ok'?' selected':''}>✔ Réussis</option><option value="todo"${mpS.f==='todo'?' selected':''}>À faire</option></select></div><div id="mpprog">${mpProg()}</div>`
+     +`<div id="mpl" style="margin-top:8px">${mpList()}</div><div id="mpv">${mpView()}</div>`)+`</div>`
+  }catch(e){return ''}}
+
 function mrCard(){
   const a=MRA[mrs.i],NV=['','Facile','Moyen','Difficile'];
   const opt=(v,t,sel)=>`<option value="${mesc(v)}"${v===sel?' selected':''}>${mesc(t)}</option>`;
