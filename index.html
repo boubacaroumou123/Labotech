@@ -451,8 +451,12 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <div class="bar"><button class="p" onclick="arGo()">▶ Exécuter</button><button onclick="arStop()">■ Arrêter</button></div>
 <label style="display:block;margin-top:8px">Vitesse <select id="arsp"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option></select></label>
 <pre id="arlog" aria-live="polite" style="min-height:60px;max-height:140px;overflow:auto;margin:8px 0 0;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap"></pre>
-<details class="gd" style="margin-top:10px"><summary>Instructions disponibles</summary><ul><li><code>pinMode</code>, <code>digitalWrite</code>, <code>analogWrite</code> (≥128 = allumé), <code>delay</code>, <code>millis</code></li><li><code>Serial.println</code> (affiché dans la console)</li><li><code>for</code>, <code>while</code>, <code>if</code>, tableaux, <code>#define</code>, fonctions, <code>bitRead</code>, <code>map</code>, <code>random</code></li><li>Broches : <code>pinMode</code> (<code>INPUT</code>, <code>OUTPUT</code>, <code>INPUT_PULLUP</code> = rappel 20 kΩ) sur D2–D13 et A0–A5. Une broche non câblée se lit à 0. Sans <code>pinMode(p, OUTPUT)</code>, <code>digitalWrite</code> n’agit pas (comme sur une vraie carte).</li><li>Lecture : <code>digitalRead</code>, <code>analogRead(A0…A5)</code> (0 à 1023 = 0 à VCC).</li><li><code>analogWrite</code> : le PWM est simulé par sa tension moyenne (idéal pour moteur et servo ; une LED peut rester éteinte sous ≈ 40 %).</li><li>Moteurs, relais, transistors : câblés sur une broche comme sur une vraie carte (une broche ne donne que 40 mA, sinon la carte grille).</li><li><code>Servo</code> (<code>attach</code>, <code>write</code>), <code>tone</code>/<code>noTone</code>, <code>shiftOut</code> (74HC595), <code>pulseIn</code> (HC-SR04 : TRIG puis ECHO), <code>readTemperature(pin)</code> et <code>readHumidity(pin)</code> (DHT).</li></ul></details></div>
-<div id="fht" hidden></div><div id="pcb" hidden></div><div id="slr" hidden></div><div id="ana" hidden></div><div id="crs" hidden></div><div id="bat" hidden></div>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="arin" type="text" placeholder="Envoyer au port série (ex. 1)" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')arSend()" aria-label="Envoyer au port série" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:6px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px"><button type="button" onclick="arSend()">Envoyer</button></div>
+<div id="arlcd" hidden style="margin-top:8px"></div>
+<div id="arplot" hidden style="margin-top:8px"></div>
+<div id="arpins" style="margin-top:8px"></div>
+<details class="gd" style="margin-top:10px"><summary>Instructions disponibles</summary><ul><li><code>pinMode</code>, <code>digitalWrite</code>, <code>analogWrite</code> (≥128 = allumé), <code>delay</code>, <code>millis</code></li><li><code>Serial.print</code> / <code>println</code> (avec <code>HEX</code>, <code>BIN</code> ou nombre de décimales), <code>Serial.available</code>, <code>read</code>, <code>parseInt</code> (champ « Envoyer »), traceur série automatique pour les nombres</li><li><code>LiquidCrystal lcd(12,11,5,4,3,2);</code> puis <code>lcd.begin(16,2)</code>, <code>setCursor</code>, <code>print</code>, <code>clear</code> : écran LCD virtuel</li><li>L’état des broches D2–D13 et A0–A5 s’affiche sous la console ; l’onglet <b>Analyseur</b> trace leurs signaux dans le temps</li><li><code>for</code>, <code>while</code>, <code>if</code>, tableaux, <code>#define</code>, fonctions, <code>bitRead</code>, <code>map</code>, <code>random</code></li><li>Broches : <code>pinMode</code> (<code>INPUT</code>, <code>OUTPUT</code>, <code>INPUT_PULLUP</code> = rappel 20 kΩ) sur D2–D13 et A0–A5. Une broche non câblée se lit à 0. Sans <code>pinMode(p, OUTPUT)</code>, <code>digitalWrite</code> n’agit pas (comme sur une vraie carte).</li><li>Lecture : <code>digitalRead</code>, <code>analogRead(A0…A5)</code> (0 à 1023 = 0 à VCC).</li><li><code>analogWrite</code> : le PWM est simulé par sa tension moyenne (idéal pour moteur et servo ; une LED peut rester éteinte sous ≈ 40 %).</li><li>Moteurs, relais, transistors : câblés sur une broche comme sur une vraie carte (une broche ne donne que 40 mA, sinon la carte grille).</li><li><code>Servo</code> (<code>attach</code>, <code>write</code>), <code>tone</code>/<code>noTone</code>, <code>shiftOut</code> (74HC595), <code>pulseIn</code> (HC-SR04 : TRIG puis ECHO), <code>readTemperature(pin)</code> et <code>readHumidity(pin)</code> (DHT).</li></ul></details></div>
+<div id="fht" hidden></div><div id="pcb" hidden></div><div id="slr" hidden></div><div id="ana" hidden></div><div id="crs" hidden></div><div id="bat" hidden></div><div id="lan" hidden></div><div id="tol" hidden></div><div id="dom" hidden></div><div id="dgn" hidden></div>
 <div id="fic" hidden><p class="sub" id="fsub">Fiches des composants : rôle, brochage, formules, erreurs fréquentes.</p><div class="acts" style="margin-bottom:8px"><button type="button" id="fm0" class="p" onclick="fiMode(0)" style="flex:1">Composants</button><button type="button" id="fm1" onclick="fiMode(1)" style="flex:1">Appareils</button><button type="button" onclick="fiPdfAll()" style="flex:1 1 100%">Imprimer / PDF : toutes les fiches</button></div><input id="fq2" type="search" placeholder="Rechercher un composant" oninput="fiShow()" aria-label="Rechercher un composant" style="width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px"><select id="fcat" onchange="fiShow()" aria-label="Catégorie" style="width:100%;margin-bottom:8px"></select><div class="row" id="fl"></div><div class="an" id="fd" hidden></div></div>
 <div id="sol" hidden>
 <p class="sub">Défi : insère le composant, retourne la carte, puis soude toutes ses pattes. Fais glisser le fer sur la pastille, attends qu’elle chauffe, approche le fil d’étain, puis retire le fer.</p>
@@ -574,17 +578,17 @@ function solve1(){
   const b0=bats[0],gnd=gz.length?gz[0].N[0]:(b0.src?b0.N[b0.gp]:b0.B);
   const el=c=>{
     if(c.f)return[1e-9,0];
-    if(c.t==='bat'){const g=1/(c.Ri||1);return[g,-g*(c.E===undefined?9:c.E)]}
-    if(c.t==='res')return[c.burn?1e-9:1/rEff(c),0];
+    if(c.t==='bat'){const g=1/(c.Ri||1);return[g,-g*(c.E===undefined?9:c.E)*tolF(c,'E')]}
+    if(c.t==='res')return[c.burn?1e-9:1/rAct(c),0];
     if(c.t==='sw')return[c.closed?1000:1e-9,0];
-    if(c.t==='bulb')return[c.burn?1e-9:1/(c.Rb||90),0];
-    if(c.t==='mot')return[1/(c.Rm||40),0];
+    if(c.t==='bulb')return[c.burn?1e-9:1/((c.Rb||90)*tolF(c,'R')),0];
+    if(c.t==='mot')return[1/((c.Rm||40)*tolF(c,'R')),0];
     if(c.t==='fus')return[c.burn?1e-9:10,0];
-    if(c.t==='buz')return[1/(c.Rz||60),0];
+    if(c.t==='buz')return[1/((c.Rz||60)*tolF(c,'R')),0];
     if(c.t==='vs'){const Rs=c.Rs||1;return[1/Rs,-vsE(c)/Rs]}
-    if(c.t==='cap'&&TR){const g=(c.C===undefined?0.1:c.C)*1e-6/TR.dt;return[g,-g*(c.qv||0)]}
+    if(c.t==='cap'&&TR){const g=(c.C===undefined?0.1:c.C)*tolF(c,'C')*1e-6/TR.dt;return[g,-g*(c.qv||0)]}
     if(c.t==='cap'||c.t==='qz')return[1e-9,0];
-    if(c.t==='ind'&&TR&&!c.sub){const L=(c.L||10)*1e-3,R=c.Rl||2,d=L+R*TR.dt;return[TR.dt/d,L*(c.il||0)/d]}
+    if(c.t==='ind'&&TR&&!c.sub){const L=(c.L||10)*tolF(c,'L')*1e-3,R=c.Rl||2,d=L+R*TR.dt;return[TR.dt/d,L*(c.il||0)/d]}
     if(c.t==='ind')return[1/(c.Rl||2),0];
     if(c.t==='zen'){const st=c.burn?0:(c.st||0),g=1/(c.Rd||20);return st===1?[g,-(c.vf||0.7)*g]:st===2?[g,(c.vz||5.1)*g]:st===3?[g,-(c.vz||5.1)*g]:[1e-9,0]}
     if(c.t==='phd'&&!c.on&&!c.burn)return[1e-9,-(c.L||0)/100*0.002];
@@ -743,7 +747,7 @@ function dmm(){
   const par={},fd=k=>{while(par[k]!==undefined&&par[k]!==k)k=par[k];return k};
   wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});
   const dv=ok?(VOLT[ma]||0)-(VOLT[mb]||0):0,cs=ok?C(ma):null,same=ok&&cs&&C(mb)===cs&&ix(ma)!==ix(mb);
-  const rs=()=>{if(!ok)return Infinity;if(fd(ma)===fd(mb))return 0;if(!same)return Infinity;if(cs.t==='res')return rEff(cs);if(cs.t==='sw')return cs.closed?0:Infinity;if(cs.t==='fus')return cs.burn?Infinity:0;return Infinity};
+  const rs=()=>{if(!ok)return Infinity;if(fd(ma)===fd(mb))return 0;if(!same)return Infinity;if(cs.t==='res')return rAct(cs);if(cs.t==='sw')return cs.closed?0:Infinity;if(cs.t==='fus')return cs.burn?Infinity:0;return Infinity};
   const fo=x=>x===Infinity?'OL':x>=1000?(x/1000).toFixed(2):x.toFixed(1);
   let t='0.00',u='V',m='DC',note='',beep=false;
   if(dmF===0){t='';u='';m=''}
@@ -3031,6 +3035,11 @@ const vsE=c=>c.sub==='sol'?6*(0.1+0.9*(c.L===undefined?70:c.L)/100):c.sub==='lm3
 const fmtC=C=>C>=1?+C.toFixed(1)+' µF':Math.round(C*1000)+' nF';
 const rEff=c=>c.ctl&&c.ctl[0]==='H'?100000*Math.pow(0.05,c.H/100):c.ctl&&c.ctl[0]==='G'?100000*Math.pow(0.02,c.G/100):c.ctl&&c.ctl[0]==='T'?10000*Math.exp(3950*(1/(c.T+273.15)-1/298.15)):c.ctl&&c.ctl[0]==='L'?500*Math.pow(200,1-c.L/100):c.R;
 const fmtR=r=>r>=1000?+(r/1000).toFixed(1)+' kΩ':Math.round(r)+' Ω';
+var TOL={on:0,R:5,C:20,L:10,E:5,mode:0,noise:0};
+function tolF(c,k){if(!TOL.on)return 1;const p=(TOL[k]||0)/100;if(TOL.mode===1)return 1+p;if(TOL.mode===2)return 1-p;
+  c.tu=c.tu||{};if(c.tu[k]===undefined)c.tu[k]=Math.max(-1,Math.min(1,Math.random()+Math.random()-1));return 1+c.tu[k]*p}
+function rAct(c){return rEff(c)*(c.ctl?1:tolF(c,'R'))}
+
 const SIM={
  bat:{t:'bat'},p15:{t:'bat',n:'Pile 1,5 V',E:1.5},b12:{t:'bat',n:'Batterie 12 V',E:12},usb:{t:'bat',n:'Alimentation USB 5 V',E:5},
  lab:{t:'bat',n:'Alimentation de laboratoire',E:5,ctl:['E',0,30,0.5,'V','Tension']},
@@ -3927,7 +3936,16 @@ REAL26.push({n:'26-15 · Porte NON (portes logiques)',reg:0,mat:'Alimentation US
  w:[[0,0,1,0],[0,0,3,1],[1,1,3,0],[1,1,2,0],[2,1,0,1],[3,3,0,1],[3,2,4,0],[4,1,5,0],[5,1,0,1]],
  cab:['+ 5 V → interrupteur A et → VCC de la porte','A → entrée de la porte et → 10 kΩ (rappel au 0 V)','sortie Y → 330 Ω → LED (+) ; LED (−) → − 5 V','GND de la porte et 10 kΩ → − 5 V'],
  goal:'Porte NON : S = Ā. Lance la simulation : A = 0 donc la LED est allumée. Ferme l’interrupteur (A = 1) : la sortie passe à 0 et la LED s’éteint.'});
-REAL.push(...REAL26);
+REAL.push(...REAL26);REAL.push({n:'Installation solaire autonome : panneau, fusible, diode, régulateur, batterie, lampe',reg:0,mat:'Panneau solaire 18 V · fusible · diode anti-retour · régulateur de charge (Zener shunt 14,4 V) · batterie 12 V réglable · interrupteur · lampe 12 V (5 W)',
+ c:[['gen',20,300,{E:18,Rs:5,n:'Panneau solaire 18 V'}],['fus',30,60,{}],['dio',150,60,{}],['lab',150,300,{E:12.5,Ri:0.05,n:'Batterie 12 V (tension réglable)'}],['sw',270,60,{}],['l12',270,200,{out:true}],['zen5',270,320,{vz:14.4,vf:0.7,Rd:0.2,max:10,n:'Régulateur de charge (shunt 14,4 V)'}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,0,4,0],[4,1,5,0],[5,1,3,1],[0,1,3,1],[6,1,2,1],[6,0,3,1]],
+ cab:['+ panneau → fusible','fusible → diode anti-retour (la batterie ne se vide pas dans le panneau la nuit)','diode → + batterie','+ batterie → interrupteur → lampe → − batterie','− panneau → − batterie','régulateur : cathode au + batterie, anode au − batterie'],
+ goal:'Le panneau charge la batterie à travers la diode (≈ 1 A) et la batterie alimente la lampe. Sélectionne la batterie et monte sa tension à 14,5 V ou plus (batterie pleine) : le régulateur (Zener 14,4 V en parallèle) dérive le courant du panneau et évite la surcharge. Baisse le panneau sous 12,7 V : la diode bloque et la charge s’arrête.'});
+REAL.push({n:'Onduleur 12 V → 230 V : oscillateur, transformateur élévateur, lampe',reg:1,mat:'Oscillateur 12 V / 50 Hz (étage de commutation de l’onduleur, alimenté par la batterie) · transformateur élévateur · lampe 230 V (60 W)',
+ c:[['gf',20,320,{E:0,Ap:12,fq:50,n:'Onduleur : oscillateur 12 V / 50 Hz'}],['xfo',20,30,{k:19.2,tl:'12 V → 230 V',ctl:['k',1,25,0.5,'','Rapport Us/Up']}],['l12',200,120,{Rb:882,Pn:60,n:'Lampe 230 V (60 W)',out:true}]],
+ w:[[0,0,1,0],[0,1,1,1],[1,2,2,0],[1,3,2,1]],
+ cab:['oscillateur → P1 et P2 du transformateur','S1 → lampe','S2 → lampe'],
+ goal:'Un onduleur hache le 12 V de la batterie à 50 Hz (l’oscillateur) puis un transformateur élève la tension. Lance la simulation : la lampe reçoit Us = k × Up ≈ 230 V (≈ 0,26 A). Change le rapport k du transformateur pour voir la tension de la lampe varier.'});
 REAL.push(
 {n:'Comparateur LM393 : détecteur de lumière',reg:0,mat:'Alimentation 5 V · LM393 · diviseur 10 kΩ + photorésistance · référence 2,5 V · LED + 330 Ω',
  c:[['usb',20,300,{}],['res',10,20,{R:10000}],['ldr',10,120,{L:80}],['res',100,20,{R:10000}],['res',100,120,{R:10000}],['cmp393',200,60,{}],['res',250,260,{R:330}],['led',250,180,{}]],
@@ -5622,15 +5640,135 @@ void loop() {
 };
 const EXM={"Clignotant (D2)":"LED clignotante","Chenillard D2 à D5":"4 LED (chenillard, compteur binaire)","Compteur binaire 0-15":"4 LED (chenillard, compteur binaire)","Alternance D2 / D3":"4 LED (chenillard, compteur binaire)","SOS en morse (D2)":"LED clignotante","Bouton D6 → LED D2":"Bouton + LED (résistance de rappel)","Bouton INPUT_PULLUP":"Bouton INPUT_PULLUP + LED","Potentiomètre A0 → barre de LED":"Réglage → barre de 4 LED","Feu tricolore":"Feu tricolore","Veilleuse (photorésistance)":"Veilleuse (photorésistance)","Buzzer : bip bip":"Buzzer (bip)","Servomoteur : balayage":"Servomoteur","Radar de recul (HC-SR04)":"Radar de recul (HC-SR04 + LED)","Moteur DC : accélération (PWM)":"Moteur DC (transistor, PWM)","Détecteur de mouvement (PIR)":"Détecteur de mouvement (PIR + LED)","Thermomètre DHT22":"Thermomètre (DHT22 + LED)"};
 Object.assign(EX,{"Domotique : éclairage automatique": "// PIR sur D6, lumière sur A0 : la lampe D2 s'allume si présence ET nuit\nvoid setup() {\n  pinMode(6, INPUT);\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  int presence = digitalRead(6);\n  int lumiere = analogRead(A0);\n  if (presence == 1 && lumiere < 500) digitalWrite(2, HIGH);\n  else digitalWrite(2, LOW);\n  delay(50);\n}", "Domotique : alarme de porte": "// Contact de porte entre D6 et GND : porte ouverte = LOW\nvoid setup() {\n  pinMode(6, INPUT_PULLUP);\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(6) == LOW) digitalWrite(2, HIGH);\n  else digitalWrite(2, LOW);\n  delay(50);\n}", "Domotique : arrosage automatique": "// Humidité sur A0 : la pompe D2 démarre si la terre est sèche\nvoid setup() {\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  int humidite = analogRead(A0);\n  if (humidite < 400) digitalWrite(2, HIGH);\n  else if (humidite > 600) digitalWrite(2, LOW);\n  delay(100);\n}", "Domotique : thermostat": "// Thermostat avec hystérésis : 19 °C allumé, 21 °C éteint\nint chauffage = 2;\n\nvoid setup() {\n  pinMode(chauffage, OUTPUT);\n}\n\nvoid loop() {\n  float t = readTemperature(4);\n  if (t < 19) digitalWrite(chauffage, HIGH);\n  if (t > 21) digitalWrite(chauffage, LOW);\n  delay(500);\n}", "Domotique : détecteur de gaz": "// Gaz sur A0 : alarme D2 au-dessus du seuil\nvoid setup() {\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  int gaz = analogRead(A0);\n  if (gaz > 600) digitalWrite(2, HIGH);\n  else digitalWrite(2, LOW);\n  delay(100);\n}"});Object.assign(EXM,{"Domotique : éclairage automatique": "Éclairage automatique (PIR + lumière)", "Domotique : alarme de porte": "Alarme de porte (contact)", "Domotique : arrosage automatique": "Arrosage automatique (humidité)", "Domotique : thermostat": "Thermostat (DHT22 + chauffage)", "Domotique : détecteur de gaz": "Détecteur de gaz (alarme)"});Object.assign(EX,{"Domotique : lampe sur relais": "// Relais piloté par D9 via un transistor : lampe 5 s allumée, 5 s éteinte\nvoid setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(9, HIGH);\n  delay(5000);\n  digitalWrite(9, LOW);\n  delay(5000);\n}", "Domotique : vanne d’arrosage": "// Électrovanne sur D9 : ouverte 2 s toutes les 6 s\nvoid setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(9, HIGH);\n  delay(2000);\n  digitalWrite(9, LOW);\n  delay(4000);\n}"});Object.assign(EXM,{"Domotique : lampe sur relais": "Lampe sur relais (basse tension)", "Domotique : vanne d’arrosage": "Vanne d’arrosage (électrovanne)"});
+Object.assign(EX,{
+"LCD 16×2 : compteur de secondes":`// Écran LCD virtuel (pas besoin de câbler les broches)
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+int s = 0;
+
+void setup() {
+  lcd.begin(16, 2);
+  lcd.print("Labotech");
+}
+
+void loop() {
+  lcd.setCursor(0, 1);
+  lcd.print("Secondes : ");
+  lcd.print(s);
+  s++;
+  delay(1000);
+}`,
+"Série : commander la LED (1 / 0)":`// Écris 1 ou 0 dans le champ « Envoyer » sous la console
+void setup() {
+  pinMode(2, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Envoie 1 (allumer) ou 0 (eteindre)");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == '1') {
+      digitalWrite(2, HIGH);
+      Serial.println("LED allumee");
+    } else if (c == '0') {
+      digitalWrite(2, LOW);
+      Serial.println("LED eteinte");
+    }
+  }
+}`,
+"Traceur série : lumière (A0)":`// Capteur de lumière sur A0 : la courbe s'affiche sous la console
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int lumiere = analogRead(A0);
+  Serial.println(lumiere);
+  delay(100);
+}`,
+"Analyseur : horloge et diviseurs (D2-D4)":`// Pour l'onglet Analyseur : D2 = horloge, D3 = division par 2, D4 = division par 4
+int n = 0;
+
+void setup() {
+  pinMode(2, OUTPUT);
+  pinMode(3, OUTPUT);
+  pinMode(4, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, n % 2);
+  digitalWrite(3, (n / 2) % 2);
+  digitalWrite(4, (n / 4) % 2);
+  n++;
+  delay(100);
+}`,
+"Analyseur : rampe PWM (D9)":`// D9 en PWM : l'analyseur montre le rapport cyclique qui augmente par paliers
+int sortie = 9;
+
+void setup() {
+  pinMode(sortie, OUTPUT);
+}
+
+void loop() {
+  for (int v = 0; v <= 255; v += 51) {
+    analogWrite(sortie, v);
+    delay(500);
+  }
+}`});
+Object.assign(EXM,{"LCD 16×2 : compteur de secondes":"LED clignotante","Série : commander la LED (1 / 0)":"LED clignotante","Traceur série : lumière (A0)":EXM["Domotique : éclairage automatique"],"Analyseur : horloge et diviseurs (D2-D4)":"4 LED (chenillard, compteur binaire)","Analyseur : rampe PWM (D9)":EXM["Moteur DC : accélération (PWM)"]||"LED clignotante"});
 let run=0,tok=0,warned={};
 const g=id=>document.getElementById(id);
 function log(s){const e=g('arlog');e.textContent=(e.textContent+s+'\n').slice(-3000);e.scrollTop=e.scrollHeight}
 function once(k,m){if(!warned[k]){warned[k]=1;log('Attention : '+m)}}
+let vt=0,lr=performance.now(),sin='';
+const vnow=()=>{const n=performance.now();vt+=(n-lr)*(+g('arsp').value||1);lr=n;return vt};
+window.laVT=vnow;window.laRun=()=>run;
+const esc2=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=(x,f)=>{if(typeof x==='boolean')return x?'1':'0';if(typeof x!=='number')return String(x);
+  if(f===undefined)return Number.isInteger(x)?String(x):isFinite(x)?x.toFixed(2):String(x);
+  if(Number.isInteger(x)&&(f===2||f===8||f===10||f===16))return x.toString(f).toUpperCase();
+  return x.toFixed(f)};
+const plotD=[[],[],[],[]],PCOL=['#2e7d32','#c62828','#1565c0','#ef6c00'];
+function drawPlot(){const e=g('arplot');if(!e)return;const all=[].concat(...plotD);
+  if(!all.length){e.hidden=true;e.innerHTML='';return}
+  e.hidden=false;let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn-=1;mx+=1}
+  const W=330,H=100,n=Math.max(1,...plotD.map(a=>a.length)),X=i=>(22+i*W/Math.max(n-1,1)).toFixed(1),Y=v=>(14+(1-(v-mn)/(mx-mn))*H).toFixed(1);
+  let o='<svg viewBox="0 0 360 '+(H+30)+'" role="img" aria-label="Traceur série" style="width:100%;display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px"><text x="6" y="10" font-size="9" fill="var(--ink)" font-weight="700">Traceur série</text>';
+  [0,.5,1].forEach(q=>{const y=14+q*H;o+='<line x1="22" y1="'+y+'" x2="352" y2="'+y+'" stroke="var(--line)" stroke-width=".7"/><text x="2" y="'+(y+3)+'" font-size="8" fill="var(--ink)">'+(+(mx-q*(mx-mn)).toPrecision(3))+'</text>'});
+  plotD.forEach((a,k)=>{if(a.length)o+='<polyline fill="none" stroke="'+PCOL[k]+'" stroke-width="1.6" points="'+a.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>'});
+  e.innerHTML=o+'</svg>'}
+function plotLine(ln){const tk=ln.trim().split(/[\s,;]+/).filter(Boolean);if(!tk.length||tk.length>4)return;
+  const v=tk.map(t=>{const m=/^(?:[A-Za-z_]\w*:)?(-?\d+(?:\.\d+)?)$/.exec(t);return m?+m[1]:null});
+  if(v.some(x=>x===null))return;v.forEach((x,i)=>{plotD[i].push(x);if(plotD[i].length>150)plotD[i].shift()});drawPlot()}
+function lcdShow(l){const e=g('arlcd');if(!e)return;e.hidden=false;
+  e.innerHTML='<div style="display:inline-block;background:#2f3a18;padding:8px 10px;border-radius:8px;border:3px solid #1b1b1b"><div style="background:#a9c24a;padding:6px 9px;border-radius:3px;font:700 15px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#1f2a0c;letter-spacing:1px;white-space:pre">'+(l.dsp?l.r.map(esc2).join('<br>'):l.r.map(x=>' '.repeat(x.length)).join('<br>'))+'</div></div><div style="font-size:12px;opacity:.75;margin-top:2px">Écran LCD '+l.cols+'×'+l.rows+' virtuel (aucun câblage nécessaire)</div>'}
+class LiquidCrystal{constructor(){this.cols=16;this.rows=2;this.dsp=1;this.c=0;this.l=0;this.r=[' '.repeat(16),' '.repeat(16)];lcdShow(this)}
+  begin(c,r){this.cols=c||16;this.rows=r||2;this.r=Array.from({length:this.rows},()=>' '.repeat(this.cols));this.c=0;this.l=0;lcdShow(this)}
+  clear(){this.r=this.r.map(()=>' '.repeat(this.cols));this.c=0;this.l=0;lcdShow(this)}
+  home(){this.c=0;this.l=0}
+  setCursor(c,l){this.c=c;this.l=l}
+  print(x,f){const t=fmt(x,f);for(const ch of t){if(this.c<this.cols&&this.l<this.rows&&this.c>=0&&this.l>=0){const r=this.r[this.l];this.r[this.l]=r.slice(0,this.c)+ch+r.slice(this.c+1)}this.c++}lcdShow(this)}
+  write(x){this.print(typeof x==='number'?String.fromCharCode(x):x)}
+  display(){this.dsp=1;lcdShow(this)}noDisplay(){this.dsp=0;lcdShow(this)}
+  cursor(){}noCursor(){}blink(){}noBlink(){}createChar(){}scrollDisplayLeft(){}scrollDisplayRight(){}autoscroll(){}noAutoscroll(){}}
+function resetUI(){plotD.forEach(a=>{a.length=0});drawPlot();const e=g('arlcd');if(e){e.hidden=true;e.innerHTML=''}}
+window.arSend=function(){const e=g('arin');if(!e||e.value==='')return;sin+=e.value+'\n';log('> '+e.value);e.value=''};
+setInterval(()=>{const e=g('arpins'),a=g('ard');if(!e||!a||a.hidden)return;const bd=comps.find(c=>c.f==='brd');
+  if(!bd){e.innerHTML='<span style="font-size:12px;opacity:.7">Pose une carte Arduino dans l’onglet Montage pour voir l’état des broches.</span>';return}
+  const chip=(t,st,col)=>'<span style="display:inline-block;margin:2px;padding:2px 7px;border-radius:10px;font:11px ui-monospace,Menlo,Consolas,monospace;background:'+col+';color:#fff">'+t+' '+st+'</span>';
+  let o='';const pm=bd.pm||{},dv=bd.dv||{},pw=bd.pw||{},rd=bd.rd||{},vl=bd.vl||5;
+  for(let p=2;p<=13;p++){const m=pm[p];
+    if(m===undefined)o+=chip('D'+p,'—','#8a8a8a');
+    else if(m===1)o+=pw[p]!==undefined?chip('D'+p,'PWM '+Math.round(pw[p]*100)+'%','#ef6c00'):chip('D'+p,dv[p]?'HAUT':'BAS',dv[p]?'#2e7d32':'#555');
+    else{const h=rd[p]!==undefined&&rd[p]>vl/2;o+=chip('D'+p,(m===2?'RAPPEL ':'ENTRÉE ')+(h?'1':'0'),h?'#1565c0':'#455a64')}}
+  for(let p=14;p<=19;p++){const v=rd[p];o+=chip('A'+(p-14),v===undefined?'—':(+v).toFixed(2)+' V',v===undefined?'#8a8a8a':'#6a1b9a')}
+  e.innerHTML=o},250);
 const T='(?:unsigned\\s+)?(?:void|int|long|byte|bool|boolean|float|double|char|word|String|uint8_t|uint16_t|uint32_t)';
 function conv(s){
   const fn=[];
   s=s.replace(/#include[^\n]*/g,'').replace(/#define\s+(\w+)\s+([^\n]+)/g,'const $1=$2;');
   s=s.replace(/\bServo\s+(\w+)\s*;/g,'let $1=new Servo();');
+  s=s.replace(/\bLiquidCrystal(?:_I2C)?\s+(\w+)\s*\(([^)]*)\)\s*;/g,'let $1=new LiquidCrystal($2);');
   s=s.replace(new RegExp('\\b'+T+'\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*\\{','g'),(m,n,a)=>{fn.push(n);
     return 'async function '+n+'('+a.split(',').map(x=>x.trim().replace(/^(?:const\s+)?(?:unsigned\s+)?\w+\s+/,'')).filter(Boolean).join(',')+'){'});
   s=s.replace(new RegExp('\\b(?:const\\s+)?'+T+'\\s+(?=\\w)','g'),'let ');
@@ -5641,35 +5779,46 @@ function conv(s){
 const PIDX={2:2,3:3,4:4,5:5,6:6,7:8,8:9,9:10,10:11,11:12,12:13,13:14,14:7,15:15,16:16,17:17,18:18,19:19},PWM=[3,5,6,9,10,11];
 function netOf(k){const par={},fd=x=>{while(par[x]!==undefined&&par[x]!==x)x=par[x];return x};wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});return fd(k)}
 function build(src){
+  vt=0;lr=performance.now();sin='';resetUI();window.laStart&&laStart();
   const t0=performance.now(),bd=()=>comps.find(c=>c.f==='brd'),lab=p=>p>=14?'A'+(p-14):'D'+p;
   const need=p=>{const c=bd();if(!c)return once('b','Pose d’abord une carte Arduino dans l’onglet Montage.'),null;
     if(PIDX[p]===undefined||PIDX[p]>=c.np)return once('p'+p,'La broche '+p+' n’existe pas sur cette carte (pose une carte récente).'),null;
     c.pm=c.pm||{};c.dv=c.dv||{};c.pw=c.pw||{};return c};
   const onPin=(f,i,p)=>{const c=bd();if(!c||PIDX[p]===undefined)return null;const n=netOf(key(c,PIDX[p]));return comps.find(x=>x.f===f&&netOf(key(x,i))===n)||null};
-  const dw=(p,v)=>{const c=need(p);if(!c)return;if((c.pm[p]|0)!==1)return once('m'+p,'Broche '+lab(p)+' : ajoute pinMode('+p+', OUTPUT) dans setup().');c.dv[p]=v?1:0;delete c.pw[p];upd()};
-  const aw=(p,v)=>{const c=need(p);if(!c)return;if(!PWM.includes(p))once('w'+p,'Sur une vraie Uno, seules D3, D5, D6, D9, D10, D11 ont le PWM.');c.pm[p]=1;c.pw[p]=Math.max(0,Math.min(255,v))/255;upd()};
+  const dw=(p,v)=>{const c=need(p);if(!c)return;if((c.pm[p]|0)!==1)return once('m'+p,'Broche '+lab(p)+' : ajoute pinMode('+p+', OUTPUT) dans setup().');c.dv[p]=v?1:0;delete c.pw[p];window.laRec&&laRec(p,v?1:0);upd()};
+  const aw=(p,v)=>{const c=need(p);if(!c)return;if(!PWM.includes(p))once('w'+p,'Sur une vraie Uno, seules D3, D5, D6, D9, D10, D11 ont le PWM.');c.pm[p]=1;c.pw[p]=Math.max(0,Math.min(255,v))/255;window.laRec&&laRec(p,c.pw[p],'pwm');upd()};
   const rv=p=>{const c=need(p);return c&&c.rd&&c.rd[p]!==undefined?[c.rd[p],c.vl]:[0,5]};
   let sb='';
-  class Servo{attach(p){this.p=p;this.a=90}write(a){this.a=a;if(this.p===undefined)return;const c=need(this.p);if(!c)return;c.pm[this.p]=1;c.pw[this.p]=Math.max(0,Math.min(180,a))/180;upd()}read(){return this.a}detach(){}}
+  class Servo{attach(p){this.p=p;this.a=90}write(a){this.a=a;if(this.p===undefined)return;const c=need(this.p);if(!c)return;c.pm[this.p]=1;c.pw[this.p]=Math.max(0,Math.min(180,a))/180;window.laRec&&laRec(this.p,c.pw[this.p],'pwm');upd()}read(){return this.a}detach(){}}
   const api={HIGH:1,LOW:0,OUTPUT:1,INPUT:0,INPUT_PULLUP:2,LED_BUILTIN:13,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,PI:Math.PI,MSBFIRST:1,LSBFIRST:0,
     pinMode:(p,m)=>{const c=need(p);if(!c)return;c.pm[p]=m;delete c.pw[p];upd()},
     digitalWrite:dw,analogWrite:aw,
     digitalRead:p=>{const[r,v]=rv(p);return r>v/2?1:0},
-    analogRead:p=>{if(p<=5)p+=14;const[r,v]=rv(p);return Math.round(Math.max(0,Math.min(1,r/v))*1023)},
-    tone:(p,f,d)=>{const c=need(p);if(!c)return;c.pm[p]=1;c.dv[p]=1;delete c.pw[p];upd();if(d){const m=tok,k=+g('arsp').value;setTimeout(()=>{if(run&&tok===m){c.dv[p]=0;upd()}},d/k)}},
-    noTone:p=>{const c=need(p);if(c){c.dv[p]=0;upd()}},
+    analogRead:p=>{if(p<=5)p+=14;const[r,v]=rv(p);let x=Math.round(Math.max(0,Math.min(1,r/v))*1023);if(TOL.on&&TOL.noise)x=Math.max(0,Math.min(1023,x+Math.round((Math.random()+Math.random()-1)*3)));return x},
+    tone:(p,f,d)=>{const c=need(p);if(!c)return;c.pm[p]=1;c.dv[p]=1;delete c.pw[p];window.laRec&&laRec(p,1);upd();if(d){const m=tok,k=+g('arsp').value;setTimeout(()=>{if(run&&tok===m){c.dv[p]=0;window.laRec&&laRec(p,0);upd()}},d/k)}},
+    noTone:p=>{const c=need(p);if(c){c.dv[p]=0;window.laRec&&laRec(p,0);upd()}},
     pulseIn:p=>{const h=onPin('hcsr',2,p);return h?Math.round((h.d===undefined?50:h.d)*58):0},
     readTemperature:p=>{const d=onPin('dht',1,p);return d?(d.T===undefined?25:d.T):NaN},
     readHumidity:p=>{const d=onPin('dht',1,p);return d?(d.H===undefined?50:d.H):NaN},
     shiftOut:(d,ck,o,v)=>{for(let i=0;i<8;i++){dw(d,o?(v>>(7-i))&1:(v>>i)&1);dw(ck,1);dw(ck,0)}},
     delay:ms=>{const m=tok,k=+g('arsp').value;return new Promise(r=>setTimeout(()=>{if(run&&tok===m)r()},Math.max(0,ms)/k))},
     delayMicroseconds:us=>api.delay(us/1000),
-    millis:()=>Math.floor(performance.now()-t0),micros:()=>Math.floor((performance.now()-t0)*1000),
+    millis:()=>Math.floor(vnow()),micros:()=>Math.floor(vnow()*1000),
     random:(a,z)=>z===undefined?Math.floor(Math.random()*a):a+Math.floor(Math.random()*(z-a)),randomSeed(){},
     map:(x,a,b2,c,d)=>Math.trunc((x-a)*(d-c)/(b2-a)+c),constrain:(x,a,z)=>Math.min(z,Math.max(a,x)),
     min:Math.min,max:Math.max,abs:Math.abs,pow:Math.pow,sqrt:Math.sqrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,round:Math.round,floor:Math.floor,ceil:Math.ceil,
-    bitRead:(n,i)=>n>>i&1,String:x=>''+x,F:x=>x,Servo,
-    Serial:{begin(){},available:()=>0,print:x=>{sb+=x},println:(x)=>{log(sb+(x===undefined?'':x));sb=''}}};
+    bitRead:(n,i)=>n>>i&1,String:x=>''+x,F:x=>x,Servo,LiquidCrystal,DEC:10,HEX:16,BIN:2,OCT:8,
+    Serial:{begin(){},end(){},flush(){},setTimeout(){},
+      available:()=>sin.length,
+      read:()=>{if(!sin.length)return -1;const ch=sin[0];sin=sin.slice(1);return ch},
+      peek:()=>sin.length?sin[0]:-1,
+      parseInt:()=>{const m=/^[^\d-]*(-?\d+)/.exec(sin);if(!m)return 0;sin=sin.slice(m[0].length);return +m[1]},
+      parseFloat:()=>{const m=/^[^\d-]*(-?\d+(?:\.\d+)?)/.exec(sin);if(!m)return 0;sin=sin.slice(m[0].length);return +m[1]},
+      readString:()=>{const r=sin;sin='';return r},
+      readStringUntil:ch=>{const i=sin.indexOf(ch);if(i<0){const r=sin;sin='';return r}const r=sin.slice(0,i);sin=sin.slice(i+1);return r},
+      write:x=>{sb+=typeof x==='number'?String.fromCharCode(x):x},
+      print:(x,f)=>{sb+=fmt(x,f)},
+      println:(x,f)=>{const ln=sb+(x===undefined?'':fmt(x,f));log(ln);sb='';plotLine(ln)}}};
   const k=Object.keys(api);
   const f=new Function(...k,conv(src)+'\n;return {setup:typeof setup==="function"?setup:null,loop:typeof loop==="function"?loop:null}');
   return f(...k.map(x=>api[x]));
@@ -7531,7 +7680,7 @@ window.__pcb={P,imp,place,route,ver,stats,ovl};
 (function(){
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PRE=[['Ampoule LED',10,1,5,0],['Chargeur téléphone',10,1,3,0],['Radio',15,1,4,0],['Ventilateur',40,1,6,0],['Téléviseur LED',60,1,4,1],['Ordinateur portable',60,1,4,1],['Fer à souder / atelier',40,1,2,1],['Réfrigérateur',100,1,8,1],['Pompe à eau',300,1,1,1]];
-const K='labo_solaire',D={items:[PRE[0].slice(),PRE[2].slice()],sun:5,aut:2,v:12,bat:'pb',ub:100,pan:300};
+const K='labo_solaire',D={items:[PRE[0].slice(),PRE[2].slice()],sun:5,aut:2,v:12,bat:'pb',ub:100,pan:300,px:{pv:2200,pb:13000,pl:30000,rg:30000,iv:1000,ac:15,mo:10}};
 let S=D;try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.items)S=Object.assign({},D,o)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const up=(x,l)=>{for(const a of l)if(x<=a)return a;return l[l.length-1]};
@@ -7541,27 +7690,32 @@ function calc(){let dc=0,ac=0,pac=0,pt=0;S.items.forEach(i=>{const e=i[1]*i[2]*i
  const E=dc+ac/.85,dod=S.bat==='li'?.8:.5,ah=E*S.aut/dod/S.v,ns=S.v/12,par=Math.max(1,Math.ceil(ah/S.ub)),nb=E?ns*par:0,wc=E/(S.sun*.7),np=E?Math.ceil(wc/S.pan/ns)*ns:0,wi=np*S.pan,ir=up(wi/S.v*1.25,[10,20,30,40,60,80,100]),inv=pac?up(pac*1.25,[300,500,1000,1500,2000,3000,5000]):0;
  return{dc,ac,pac,pt,E,dod,ah,ns,par,nb,wc,np,wi,ir,inv}}
 function out(){const c=calc();let h='';
- if(!c.E){$('slO').innerHTML='<p class="m">Ajoute des appareils pour lancer le calcul.</p>';return}
+ if(!c.E){$('slO').innerHTML='<p class="m">Ajoute des appareils pour lancer le calcul.</p>';if($('slQ'))$('slQ').innerHTML='';return}
  const T=[['Consommation par jour',f(c.E)+' Wh',(c.ac?'dont pertes onduleur (15 %)':'')],['Puissance totale (tout allumé)',f(c.pt)+' W',''],['Puissance crête solaire',f(c.wc)+' Wc','ensoleillement '+S.sun+' h, pertes 30 %'],['Panneaux',c.np+' × '+S.pan+' Wc','= '+f(c.wi)+' Wc installés'],['Capacité batterie',f(c.ah)+' Ah / '+S.v+' V','décharge max '+Math.round(c.dod*100)+' %'],['Batteries 12 V',c.nb+' × '+S.ub+' Ah',c.ns+' en série × '+c.par+' en parallèle'],['Régulateur de charge',c.ir+' A','courant des panneaux + 25 %'],['Onduleur',c.inv?c.inv+' W':'inutile','tous appareils 230 V + 25 %']];
  h+=`<svg viewBox="0 0 360 96" role="img" aria-label="Schéma de l’installation" style="width:100%;height:auto;display:block;margin:6px 0;border-radius:8px;background:var(--board)"><g font-size="9" text-anchor="middle" fill="var(--ink)" stroke-width="1.5">${[['Panneaux',c.np+' × '+S.pan+' W'],['Régulateur',c.ir+' A'],['Batteries',c.nb+' × '+S.ub+' Ah'],['Onduleur',c.inv?c.inv+' W':'—'],['Charges',f(c.pt)+' W']].map((b,i)=>`<rect x="${6+i*71}" y="22" width="62" height="38" rx="6" fill="var(--panel)" stroke="var(--acc)"/><text x="${37+i*71}" y="38" font-weight="700">${b[0]}</text><text x="${37+i*71}" y="52" fill="var(--mute)">${esc(b[1])}</text>${i<4?`<path d="M${68+i*71} 41h9" stroke="var(--wire)" marker-end="url(#sla)"/>`:''}`).join('')}<defs><marker id="sla" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="var(--wire)"/></marker></defs><text x="180" y="84" fill="var(--mute)">${S.v} V · ${S.bat==='li'?'lithium LiFePO4':'plomb / gel'} · ${S.aut} jour(s) d’autonomie</text></g></svg>`;
  h+='<table>'+T.map(r=>`<tr><td>${r[0]}${r[2]?`<br><span class="m" style="font-size:12px">${r[2]}</span>`:''}</td><td><b>${r[1]}</b></td></tr>`).join('')+'</table>';
  const w=[];if(c.ir>60)w.push('Courant élevé : passe en <b>24 V</b> ou <b>48 V</b> pour réduire le courant et la section des câbles.');else if(c.wi>800&&S.v===12)w.push('Au-delà de 800 Wc, un système <b>24 V</b> est plus économique (câbles plus fins).');
  if(c.ac&&c.ac>c.dc)w.push('Beaucoup de charge en 230 V : un appareil en courant continu (12 V) économiserait les pertes de l’onduleur.');
  if(S.bat==='pb')w.push('Batterie au plomb : ne la décharge jamais sous 50 %, sinon sa durée de vie chute.');
- h+=w.map(x=>`<p class="m">⚠ ${x}</p>`).join('');$('slO').innerHTML=h}
+ h+=w.map(x=>`<p class="m">⚠ ${x}</p>`).join('');$('slO').innerHTML=h;dev()}
+const gr=x=>Math.round(x/1000)*1000;
+function lines(){const c=calc(),X=S.px,L=[];if(!c.E)return null;L.push(['Panneaux solaires '+S.pan+' Wc',c.np,gr(S.pan*X.pv)],['Batteries 12 V '+S.ub+' Ah ('+(S.bat==='li'?'lithium':'plomb / gel')+')',c.nb,gr(S.ub*(S.bat==='li'?X.pl:X.pb))],['Régulateur de charge '+c.ir+' A',1,gr(c.ir*X.rg)]);if(c.inv)L.push(['Onduleur '+c.inv+' W',1,gr(c.inv*X.iv)]);const sub=L.reduce((a,l)=>a+l[1]*l[2],0),ac=gr(sub*X.ac/100),mo=gr((sub+ac)*X.mo/100);return{L,sub,ac,mo,tot:sub+ac+mo}}
+function dev(){const q=$('slQ'),d=lines();if(!q)return;if(!d){q.innerHTML='';return}const X=S.px;q.innerHTML='<table><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Montant</th></tr>'+d.L.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]}</td><td>${f(l[2])}</td><td>${f(l[1]*l[2])}</td></tr>`).join('')+`<tr><td>Accessoires (câbles, protections, supports) ${X.ac} %</td><td></td><td></td><td>${f(d.ac)}</td></tr><tr><td>Main-d’œuvre ${X.mo} %</td><td></td><td></td><td>${f(d.mo)}</td></tr><tr><td><b>TOTAL (GNF)</b></td><td></td><td></td><td><b>${f(d.tot)}</b></td></tr></table><div class="acts"><button type="button" data-q="wa">📲 WhatsApp</button><button type="button" data-q="pr">🖨 Imprimer</button></div><p class="m">Prix indicatifs, à remplacer par ceux de ton fournisseur.</p>`}
+function devAct(k){const d=lines();if(!d)return;if(k==='wa'){window.open('https://wa.me/?text='+encodeURIComponent('Devis installation solaire\n'+d.L.map(l=>'- '+l[0]+' : '+l[1]+' × '+f(l[2])+' = '+f(l[1]*l[2])+' GNF').join('\n')+'\nAccessoires : '+f(d.ac)+' GNF\nMain-d’œuvre : '+f(d.mo)+' GNF\nTOTAL : '+f(d.tot)+' GNF'),'_blank')}else{const w=window.open('','_blank');if(!w)return;w.document.write('<title>Devis solaire</title><body style="font-family:Arial;max-width:760px;margin:20px auto"><h2>Devis installation solaire (GNF)</h2>'+$('slQ').innerHTML.replace(/<div class="acts">.*?<\/div>/,'')+'</body>');w.document.close();w.print()}}
 function sel(id,l,v,fn){return`<select id="${id}" aria-label="${id}">${l.map(o=>`<option value="${o[0]}"${String(o[0])===String(v)?' selected':''}>${o[1]}</option>`).join('')}</select>`}
 window.slShow=function(){const r=$('slr');if(!r.dataset.ok){r.dataset.ok=1;
  r.innerHTML=`<p class="sub">Dimensionne une installation solaire autonome : liste les appareils, choisis les paramètres, et l’app calcule panneaux, batteries, régulateur et onduleur.</p>
 <div class="an"><b>1. Appareils à alimenter</b><div class="acts" style="margin-top:6px"><select id="slP" aria-label="Appareil type" style="flex:1 1 55%">${PRE.map((p,i)=>`<option value="${i}">${p[0]} (${p[1]} W)</option>`).join('')}<option value="-1">Appareil personnalisé…</option></select><button class="p" type="button" id="slA">+ Ajouter</button></div><div id="slI"></div></div>
 <div class="an"><b>2. Paramètres</b><div class="acts" style="margin-top:6px;align-items:center"><label>Ensoleillement (h pleines/jour) <input id="slS" type="number" min="1" max="8" step="0.5" value="${S.sun}" inputmode="decimal"></label><label>Jours d’autonomie <input id="slN" type="number" min="1" max="7" step="1" value="${S.aut}" inputmode="numeric"></label></div><div class="acts" style="align-items:center"><label>Tension ${sel('slV',[[12,'12 V'],[24,'24 V'],[48,'48 V']],S.v)}</label><label>Batterie ${sel('slB',[['pb','Plomb / gel (50 %)'],['li','Lithium LiFePO4 (80 %)']],S.bat)}</label></div><div class="acts" style="align-items:center"><label>Élément 12 V ${sel('slU',[[100,'100 Ah'],[150,'150 Ah'],[200,'200 Ah']],S.ub)}</label><label>Panneau ${sel('slW',[[100,'100 Wc'],[200,'200 Wc'],[300,'300 Wc'],[400,'400 Wc'],[550,'550 Wc']],S.pan)}</label></div></div>
 <div class="an"><b>3. Résultat</b><div id="slO"></div></div>
+<div class="an"><b>4. Devis en GNF</b><div class="acts" style="align-items:center">${[['pv','Panneau (GNF/Wc)'],['pb','Batterie plomb (GNF/Ah)'],['pl','Batterie lithium (GNF/Ah)'],['rg','Régulateur (GNF/A)'],['iv','Onduleur (GNF/W)'],['ac','Accessoires (%)'],['mo','Main-d’œuvre (%)']].map(([k,l])=>`<label>${l} <input data-px="${k}" type="number" min="0" step="any" inputmode="decimal" value="${S.px[k]}" style="width:96px"></label>`).join('')}</div><div id="slQ"></div></div>
 <details class="gd" style="margin-top:10px"><summary>Formules utilisées</summary><ul><li>Énergie : E = Σ (P × quantité × heures) ; appareils 230 V ÷ 0,85 (onduleur)</li><li>Panneaux : Wc = E ÷ (heures de soleil × 0,7)</li><li>Batterie : Ah = E × jours ÷ (décharge max × tension)</li><li>Régulateur : I = Wc installés ÷ tension × 1,25</li><li>Onduleur : puissance des appareils 230 V × 1,25</li><li>12 V : panneaux et batteries en parallèle ; 24 V : 2 en série ; 48 V : 4 en série (éléments 12 V)</li></ul><p class="m">Valeurs indicatives ; une étude sur site reste nécessaire.</p></details>`;
  const g=k=>$(k);
- r.addEventListener('input',e=>{const t=e.target,row=t.closest('[data-i]');
+ r.addEventListener('input',e=>{const t=e.target,row=t.closest('[data-i]');if(t.dataset.px){S.px[t.dataset.px]=Math.max(0,+t.value||0);save();dev();return}
   if(row&&t.dataset.f){const it=S.items[+row.dataset.i],k=t.dataset.f;if(k==='n')it[0]=t.value;else if(k==='ac')it[4]=t.checked?1:0;else it[{w:1,q:2,h:3}[k]]=Math.max(0,+t.value||0)}
   else if(t.id==='slS')S.sun=Math.max(1,+t.value||5);else if(t.id==='slN')S.aut=Math.max(1,+t.value||1);else return;save();out()});
  r.addEventListener('change',e=>{const t=e.target,m={slV:['v',1],slB:['bat',0],slU:['ub',1],slW:['pan',1]}[t.id];if(m){S[m[0]]=m[1]?+t.value:t.value;save();out()}else if(t.dataset.f==='ac'){const row=t.closest('[data-i]');S.items[+row.dataset.i][4]=t.checked?1:0;save();out()}});
- r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){devAct(b.dataset.q);return}
   if(b.id==='slA'){const i=+$('slP').value;S.items.push(i>=0?PRE[i].slice():['Mon appareil',50,1,4,0]);save();rows();out()}
   else if(b.dataset.d!==undefined){S.items.splice(+b.dataset.d,1);save();rows();out()}})}
  rows();out()};
@@ -9404,5 +9558,370 @@ const p0=panel;panel=function(){const r=p0.apply(this,arguments);try{list(false)
 try{btn();draw();list(true)}catch(e){}
 })();
 </script>
+<script>
+/* ===== Onglet Analyseur logique (diagramme de temps) + onglet Tolérances (bruit et composants réels) ===== */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const nf=x=>String(+Number(x).toPrecision(4)).replace('.',',');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const mc=(t,b)=>'<div class="an mx"><b>'+t+'</b>'+b+'</div>';
+const fT=ms=>{const a=Math.abs(ms);return a>=1000?nf(ms/1000)+' s':a>=1?nf(ms)+' ms':nf(ms*1000)+' µs'};
+const fF=hz=>hz>=1000?nf(hz/1000)+' kHz':nf(hz)+' Hz';
+const md=(a,n)=>((a%n)+n)%n;
+
+/* ---------- Analyseur logique ---------- */
+const COL=['#ffd166','#06d6a0','#4cc9f0','#ff6b6b','#c77dff','#f8961e','#90be6e','#f72585'];
+const TD=[1,2,5,10,20,50,100,200,500,1000,2000,5000];
+const DFS=[0.5,1,2,5,10,50];
+const LA={ev:{},pw:{},src:['d0','d1','d2','d3','off','off','off','off'],td:100,df:5,paused:0,view:0,T:0,lr:performance.now(),off:0,tr:-1,ed:1,arm:0,trT:0,chk:0,ca:25,cb:50,bus:[0,0,0,0,0,0,0,0],clr:1,sg:{},mt:0,ui:0,tm:null};
+const dm=t=>t/1000*LA.df;
+const bit=(n,k)=>(Math.floor(n)>>k)&1;
+const DEMO=[
+['Horloge',t=>md(Math.floor(2*dm(t)),2)===0?1:0,'CLK'],
+['Compteur Q0 (÷2)',t=>bit(dm(t),0),'Q0'],
+['Compteur Q1 (÷4)',t=>bit(dm(t),1),'Q1'],
+['Compteur Q2 (÷8)',t=>bit(dm(t),2),'Q2'],
+['Compteur Q3 (÷16)',t=>bit(dm(t),3),'Q3'],
+['ET (Q0·Q1)',t=>bit(dm(t),0)&bit(dm(t),1),'ET'],
+['OU (Q0+Q1)',t=>bit(dm(t),0)|bit(dm(t),1),'OU'],
+['OU exclusif (Q0⊕Q1)',t=>bit(dm(t),0)^bit(dm(t),1),'XOR'],
+['NON-ET (Q0·Q1)',t=>1-(bit(dm(t),0)&bit(dm(t),1)),'NAND'],
+['Signal 25 % (rapport cyclique)',t=>md(Math.floor(4*dm(t)),4)===0?1:0,'25 %'],
+['Signal 75 % (rapport cyclique)',t=>md(Math.floor(4*dm(t)),4)===3?0:1,'75 %']];
+const sname=s=>s==='off'?'—':s[0]==='D'?s+(LA.pw[s]?' PWM':''):DEMO[+s.slice(1)][2];
+
+/* enregistrement des broches Arduino (appelé par l'onglet Arduino) */
+window.laRec=function(p,v,kind){
+  if(p<2||p>13)return;const k='D'+p,e=LA.ev[k]||(LA.ev[k]=[]);
+  const t=LA.off+(window.laVT?window.laVT():0);
+  if(kind==='pwm')LA.pw[k]=1;else if(LA.pw[k]&&(v===0||v===1)){/* reste un signal PWM */}
+  const l=e[e.length-1];if(l&&l[1]===v)return;
+  e.push([t,v]);if(e.length>6000)e.splice(0,1000)};
+window.laStart=function(){LA.off=LA.T;if(LA.clr){LA.ev={};LA.pw={}}};
+
+function sigWin(i,L,R){const s=LA.src[i];
+  if(s==='off')return{v0:0,ev:[]};
+  if(s[0]==='D'){const e=LA.ev[s]||[];let v0=0;const out=[];
+    for(let k=0;k<e.length;k++){const x=e[k];if(x[0]<=L)v0=x[1];else if(x[0]<=R)out.push(x);else break}
+    return{v0,ev:out}}
+  const f=DEMO[+s.slice(1)][1],st=250/LA.df,k0=Math.floor(L/st),k1=Math.ceil(R/st);
+  if(k1-k0>20000)return{v0:0,ev:[],dense:1};
+  let pv=f((k0+.5)*st);const v0=pv,out=[];
+  for(let k=k0+1;k<=k1;k++){const v=f((k+.5)*st);if(v!==pv){out.push([k*st,v]);pv=v}}
+  return{v0,ev:out}}
+function segs(sg,L,R){const a=[];let t=L,v=sg.v0;
+  sg.ev.forEach(e=>{if(e[0]>t)a.push([t,e[0],v]);t=Math.max(t,e[0]);v=e[1]});
+  if(R>t)a.push([t,R,v]);return a}
+function meas(i,L,R){const sg=sigWin(i,L,R),sq=segs(sg,L,R),W=R-L;let mean=0;
+  sq.forEach(q=>{mean+=q[2]*(q[1]-q[0])});mean/=W;
+  const rise=[];let pv=sg.v0;sg.ev.forEach(e=>{if(pv<=.5&&e[1]>.5)rise.push(e[0]);pv=e[1]});
+  let f=null,T=null,duty=null;
+  if(rise.length>=2){const a=rise[0],b=rise[rise.length-1];T=(b-a)/(rise.length-1);f=1000/T;
+    let h=0;sq.forEach(q=>{const x=Math.max(q[0],a),y=Math.min(q[1],b);if(y>x&&q[2]>.5)h+=y-x});duty=h/(b-a)*100}
+  return{mean:mean*100,f,T,duty,n:sg.ev.length,dense:sg.dense}}
+const win=()=>{const W=10*LA.td,R=LA.paused?LA.view:LA.T;return{L:R-W,R,W}};
+const lvAt=(sg,t)=>{let l=sg.v0;for(const e of sg.ev){if(e[0]<=t)l=e[1];else break}return l};
+
+function laSvg(){const{L,R,W}=win();const act=[];
+  for(let i=0;i<8;i++)if(LA.src[i]!=='off')act.push(i);
+  const X0=46,PWd=308,RH=38,top=6,bus=LA.bus.some((b,i)=>b&&LA.src[i]!=='off');
+  const rows=act.length+(bus?1:0),H=top+Math.max(rows,1)*RH+22,xx=t=>X0+(t-L)/W*PWd;
+  LA.sg={};
+  let o='<svg viewBox="0 0 360 '+H+'" role="img" aria-label="Diagramme de temps des signaux logiques" style="width:100%;display:block;background:#0b1f17;border-radius:8px">';
+  for(let d=0;d<=10;d++){const x=X0+d*PWd/10;
+    o+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+(H-18)+'" stroke="'+(d%5===0?'#3d6b57':'#1f3d31')+'" stroke-width=".7"'+(d%5?' stroke-dasharray="2 3"':'')+'/>';
+    if(d%2===0)o+='<text x="'+x+'" y="'+(H-6)+'" font-size="8" fill="#9fc9b6" text-anchor="'+(d===0?'start':d===10?'end':'middle')+'">'+(d===0?'0':fT(d*LA.td))+'</text>'}
+  if(!act.length)o+='<text x="180" y="'+(top+RH/2+4)+'" font-size="11" fill="#9fc9b6" text-anchor="middle">Choisis une source pour au moins une voie</text>';
+  act.forEach((i,k)=>{const y0=top+k*RH,yH=y0+8,yL=y0+RH-8,sg=sigWin(i,L,R),pwm=!!LA.pw[LA.src[i]];LA.sg[i]=sg;
+    const lv=v=>(yL-Math.max(0,Math.min(1,v))*(yL-yH)).toFixed(1);
+    let d='M'+X0+' '+lv(sg.v0);
+    sg.ev.forEach(e=>{const x=Math.max(X0,Math.min(X0+PWd,xx(e[0]))).toFixed(1);d+='H'+x+'V'+lv(e[1])});
+    d+='H'+(X0+PWd);
+    if(pwm)o+='<path d="'+d+'V'+yL+'H'+X0+'Z" fill="'+COL[i]+'" opacity=".2"/>';
+    o+='<path d="'+d+'" fill="none" stroke="'+COL[i]+'" stroke-width="1.8"/>';
+    o+='<text x="3" y="'+(y0+17)+'" font-size="10" font-weight="700" fill="'+COL[i]+'">CH'+(i+1)+'</text><text x="3" y="'+(y0+29)+'" font-size="8" fill="#9fc9b6">'+esc(sname(LA.src[i]))+'</text>';
+    if(sg.dense)o+='<text x="'+(X0+4)+'" y="'+(y0+20)+'" font-size="9" fill="#ffb4b4">trop rapide pour cette échelle</text>'});
+  if(bus){const y0=top+act.length*RH,idx=[];LA.bus.forEach((b,i)=>{if(b&&LA.src[i]!=='off')idx.push(i)});
+    const S=idx.map(i=>sigWin(i,L,R)),ts=[L,R];S.forEach(s=>s.ev.forEach(e=>ts.push(e[0])));
+    const T2=[...new Set(ts)].sort((a,b)=>a-b),ptr=S.map(()=>0),lv=S.map(s=>s.v0>.5?1:0);
+    for(let n=0;n<T2.length-1;n++){const a=T2[n],b=T2[n+1];
+      S.forEach((s,j)=>{while(ptr[j]<s.ev.length&&s.ev[ptr[j]][0]<=a){lv[j]=s.ev[ptr[j]][1]>.5?1:0;ptr[j]++}});
+      if(b<=a)continue;let v=0;lv.forEach((l,j)=>{if(l)v|=1<<j});
+      const xa=xx(a),xb=xx(b),w=xb-xa,c=Math.min(4,w/3);
+      o+='<path d="M'+(xa+.5)+' '+(y0+RH/2)+'L'+(xa+c)+' '+(y0+8)+'H'+(xb-c)+'L'+(xb-.5)+' '+(y0+RH/2)+'L'+(xb-c)+' '+(y0+RH-8)+'H'+(xa+c)+'Z" fill="none" stroke="#e8e8e8" stroke-width="1.1"/>';
+      if(w>24)o+='<text x="'+((xa+xb)/2)+'" y="'+(y0+RH/2+4)+'" font-size="10" text-anchor="middle" fill="#fff">'+v.toString(16).toUpperCase()+'</text>'}
+    o+='<text x="3" y="'+(y0+17)+'" font-size="10" font-weight="700" fill="#e8e8e8">BUS</text><text x="3" y="'+(y0+29)+'" font-size="8" fill="#9fc9b6">hexa</text>'}
+  [['A',LA.ca,'#ffffff'],['B',LA.cb,'#ff9bd2']].forEach(([n,p,c])=>{const x=X0+p/100*PWd;
+    o+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+(H-18)+'" stroke="'+c+'" stroke-width="1" stroke-dasharray="4 2"/><text x="'+(x+2)+'" y="'+(top+8)+'" font-size="9" font-weight="700" fill="'+c+'">'+n+'</text>'});
+  if(LA.trT&&LA.trT>L&&LA.trT<R){const x=xx(LA.trT);o+='<path d="M'+(x-4)+' '+(H-18)+'L'+(x+4)+' '+(H-18)+'L'+x+' '+(H-26)+'Z" fill="#ffd166"/>'}
+  return o+'</svg>'}
+
+function laRead(){const{L,W}=win(),tA=L+LA.ca/100*W,tB=L+LA.cb/100*W,d=Math.abs(tB-tA);
+  let h='<b>Curseurs</b> : Δt = '+(d>0?fT(d)+' · 1/Δt = '+fF(1000/d):'—');
+  const lines=[];Object.keys(LA.sg).forEach(i=>{const sg=LA.sg[i];lines.push('CH'+(+i+1)+' : A='+nf(lvAt(sg,tA))+' B='+nf(lvAt(sg,tB)))});
+  return h+(lines.length?'<br><span style="font-size:12px">'+lines.join(' · ')+'</span>':'')}
+function laMeas(){const{L,R}=win(),rows=[];
+  for(let i=0;i<8;i++){if(LA.src[i]==='off')continue;const m=meas(i,L,R);
+    rows.push(['<b style="color:'+COL[i]+'">CH'+(i+1)+'</b> '+esc(sname(LA.src[i])),m.dense?'—':m.f===null?'—':fF(m.f),m.T===null||m.dense?'—':fT(m.T),m.duty===null||m.dense?'—':nf(m.duty)+' %',nf(m.mean)+' %',m.n])}
+  if(!rows.length)return'<p class="m" style="margin:4px 0">Aucune voie active.</p>';
+  return '<div style="overflow-x:auto"><table><tr><th>Voie</th><th>Fréq.</th><th>Période</th><th>Rapp. cycl.</th><th>Niveau moy.</th><th>Fronts</th></tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+function laDraw(){if(!LA.ui||$('lan').hidden)return;
+  $('laSvg').innerHTML=laSvg();$('laRd').innerHTML=laRead();
+  const n=performance.now();if(n-LA.mt>400||LA.paused){LA.mt=n;$('laMeas').innerHTML=laMeas()}}
+function laSync(){if(!LA.ui)return;
+  $('laRun').textContent=LA.paused?'▶ Reprendre':'⏸ Pause';
+  $('laRun').className=LA.paused?'':'p';
+  const st=LA.tr<0?'Déclenchement libre (défilement continu).':LA.arm===1?'🎯 En attente du front sur CH'+(LA.tr+1)+'…':LA.arm===2?'⏳ Déclenché, acquisition en cours…':LA.arm===3?'✓ Signal capturé : fais glisser la position ou place les curseurs.':'Déclenchement non armé : appuie sur « Armer ».';
+  $('laSt').textContent=st;
+  $('laPos').disabled=!LA.paused}
+
+function advance(){const n=performance.now(),dt=n-LA.lr;LA.lr=n;
+  if(typeof window.laRun==='function'&&window.laRun())LA.T=LA.off+window.laVT();else LA.T+=dt}
+function trigChk(){if(LA.tr<0||LA.paused)return;const W=10*LA.td;
+  if(LA.arm===1){const sg=sigWin(LA.tr,LA.chk,LA.T);let pv=sg.v0;
+    for(const e of sg.ev){const up=pv<=.5&&e[1]>.5,dn=pv>.5&&e[1]<=.5;if(LA.ed===1?up:dn){LA.trT=e[0];LA.arm=2;laSync();break}pv=e[1]}
+    LA.chk=LA.T}
+  if(LA.arm===2&&LA.T>=LA.trT+.9*W){LA.paused=1;LA.view=LA.trT+.9*W;LA.arm=3;$('laPos').value=1000;laSync();laDraw()}}
+function tick(){advance();trigChk();if(!LA.paused)laDraw()}
+
+window.laTog=function(){if(LA.paused){LA.paused=0;LA.arm=LA.tr>=0?1:0;LA.chk=LA.T}else{LA.paused=1;LA.view=LA.T;$('laPos').value=1000}laSync();laDraw()};
+window.laClr=function(){LA.ev={};LA.pw={};LA.trT=0;laDraw()};
+window.laArm=function(){LA.paused=0;LA.trT=0;LA.arm=LA.tr>=0?1:0;LA.chk=LA.T;laSync();laDraw()};
+window.laSet=function(i,v){LA.mt=0;LA.src[i]=v;if(LA.tr===i&&v==='off')LA.tr=-1;LA.trT=0;laTrigUI();laSync();laDraw()};
+window.laTd=function(v){LA.mt=0;LA.td=+v;LA.trT=0;laDraw()};
+window.laDf=function(v){LA.df=+v;laDraw()};
+window.laTrig=function(v){LA.tr=+v;LA.arm=LA.tr>=0?1:0;LA.chk=LA.T;LA.trT=0;if(LA.tr>=0&&LA.paused)LA.paused=0;laSync();laDraw()};
+window.laEdge=function(v){LA.ed=+v;LA.arm=LA.tr>=0?1:0;LA.chk=LA.T;laSync()};
+window.laPos=function(v){if(!LA.paused)return;const lo=Math.min(LA.T,10*LA.td);LA.view=lo+(LA.T-lo)*(+v)/1000;laDraw()};
+window.laCur=function(k,v){if(k==='a')LA.ca=+v;else LA.cb=+v;laDraw()};
+window.laBus=function(i,c){LA.bus[i]=c?1:0;laDraw()};
+window.laClrAuto=function(c){LA.clr=c?1:0};
+function laSetSrc(a){LA.mt=0;LA.src=a.slice();for(let i=0;i<8;i++){const e=$('laS'+i);if(e)e.value=LA.src[i]}LA.trT=0;laTrigUI();laDraw()}
+window.laLoadDemo=function(){laSetSrc(['d0','d1','d2','d3','off','off','off','off'])};
+window.laLoadArd=function(){laSetSrc(['D2','D3','D4','D5','D9','off','off','off'])};
+window.laLoadGates=function(){laSetSrc(['d1','d2','d5','d6','d7','d8','off','off'])};
+function laTrigUI(){const e=$('laTr');if(!e)return;
+  e.innerHTML='<option value="-1">Aucun (libre)</option>'+LA.src.map((s,i)=>s==='off'?'':'<option value="'+i+'">CH'+(i+1)+' ('+esc(sname(s))+')</option>').join('');
+  e.value=String(LA.tr)}
+
+function srcOpts(){let o='<option value="off">— (voie inactive)</option><optgroup label="Broches de la carte Arduino">';
+  for(let p=2;p<=13;p++)o+='<option value="D'+p+'">D'+p+([3,5,6,9,10,11].includes(p)?' (PWM)':'')+'</option>';
+  o+='</optgroup><optgroup label="Signaux de démonstration">';
+  DEMO.forEach((d,i)=>{o+='<option value="d'+i+'">'+esc(d[0])+'</option>'});
+  return o+'</optgroup>'}
+function laBuild(){const ch=[];
+  for(let i=0;i<8;i++)ch.push('<label style="display:flex;gap:6px;align-items:center;margin:4px 0"><b style="color:'+COL[i]+';min-width:36px">CH'+(i+1)+'</b><select id="laS'+i+'" onchange="laSet('+i+',this.value)" style="flex:1" aria-label="Source de la voie '+(i+1)+'">'+srcOpts()+'</select></label>');
+  const bus=[];for(let i=0;i<8;i++)bus.push('<label style="display:inline-flex;gap:3px;align-items:center;margin-right:8px"><input type="checkbox" onchange="laBus('+i+',this.checked)"> CH'+(i+1)+'</label>');
+  $('lan').innerHTML='<p class="sub">Analyseur logique : observe l’évolution des signaux numériques dans le temps (diagramme de temps). Les sources sont les <b>broches D2–D13 de la carte Arduino</b> qui exécute ton programme, ou des signaux de démonstration (horloge, compteur, portes logiques).</p>'
+  +'<div id="laSvg"></div><div id="laSt" class="m" style="margin:6px 0;font-size:13px"></div>'
+  +'<div class="bar"><button id="laRun" class="p" type="button" onclick="laTog()">⏸ Pause</button><button type="button" onclick="laArm()">🎯 Armer</button><button type="button" onclick="laClr()">Effacer</button></div>'
+  +mc('Position (en pause) et curseurs','<label style="display:block;margin:6px 0">Position dans l’enregistrement<input id="laPos" type="range" min="0" max="1000" value="1000" oninput="laPos(this.value)" style="width:100%" disabled></label>'
+    +'<label style="display:block;margin:6px 0">Curseur A<input type="range" min="0" max="100" value="'+LA.ca+'" oninput="laCur(\'a\',this.value)" style="width:100%"></label>'
+    +'<label style="display:block;margin:6px 0">Curseur B<input type="range" min="0" max="100" value="'+LA.cb+'" oninput="laCur(\'b\',this.value)" style="width:100%"></label>'
+    +'<div id="laRd" style="margin-top:4px"></div>')
+  +mc('Mesures sur la fenêtre affichée','<div id="laMeas"></div>')
+  +mc('Réglages','<label style="display:block;margin:6px 0">Base de temps<select id="laTd" onchange="laTd(this.value)" style="width:100%">'+TD.map(t=>'<option value="'+t+'"'+(t===LA.td?' selected':'')+'>'+fT(t)+' / div (fenêtre '+fT(t*10)+')</option>').join('')+'</select></label>'
+    +'<label style="display:block;margin:6px 0">Déclenchement sur<select id="laTr" onchange="laTrig(this.value)" style="width:100%"></select></label>'
+    +'<label style="display:block;margin:6px 0">Front<select onchange="laEdge(this.value)" style="width:100%"><option value="1">Montant ↑ (0 → 1)</option><option value="0">Descendant ↓ (1 → 0)</option></select></label>'
+    +'<label style="display:block;margin:6px 0">Fréquence de l’horloge de démonstration<select id="laDf" onchange="laDf(this.value)" style="width:100%">'+DFS.map(f=>'<option value="'+f+'"'+(f===LA.df?' selected':'')+'>'+nf(f)+' Hz</option>').join('')+'</select></label>'
+    +'<label style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" checked onchange="laClrAuto(this.checked)"> Effacer l’enregistrement à chaque exécution du programme Arduino</label>')
+  +mc('Voies (8)',ch.join('')+'<div class="bar"><button type="button" onclick="laLoadDemo()">Démo : horloge + compteur</button><button type="button" onclick="laLoadGates()">Démo : portes ET / OU / XOR</button><button type="button" onclick="laLoadArd()">Arduino D2–D5 + D9</button></div>')
+  +mc('Décoder un bus binaire','<div style="font-size:13px;margin-bottom:4px">Coche les voies qui forment le bus (la plus basse = bit 0). Une rangée « BUS » affiche sa valeur en hexadécimal.</div>'+bus.join(''))
+  +'<details class="gd" style="margin-top:10px"><summary>Comment faire un TP</summary><ol style="padding-left:20px;line-height:1.6"><li>Ouvre l’onglet <b>Arduino</b>, choisis « Analyseur : horloge et diviseurs » puis ▶ Exécuter.</li><li>Reviens ici et touche « Arduino D2–D5 + D9 ».</li><li>Place les curseurs A et B sur deux fronts montants de CH1 : la période est Δt et la fréquence 1/Δt.</li><li>Compare avec CH2 : sa fréquence est la moitié (diviseur par 2). Que vaut CH3 ?</li><li>Coche CH1 à CH4 dans « Décoder un bus » et suis le compteur en hexadécimal.</li><li>Utilise « Armer » avec un déclenchement sur un front pour figer un événement rare (appui sur un bouton, impulsion).</li></ol></details>';
+  for(let i=0;i<8;i++)$('laS'+i).value=LA.src[i];
+  LA.ui=1;laTrigUI()}
+window.laShow=function(){if(!LA.ui)laBuild();LA.mt=0;laSync();laDraw()};
+window.laIdle=function(){};
+LA.tm=setInterval(tick,80);
+
+/* ---------- Tolérances et bruit ---------- */
+const TL={sel:0,ri:4700,rt:5,v:9,r1:10000,r2:4700,vt:5,cmp:'',meas:''};
+const gz=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.73;
+const fv=(k,v)=>k==='R'?(typeof fmtR==='function'?fmtR(v):nf(v)+' Ω'):k==='C'?nf(v)+' µF':k==='L'?nf(v)+' mH':k==='D'?'—':nf(v)+' V';
+const hasSrc=()=>comps.some(c=>c.t==='bat'||c.t==='vs'||c.src);
+function tlRows(all){const cnt={},rows=[];
+  comps.forEach(c=>{const k=c.t;let pre,kind,nom;
+    if(k==='res'&&!c.ctl){pre='R';kind='R';nom=rEff(c)}
+    else if(k==='bulb'){pre='Lampe';kind='R';nom=c.Rb||90}
+    else if(k==='mot'){pre='Moteur';kind='R';nom=c.Rm||40}
+    else if(k==='buz'){pre='Buzzer';kind='R';nom=c.Rz||60}
+    else if(k==='cap'){pre='C';kind='C';nom=c.C===undefined?0.1:c.C}
+    else if(k==='ind'&&!c.sub){pre='L';kind='L';nom=c.L||10}
+    else if(k==='bat'){pre='Source';kind='E';nom=c.E===undefined?9:c.E}
+    else if(all&&(k==='led'||k==='ledg'||k==='dio')){pre=k==='dio'?'Diode':'LED';kind='D';nom=0}
+    else return;
+    cnt[pre]=(cnt[pre]||0)+1;rows.push({c,kind,nom,name:pre+cnt[pre]})});
+  return rows}
+const tcls=(k,v)=>'<label style="display:block;margin:6px 0">'+k[0]+'<select onchange="tlSet(\''+k[1]+'\',this.value)" style="width:100%">'+k[2].map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>± '+x+' %</option>').join('')+'</select></label>';
+window.tlShow=function(){const on=!!TOL.on,rows=tlRows(false);
+  let tb='';
+  if(!rows.length)tb='<p class="m" style="margin:4px 0">Place des résistances, condensateurs ou une source dans l’onglet Montage pour voir leurs valeurs réelles.</p>';
+  else tb='<div style="overflow-x:auto"><table><tr><th>Composant</th><th>Nominal</th><th>Réel</th><th>Écart</th></tr>'+rows.map(r=>{const f=on?tolF(r.c,r.kind):1,real=r.nom*f;
+    return '<tr><td>'+esc(r.name)+'</td><td>'+fv(r.kind,r.nom)+'</td><td>'+(on?fv(r.kind,real):'—')+'</td><td>'+(on?(f>=1?'+':'−')+nf(Math.abs(f-1)*100)+' %':'—')+'</td></tr>'}).join('')+'</table></div>';
+  const opt=rows.length?tlRows(true):[];
+  $('tol').innerHTML='<p class="sub">Dans la réalité, une résistance « 4,7 kΩ » ne vaut jamais exactement 4 700 Ω, une pile « 9 V » donne 9,4 V ou 8,6 V, et le convertisseur de la carte Arduino capte un peu de bruit. Active ce mode pour voir pourquoi <b>les mesures diffèrent de la théorie</b>.</p>'
+  +mc('Mode composants réels','<div class="bar"><button type="button" class="'+(on?'p':'')+'" aria-pressed="'+on+'" onclick="tlOn()" style="flex:1 1 100%">'+(on?'✓ Tolérances ACTIVÉES':'Activer les tolérances')+'</button></div>'
+    +'<label style="display:block;margin:6px 0">Tirage des valeurs<select onchange="tlMode(this.value)" style="width:100%"><option value="0"'+(TOL.mode===0?' selected':'')+'>Aléatoire (chaque composant est différent)</option><option value="1"'+(TOL.mode===1?' selected':'')+'>Pire cas : tout au maximum (+)</option><option value="2"'+(TOL.mode===2?' selected':'')+'>Pire cas : tout au minimum (−)</option></select></label>'
+    +tcls(['Résistances, lampes, moteurs','R',[1,2,5,10,20]],TOL.R)+tcls(['Condensateurs','C',[5,10,20,50]],TOL.C)+tcls(['Bobines','L',[5,10,20]],TOL.L)+tcls(['Source / pile','E',[1,2,5,10]],TOL.E)
+    +'<label style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" '+(TOL.noise?'checked':'')+' onchange="tlNoise(this.checked)"> Bruit sur l’entrée analogique de l’Arduino (analogRead ± 3)</label>'
+    +'<div class="bar"><button type="button" onclick="tlRoll()">🎲 Tirer d’autres valeurs</button></div>')
+  +mc('Valeurs réelles des composants du montage',tb)
+  +mc('Théorie ou réalité ?','<div style="font-size:13px">Compare chaque tension et chaque courant du montage avec des composants parfaits, puis avec les tolérances choisies.</div><div class="bar"><button type="button" onclick="tlCmp()">Comparer théorie / réalité</button></div><div id="tlCmpR">'+TL.cmp+'</div>')
+  +mc('Mesures répétées (bruit du multimètre)','<label style="display:block;margin:6px 0">Mesurer la tension aux bornes de<select id="tlSel" onchange="TL_sel(this.value)" style="width:100%">'+(opt.length?opt.map((r,i)=>'<option value="'+i+'"'+(i===TL.sel?' selected':'')+'>'+esc(r.name)+'</option>').join(''):'<option>(aucun composant)</option>')+'</select></label><div class="bar"><button type="button" onclick="tlMeas()">Faire 10 mesures</button></div><div id="tlMeasR">'+TL.meas+'</div>')
+  +mc('Calculer un intervalle de tolérance',
+    '<div style="font-size:13px"><b>Résistance</b> : valeur nominale (Ω) et tolérance (%)</div><div style="display:flex;gap:6px;margin:4px 0"><input id="tlRi" type="number" inputmode="decimal" value="'+TL.ri+'" oninput="tlCalc()" style="flex:2;min-width:0;box-sizing:border-box;font:inherit;padding:6px" aria-label="Résistance nominale"><input id="tlRt" type="number" inputmode="decimal" value="'+TL.rt+'" oninput="tlCalc()" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:6px" aria-label="Tolérance en pour cent"></div><div id="tlRr" class="ok" style="margin:4px 0"></div>'
+    +'<div style="font-size:13px;margin-top:8px"><b>Diviseur de tension</b> : Vin (V), R1 (Ω), R2 (Ω), tolérance (%)</div><div style="display:flex;gap:6px;margin:4px 0"><input id="tlDv" type="number" inputmode="decimal" value="'+TL.v+'" oninput="tlCalc()" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:6px" aria-label="Tension d’entrée"><input id="tlD1" type="number" inputmode="decimal" value="'+TL.r1+'" oninput="tlCalc()" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:6px" aria-label="R1"><input id="tlD2" type="number" inputmode="decimal" value="'+TL.r2+'" oninput="tlCalc()" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:6px" aria-label="R2"><input id="tlDt" type="number" inputmode="decimal" value="'+TL.vt+'" oninput="tlCalc()" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:6px" aria-label="Tolérance"></div><div id="tlDr" class="ok" style="margin:4px 0"></div>')
+  +'<details class="gd" style="margin-top:10px"><summary>À retenir</summary><ul style="padding-left:20px;line-height:1.6"><li>Bagues de tolérance d’une résistance : marron ±1 %, rouge ±2 %, or ±5 %, argent ±10 %.</li><li>Un condensateur électrolytique est souvent à ±20 % (parfois bien plus) : la constante de temps RC varie donc autant.</li><li>Calcul au <b>pire cas</b> : on prend les valeurs extrêmes qui donnent le résultat le plus défavorable.</li><li>Un multimètre a une précision de type ±(0,5 % de la lecture + 2 chiffres) : deux lectures successives peuvent différer.</li><li>Le convertisseur de l’Arduino a 10 bits (1 024 niveaux, soit environ 4,9 mV par pas) et un peu de bruit : lis plusieurs fois et fais la moyenne.</li><li>Dans l’onglet Montage, l’ohmmètre et les courbes de l’oscilloscope tiennent compte des tolérances quand le mode est activé.</li></ul></details>';
+  tlCalc()};
+window.TL_sel=function(v){TL.sel=+v};
+window.tlOn=function(){TOL.on=TOL.on?0:1;try{upd()}catch(e){}tlShow()};
+window.tlMode=function(v){TOL.mode=+v;try{upd()}catch(e){}tlShow()};
+window.tlSet=function(k,v){TOL[k]=+v;try{upd()}catch(e){}tlShow()};
+window.tlNoise=function(c){TOL.noise=c?1:0};
+window.tlRoll=function(){comps.forEach(c=>{delete c.tu});TL.cmp='';TL.meas='';try{upd()}catch(e){}tlShow()};
+function tlReady(box){if(REG){box.innerHTML='<p class="m" style="margin:6px 0">La comparaison est disponible en régime continu (pile, résistances, LED). Repasse le montage en continu.</p>';return false}
+  if(!SIMON||!hasSrc()){box.innerHTML='<p class="m" style="margin:6px 0">Construis un circuit avec une source dans l’onglet Montage et lance la simulation, puis reviens ici.</p>';return false}
+  return true}
+function tlTwo(){const sv=TOL.on;TOL.on=0;solve1();const th=comps.map(c=>[c.V,c.I]);TOL.on=1;solve1();const re=comps.map(c=>[c.V,c.I]);TOL.on=sv;solve1();try{upd()}catch(e){}return{th,re}}
+window.tlCmp=function(){const box=$('tlCmpR');if(!tlReady(box))return;
+  const rows=tlRows(true);if(!rows.length){box.innerHTML='<p class="m">Aucun composant à comparer.</p>';return}
+  const{th,re}=tlTwo(),pc=(a,b)=>Math.abs(a)<1e-6?'—':(b>=a?'+':'−')+nf(Math.abs((b-a)/a)*100)+' %';
+  TL.cmp='<div style="overflow-x:auto"><table><tr><th>Comp.</th><th>U théo.</th><th>U réel</th><th>Écart</th><th>I théo.</th><th>I réel</th><th>Écart</th></tr>'+rows.map(r=>{const i=comps.indexOf(r.c),a=th[i],b=re[i];
+    return '<tr><td>'+esc(r.name)+'</td><td>'+nf(a[0])+' V</td><td>'+nf(b[0])+' V</td><td>'+pc(a[0],b[0])+'</td><td>'+nf(a[1]*1000)+' mA</td><td>'+nf(b[1]*1000)+' mA</td><td>'+pc(a[1],b[1])+'</td></tr>'}).join('')+'</table></div><p style="font-size:13px;margin:6px 0">Les tolérances actuelles (R ±'+TOL.R+' %, C ±'+TOL.C+' %, source ±'+TOL.E+' %'+(TOL.mode?', pire cas':', tirage aléatoire')+') modifient les tensions et les courants. Une LED peut ainsi recevoir nettement plus ou moins de courant que prévu.</p>';
+  box.innerHTML=TL.cmp};
+window.tlMeas=function(){const box=$('tlMeasR');if(!tlReady(box))return;
+  const rows=tlRows(true),r=rows[TL.sel];if(!r){box.innerHTML='<p class="m">Choisis un composant.</p>';return}
+  const{th,re}=tlTwo(),i=comps.indexOf(r.c),vt=th[i][0],vr=re[i][0],a=Math.abs(vr),res=a<2?0.001:a<20?0.01:0.1,dec=res===0.001?3:res===0.01?2:1,sg=a*0.002+res*0.5,L=[];
+  for(let k=0;k<10;k++)L.push(Math.round((vr+gz()*sg)/res)*res);
+  const m=L.reduce((x,y)=>x+y,0)/10,sd=Math.sqrt(L.reduce((x,y)=>x+(y-m)*(y-m),0)/9),f=x=>x.toFixed(dec).replace('.',',');
+  TL.meas='<div style="font-size:13px;line-height:1.6">Lectures : '+L.map(f).join(' · ')+' V<br><b>Moyenne</b> : '+f(m)+' V · <b>écart-type</b> : '+f(sd)+' V<br><b>Théorie</b> (composants parfaits) : '+nf(vt)+' V<br><b>Circuit réel</b> (tolérances) : '+nf(vr)+' V</div><p style="font-size:13px;margin:6px 0">La dispersion des lectures vient du <b>bruit de mesure</b> ; l’écart entre la moyenne et la théorie vient des <b>tolérances</b> des composants'+(TOL.on?'.':' (active-les pour le voir).')+'</p>';
+  box.innerHTML=TL.meas};
+window.tlCalc=function(){const g=id=>parseFloat(String($(id).value).replace(',','.'))||0;
+  TL.ri=g('tlRi');TL.rt=g('tlRt');TL.v=g('tlDv');TL.r1=g('tlD1');TL.r2=g('tlD2');TL.vt=g('tlDt');
+  const a=TL.ri*(1-TL.rt/100),b=TL.ri*(1+TL.rt/100);
+  $('tlRr').innerHTML='Valeur réelle entre <b>'+nf(a)+' Ω</b> et <b>'+nf(b)+' Ω</b> (soit ± '+nf(TL.ri*TL.rt/100)+' Ω).';
+  const t=TL.vt/100,v=TL.v,s=TL.r1+TL.r2;
+  if(s<=0||TL.r2<0||TL.r1<0){$('tlDr').textContent='Entre des valeurs positives.';return}
+  const nom=v*TL.r2/s,lo=v*TL.r2*(1-t)/(TL.r1*(1+t)+TL.r2*(1-t)),hi=v*TL.r2*(1+t)/(TL.r1*(1-t)+TL.r2*(1+t));
+  $('tlDr').innerHTML='Tension de sortie : théorique <b>'+nf(nom)+' V</b> ; pire cas entre <b>'+nf(lo)+' V</b> (R1 maximale, R2 minimale) et <b>'+nf(hi)+' V</b> (R1 minimale, R2 maximale).'};
+
+/* ---------- Boutons et routage des onglets (même méthode que les autres onglets ajoutés) ---------- */
+(function(){const tabs=$('tabs'),prev=window.tab;if(!tabs||typeof prev!=='function')return;
+  const IDS=['mont','sol','osc','mnt','fic','mtr','dep','pw','clr','czt','lgt','gbt','sft','fht','ard','pcb','slr','ana','crs','bat'];
+  const defs=[['t28','📈 Analyseur','lan',27,()=>window.laShow()],['t29','🎚️ Tolérances','tol',28,()=>window.tlShow()],['t30','🏠 Domestique','dom',29,()=>window.dmShow()],['t31','🩺 Diagnostic','dgn',30,()=>window.dgShow()]];
+  const btns=defs.map(d=>{const b=document.createElement('button');b.id=d[0];b.type='button';b.textContent=d[1];b.onclick=()=>window.tab(d[3]);tabs.appendChild(b);return b});
+  window.tab=function(i){const hit=defs.findIndex(d=>d[3]===i);
+    if(hit<0){defs.forEach((d,k)=>{const e=$(d[2]);if(e)e.hidden=true;btns[k].className=''});return prev.apply(this,arguments)}
+    IDS.forEach((id,k)=>{const e=$(id);if(e)e.hidden=true;const b=$('t'+(k+1));if(b)b.className=''});
+    ['af7','pjv','rbv','stw'].forEach(id=>{const e=$(id);if(e){e.hidden=true;if(id==='af7')e.classList.remove('in')}});
+    for(let k=21;k<=27;k++){const b=$('t'+k);if(b)b.className=''}
+    defs.forEach((d,k)=>{const e=$(d[2]);if(e)e.hidden=k!==hit;btns[k].className=k===hit?'p':''});
+    try{gbStop()}catch(e){}
+    $('tml').textContent=btns[hit].textContent;try{tmC()}catch(e){}
+    defs[hit][4]();try{window.scrollTo(0,0)}catch(e){}}})();
+})();
+</script>
+<script>
+/* Ajouts : calculateurs (filtres, diviseurs, AOP), onglet Domestique, onglet Diagnostic */
+(function(){
+const R2=Math.PI*2;
+CZ.push(
+['Filtre RC passe-bas / passe-haut','fc = 1 / (2π × R × C) ; x = f / fc',[['R','Résistance','R',10,1],['C','Capacité','C',100,1],['f','Fréquence du signal','f',1,1]],[['fc','f',v=>1/(R2*v.R*v.C),'1 / (2π × {R} × {C})'],['Hbas','n',v=>1/Math.sqrt(1+Math.pow(v.f*R2*v.R*v.C,2)),'1 / √(1 + x²)  (passe-bas)'],['Gbas','dB',v=>-10*Math.log10(1+Math.pow(v.f*R2*v.R*v.C,2)),'20·log10(Hbas)'],['Hhaut','n',v=>{const x=v.f*R2*v.R*v.C;return x/Math.sqrt(1+x*x)},'x / √(1 + x²)  (passe-haut)'],['Ghaut','dB',v=>{const x=v.f*R2*v.R*v.C;return 20*Math.log10(x/Math.sqrt(1+x*x))},'20·log10(Hhaut)']]],
+['Filtre LC passe-bas 2e ordre (Butterworth, charge R)','L = √2·R / (2π·fc) ; C = 1 / (√2·R·2π·fc)',[['fc','Fréquence de coupure','f',3,1],['R','Charge (haut-parleur…)','R',8,0]],[['L','L',v=>Math.SQRT2*v.R/(R2*v.fc),'√2 × {R} / (2π × {fc})'],['C','C',v=>1/(Math.SQRT2*v.R*R2*v.fc),'1 / (√2 × {R} × 2π × {fc})']]],
+['Diviseur de tension chargé','U2 = U × Rp / (R1 + Rp) avec Rp = R2 // Rcharge',[['U','Tension appliquée','V',12,1],['R1','R1','R',4.7,1],['R2','R2','R',3.3,1],['RL','Charge','R',10,1]],[['U2','V',v=>{const p=v.R2*v.RL/(v.R2+v.RL);return v.U*p/(v.R1+p)},'{U} × Rp / ({R1} + Rp)'],['U0','V',v=>v.U*v.R2/(v.R1+v.R2),'tension à vide'],['Chute','%',v=>{const p=v.R2*v.RL/(v.R2+v.RL),a=v.U*p/(v.R1+p),b=v.U*v.R2/(v.R1+v.R2);return(b-a)/b*100},'(U0 − U2) / U0 × 100']]],
+['Diviseur : trouver R1 pour une tension voulue','R1 = R2 × (U / U2 − 1)',[['U','Tension d’entrée','V',12,1],['U2','Tension voulue','V',5,1],['R2','R2','R',10,1]],[['R1','R',v=>v.R2*(v.U/v.U2-1),'{R2} × ({U} / {U2} − 1)']]],
+['Ampli opérationnel inverseur','Av = − Rf / Rin ; Vs = Av × Ve',[['Rin','Rin','R',10,1],['Rf','Rf','R',100,1],['Ve','Tension d’entrée','V',100,0]],[['Av','n',v=>-v.Rf/v.Rin,'− {Rf} / {Rin}'],['G','dB',v=>20*Math.log10(v.Rf/v.Rin),'20·log10(|Av|)'],['Vs','V',v=>-v.Rf/v.Rin*v.Ve,'Av × {Ve}']]],
+['Ampli opérationnel non inverseur','Av = 1 + Rf / Rg ; Vs = Av × Ve',[['Rg','Rg (vers la masse)','R',10,1],['Rf','Rf (réaction)','R',47,1],['Ve','Tension d’entrée','V',100,0]],[['Av','n',v=>1+v.Rf/v.Rg,'1 + {Rf} / {Rg}'],['G','dB',v=>20*Math.log10(1+v.Rf/v.Rg),'20·log10(Av)'],['Vs','V',v=>(1+v.Rf/v.Rg)*v.Ve,'Av × {Ve}']]],
+['Gain en dB → rapport de tension','Av = 10^(G / 20)',[['G','Gain','dB',20,0]],[['Av','n',v=>Math.pow(10,v.G/20),'10^({G} / 20)']]]
+);
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`,btn=(a,l,p)=>`<button type="button" class="${p?'p':''}" ${a}>${l}</button>`;
+
+/* ---------- Électricité domestique ---------- */
+const SC=[
+['Fonctionnement normal','','Le courant arrive, le différentiel surveille la fuite, chaque disjoncteur protège son câble.','Aucun risque tant que les calibres respectent la section des câbles.'],
+['Surcharge sur les prises (trop d’appareils)','dp','Le disjoncteur 16 A (protection thermique) déclenche après quelques secondes ou minutes.','Sans lui, le câble 2,5 mm² chaufferait et sa gaine fondrait : risque d’incendie.'],
+['Court-circuit phase–neutre','dp','Le courant monte à des centaines d’ampères : la protection magnétique coupe en quelques millisecondes.','Arc, brûlures et incendie si la protection est trop grosse.'],
+['Défaut d’isolement, terre branchée','df','La carcasse métallique est sous tension : le courant fuit par le fil de terre (> 30 mA) et le différentiel coupe en moins de 0,3 s.','Personne n’est touché : la terre a fait son travail.'],
+['Défaut d’isolement, SANS terre','','La carcasse reste sous tension et rien ne déclenche tant que personne ne la touche. Au contact, le corps devient le chemin vers la terre.','Électrisation : le différentiel peut couper à ≥ 30 mA mais le choc est déjà reçu ; sans différentiel, risque d’électrocution.'],
+['Disjoncteur trop gros (32 A sur câble 2,5 mm²)','','Avec 25 A de charge, le 32 A ne déclenche pas : le câble (limité à ~20 A) chauffe en silence.','Incendie dans le mur ; fréquent quand « ça saute » et qu’on change le calibre au lieu de chercher la cause.']];
+const ER=[['Changer le disjoncteur pour un calibre plus gros','Le câble chauffe sans protection : incendie','Respecter la section (1,5 mm² : 10–16 A ; 2,5 mm² : 16–20 A) et chercher la cause du déclenchement'],['Supprimer ou shunter le différentiel parce qu’il saute','Plus aucune protection contre l’électrocution','Chercher le défaut d’isolement (appareil humide, résistance, câble abîmé)'],['Pas de prise de terre, ou terre reliée au neutre','Carcasses sous tension ; le différentiel ne protège plus','Piquet de terre enfoncé, résistance < 100 Ω ; terre et neutre ne se rejoignent jamais'],['Multiprises en cascade, rallonge enroulée sous charge','Échauffement, fusion de la prise','Une multiprise par prise murale ; dérouler la rallonge entièrement'],['Fils torsadés sans domino, borne mal serrée','Point chaud, arc, incendie','Dominos ou bornes à ressort, serrage vérifié'],['Interrupteur sur le neutre au lieu de la phase','Lampe éteinte mais douille encore sous tension','Interrupteur et disjoncteur toujours sur la phase'],['Fil vert/jaune utilisé comme phase ou neutre','On croit toucher la terre et on touche la tension','Vert/jaune = terre uniquement ; bleu = neutre'],['Travailler sans couper ni vérifier l’absence de tension','Électrocution','Couper, consigner, vérifier au testeur ou multimètre, puis travailler'],['Mains mouillées, pieds nus, salle d’eau sans protection','La résistance du corps chute, le courant augmente','Mains sèches, chaussures isolantes, différentiel 30 mA']];
+let sc=0;
+function dmSvg(t){const bx=(id,l,x,y,w)=>{const tr=t===id;return`<rect x="${x}" y="${y}" width="${w}" height="30" rx="5" fill="${tr?'var(--bad)':'var(--panel)'}" stroke="var(--acc)" stroke-width="1.5"/><text x="${x+w/2}" y="${y+19}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${tr?'#fff':'var(--ink)'}">${l}</text>`};
+return`<svg viewBox="0 0 360 150" role="img" aria-label="Schéma d’une installation domestique" style="width:100%;height:auto;border-radius:8px;background:var(--board)"><g stroke="var(--wire)" stroke-width="2" fill="none"><path d="M52 73H62M108 73H118M176 73H186M186 23V115M186 23H196M186 69H196M186 115H196"/></g>${bx('','Compteur',6,58,46)}${bx('','Branch.',62,58,46)}${bx('df','Diff. 30 mA',118,58,58)}${bx('dl','Éclairage 10 A',196,8,74)}${bx('dp','Prises 16 A',196,54,74)}${bx('dc','Cuisson 32 A',196,100,74)}<g font-size="8" fill="var(--mute)"><text x="276" y="26">1,5 mm²</text><text x="276" y="72">2,5 mm²</text><text x="276" y="118">6 mm²</text></g><rect x="6" y="118" width="60" height="26" rx="5" fill="var(--panel)" stroke="#2e9e44" stroke-width="1.5"/><text x="36" y="135" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)">Terre ⏚</text><path d="M66 131H190" stroke="#2e9e44" stroke-width="2" stroke-dasharray="5 3" fill="none"${sc===4?' opacity=".25"':''}/><text x="100" y="125" font-size="8" fill="var(--mute)">fil vert/jaune → carcasses${sc===4?' (ABSENT)':''}</text></svg>`}
+function dmDraw(){const s=SC[sc];$('dmS').innerHTML=dmSvg(s[1])+`<p><b class="${sc?'ko':'ok'}">${s[1]?'Déclenchement : '+({df:'le différentiel',dp:'le disjoncteur 16 A'}[s[1]]):sc?'⚠ Rien ne déclenche':'Tout est normal'}</b></p><p>${s[2]}</p><p class="m">Risque : ${s[3]}</p>`;$('dmB').innerHTML=SC.map((x,i)=>btn(`data-s="${i}"`,x[0],i===sc)).join('')}
+window.dmR=function(){const i=+$('dmI').value;$('dmO').innerHTML=`R terre maximale = 50 V / ${i/1000} A = <b>${Math.round(50/(i/1000))} Ω</b> en théorie ; vise moins de 100 Ω en pratique.`};
+window.dmShow=function(){const r=$('dom');if(r.dataset.ok)return;r.dataset.ok=1;
+r.innerHTML=`<p class="sub">Électricité domestique : qui protège quoi, que se passe-t-il en cas de défaut, et les erreurs qui tuent ou brûlent. Choisis un défaut.</p>`
++card('Installation et défauts','<div id="dmB" class="acts" style="margin-bottom:8px"></div><div id="dmS"></div>')
++card('Effets du courant sur le corps',`<table><tr><th>Courant</th><th>Effet</th></tr><tr><td>0,5 mA</td><td>Seuil de perception</td></tr><tr><td>10 mA</td><td>Tétanisation : on ne peut plus lâcher</td></tr><tr><td>30 mA</td><td>Paralysie respiratoire : seuil du différentiel</td></tr><tr><td>75 mA</td><td>Fibrillation cardiaque</td></tr><tr><td>&gt; 1 A</td><td>Arrêt cardiaque, brûlures graves</td></tr></table>`)
++card('Résistance de terre maximale',`<div class="acts" style="align-items:center"><label>Différentiel <select id="dmI" onchange="dmR()"><option value="30">30 mA</option><option value="100">100 mA</option><option value="300">300 mA</option><option value="500">500 mA</option></select></label></div><p id="dmO"></p><p class="m">Un différentiel ne déclenche que si la terre laisse passer le courant de fuite.</p>`)
++card('Erreurs fréquentes et risques',ER.map(e=>`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${e[0]}</b></summary><p class="ko">Risque : ${e[1]}</p><p class="ok">À faire : ${e[2]}</p></details>`).join(''))
++'<p class="m">Pour dimensionner câble et disjoncteur, voir l’onglet Bâtiment. Tout travail sur une installation se fait hors tension, par une personne qualifiée.</p>';
+r.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){sc=+b.dataset.s;dmDraw()}});dmDraw();dmR()};
+
+/* ---------- Arbre de diagnostic ---------- */
+const AP={v:['🌀 Ventilateur','v0'],c:['🔌 Chargeur','c0'],f:['♨️ Fer à repasser','f0'],t:['📺 Téléviseur','t0']};
+const N={
+v0:['Que fait le ventilateur quand on l’allume ?',[['Rien, silence total','v1'],['Il ronfle mais ne démarre pas','v4'],['Il tourne lentement ou bruyamment','v6']]],
+v1:['Un autre appareil fonctionne-t-il sur la même prise ?',[['Non','prise'],['Oui','v2']]],
+v2:['Le cordon est-il abîmé ? (continuité de chaque fil en tordant le cordon)',[['Oui, coupure ou fil dénudé','cord'],['Non','v3']]],
+v3:['Le sélecteur de vitesse a-t-il continuité à chaque position ?',[['Non','sel'],['Oui','bob']]],
+v4:['Si on lance l’hélice à la main, démarre-t-il ?',[['Oui','cond'],['Non','v5']]],
+v5:['L’axe tourne-t-il librement à la main ?',[['Non, il frotte ou grippe','pal'],['Oui','bob']]],
+v6:['D’où vient le problème ?',[['Bruit de frottement venant de l’axe','pal'],['Vitesse faible, sans bruit','cond']]],
+c0:['Que constates-tu ?',[['Le chargeur chauffe fort, sent le brûlé','chaud'],['Le téléphone ne charge pas du tout','c1'],['Charge lente ou par intermittence','c3']]],
+c1:['Avec un autre câble, le téléphone charge-t-il ?',[['Oui','cable'],['Non','c2']]],
+c2:['Avec un autre chargeur (même câble), le téléphone charge-t-il ?',[['Oui','chg'],['Non','port']]],
+c3:['Le câble est-il tordu près de la fiche, ou la fiche bouge-t-elle ?',[['Oui','cable'],['Non','c4']]],
+c4:['Tension de sortie en charge (multimètre DC sur la fiche USB) ?',[['≥ 4,75 V','port'],['Entre 4 et 4,75 V','capc'],['0 V','chg']]],
+f0:['Que fait le fer ?',[['Il ne chauffe pas du tout','f1'],['Il chauffe sans jamais couper','thm'],['Il fait sauter le disjoncteur','isol'],['Il chauffe mal ou tache le linge','calc']]],
+f1:['Y a-t-il 220–230 V à la prise (un autre appareil marche) ?',[['Non','prise'],['Oui','f2']]],
+f2:['Le cordon a-t-il continuité (phase et neutre) en le bougeant ?',[['Il est coupé','cord'],['Il est bon','f3']]],
+f3:['Fusible thermique et thermostat (position maxi) : continuité ?',[['L’un des deux est ouvert','fus'],['Les deux sont bons','res']]],
+t0:['Que fait la TV quand on appuie sur marche ?',[['Rien, aucun voyant','t1'],['Voyant de veille mais ne démarre pas','t2'],['Écran noir, le son marche','led'],['Redémarre en boucle / s’éteint seule','capt'],['Image correcte, pas de son','son']]],
+t1:['La prise est bonne : le fusible secteur (F1) est-il bon ?',[['Il est grillé','fus2'],['Il est bon','alim']]],
+t2:['Le bouton de la TV (pas la télécommande) la fait-il démarrer ?',[['Oui','tel'],['Non','t3']]],
+t3:['Les tensions secondaires de l’alimentation (12 V, 5 V) sont-elles présentes ?',[['Absentes','capt'],['Présentes','main']]]};
+const RS={
+prise:['Alimentation : prise, rallonge ou disjoncteur','Mesure 220–230 V AC à la prise.','Réarmer ou réparer la prise, essayer une autre prise.','Mesure sans toucher les parties métalliques des pointes.'],
+cord:['Cordon d’alimentation coupé ou abîmé','Ohmmètre : continuité de chaque fil en tordant le cordon.','Remplacer le cordon complet (même section).','Appareil débranché avant d’ouvrir.'],
+sel:['Sélecteur de vitesse défectueux','Continuité du sélecteur à chaque position.','Remplacer le sélecteur.','Débrancher avant de démonter.'],
+bob:['Bobinage coupé ou fusible thermique ouvert','Résistance entre les fils du moteur : ∞ = coupé ; odeur de brûlé.','Remplacer le fusible thermique, rebobiner (onglet Rebobinage) ou changer le moteur.','Débrancher ; moteur chaud après essai.'],
+cond:['Condensateur de démarrage affaibli (1 à 3,5 µF)','Capacimètre, condensateur débranché : écart > 10 % = HS.','Remplacer par la même valeur en µF, tension ≥ 400 V.','Décharger avec une résistance de 1 kΩ, jamais au tournevis.'],
+pal:['Coussinets ou roulements secs, grippés ou poussiéreux','Tourner l’axe à la main : point dur ou jeu.','Nettoyer, huile légère, remplacer les coussinets.','Débrancher avant le démontage.'],
+chaud:['Chargeur en défaut (condensateur ou transistor de découpage)','Aucun : arrêt immédiat.','Remplacer le chargeur.','Ne pas l’ouvrir : 230 V au primaire, condensateur 400 V.'],
+cable:['Câble coupé ou connecteur usé','Essai avec un câble de référence.','Remplacer le câble (même courant, bonne qualité).','Ne pas réparer un câble secteur avec du ruban.'],
+chg:['Chargeur en panne (fusible, pont ou découpage)','Multimètre DC sur la fiche USB : 0 V sans charge.','Remplacer le chargeur.','Ne pas l’ouvrir : tension dangereuse au primaire.'],
+port:['Port USB du téléphone sale ou usé','Charge qui revient en bougeant la fiche.','Nettoyer au cure-dent en bois, à sec ; sinon changer le connecteur.','Téléphone éteint pour nettoyer.'],
+capc:['Condensateur de filtrage sec : la tension s’écroule en charge','Tension qui passe de 5 V à vide à moins de 4,75 V en charge.','Remplacer le chargeur (ou le condensateur si tu sais souder).','Chargeur débranché, condensateurs déchargés.'],
+fus:['Fusible thermique ou thermostat ouvert','Continuité de chaque pièce ; chercher la cause de surchauffe.','Remplacer la pièce, jamais shunter.','Ne jamais shunter un fusible thermique.'],
+res:['Résistance chauffante coupée','R = U²/P ≈ 53 Ω pour 1000 W à 230 V ; ∞ = coupée.','Remplacer la résistance.','Fer débranché et froid.'],
+thm:['Thermostat collé (contacts soudés)','Continuité qui ne s’ouvre jamais en tournant le bouton.','Remplacer le thermostat.','Risque d’incendie : ne plus l’utiliser.'],
+isol:['Défaut d’isolement ou court-circuit','Ohmmètre entre phase/neutre et semelle : doit être ∞.','Remplacer la résistance ou le cordon.','Ne jamais utiliser sans prise de terre.'],
+calc:['Semelle encrassée ou entartrée','Regard sur la semelle et la chambre de vapeur.','Détartrer (vinaigre blanc), nettoyer la semelle froide.','Fer froid et débranché.'],
+fus2:['Fusible grillé après surtension ou foudre','Continuité de F1 ; vérifier le pont redresseur et le transistor de découpage.','Remplacer F1 seulement si ces pièces sont bonnes, sinon il re-grille.','Condensateurs primaires chargés à ~310 V.'],
+alim:['Alimentation défectueuse','~310 V continu après le pont (230 × 1,41) : 0 V = pont ou fusible ; 310 V sans sortie = découpage.','Réparer la carte d’alimentation.','Décharger avec une résistance de 10 kΩ, jamais au tournevis.'],
+tel:['Télécommande ou récepteur infrarouge','Piles ; la caméra du téléphone voit la LED infrarouge clignoter.','Changer les piles ou la télécommande.','—'],
+capt:['Condensateurs gonflés de l’alimentation (cause la plus fréquente)','Tops bombés ; ESR élevée.','Remplacer à l’identique (µF, tension ≥, 105 °C, faible ESR).','Décharger les condensateurs primaires avant de toucher.'],
+main:['Carte mère ou logiciel','Alimentations correctes mais pas de démarrage.','Reprogrammer le firmware ou confier à un atelier.','—'],
+led:['Rétroéclairage LED hors service','Image très faible visible à la lampe de poche.','Remplacer les barres LED, vérifier la sortie du driver.','Haute tension sur le driver de rétroéclairage.'],
+son:['Haut-parleurs, ampli audio ou mode muet','Autre source, casque ; haut-parleur 4–8 Ω.','Remplacer l’élément défectueux.','—']};
+const D={a:'v',p:[]};
+const cur=()=>{const l=D.p[D.p.length-1];return l?l[2]:AP[D.a][1]};
+function trE(id){if(RS[id])return`<li>→ ${RS[id][0]}</li>`;const q=N[id];return`<li><b>${q[0]}</b><ul>${q[1].map(o=>`<li${D.p.some(x=>x[2]===o[1])?' style="font-weight:700;color:var(--acc)"':''}>${o[0]} ${trE(o[1])}</li>`).join('')}</ul></li>`}
+function dgDraw(){const c=cur(),l=RS[c];let h=`<div class="acts">${Object.keys(AP).map(k=>btn(`data-a="${k}"`,AP[k][0],k===D.a)).join('')}</div>`;
+if(D.p.length)h+=`<p class="m">${D.p.map(x=>x[0]+' → <b>'+x[1]+'</b>').join('<br>')}</p>`;
+if(l)h+=card('Cause probable',`<p class="ok">${l[0]}</p><p><b>Vérifier :</b> ${l[1]}</p><p><b>Remède :</b> ${l[2]}</p><p class="ko">⚠ ${l[3]}</p>`)+`<div class="acts">${btn('data-w="1"','📲 Envoyer par WhatsApp')}${btn('data-r="1"','↺ Recommencer')}${btn('data-b="1"','← Retour')}</div>`;
+else h+=card(N[c][0],`<div class="acts" style="flex-direction:column">${N[c][1].map((o,i)=>btn(`data-o="${i}"`,o[0])).join('')}</div>`)+(D.p.length?`<div class="acts">${btn('data-b="1"','← Retour')}${btn('data-r="1"','↺ Recommencer')}</div>`:'');
+h+=`<details class="gd" style="margin-top:10px"><summary>Arbre complet</summary><ul>${trE(AP[D.a][1])}</ul></details>`;$('dgn').innerHTML=`<p class="sub">Fiche de dépannage : réponds aux questions, l’arbre mène à la cause, au test à faire et au remède.</p>`+h}
+window.dgShow=function(){const r=$('dgn');if(!r.dataset.ok){r.dataset.ok=1;
+r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.a){D.a=d.a;D.p=[]}else if(d.o!==undefined){const q=N[cur()],o=q[1][+d.o];D.p.push([q[0],o[0],o[1]])}else if(d.b)D.p.pop();else if(d.r)D.p=[];
+else if(d.w){const l=RS[cur()];window.open('https://wa.me/?text='+encodeURIComponent(`Dépannage ${AP[D.a][0]}\n${D.p.map(x=>x[0]+' → '+x[1]).join('\n')}\nCause : ${l[0]}\nVérifier : ${l[1]}\nRemède : ${l[2]}\nAttention : ${l[3]}`),'_blank');return}
+dgDraw()})}dgDraw()};
+})();
+</script>
+
 </body>
 </html>
