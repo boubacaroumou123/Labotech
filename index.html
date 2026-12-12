@@ -2801,6 +2801,13 @@ function symReal(c,noLab){
    +[28,36,44].map((x,i)=>`<circle cx="${x}" cy="0" r="3" fill="${on?['#ff3b30','#ff9d3c','#ffd23f'][i]:'#555'}"/>`).join('')
    +(on?'<circle cx="36" cy="0" r="13" fill="#ff3b30" opacity=".25"/>':'')+GL(20,-8,38,16,6);
   lab=c.lab||'VAT';
+ }else if(k==='tt'){
+  const on=/PHASE/.test(c.lab||'');
+  s=sh(56)+LY(0,0,10)+LY(0,70,80)+'<path d="M10 0H30" stroke="#c4cacf" stroke-width="3" stroke-linecap="round"/><path d="M5 0L10-2.5V2.5Z" fill="#c4cacf" stroke="#555"/>'
+   +R(30,-8,34,16,6,'#e7a500',' stroke="#8a6a00"')+R(62,-8,8,16,4,'#1f2327')
+   +`<rect x="40" y="-4" width="12" height="8" rx="3" fill="${on?'#ff7a1a':'#4a2c10'}" stroke="#333"/>`
+   +(on?'<circle cx="46" cy="0" r="15" fill="#ff7a1a" opacity=".3"/>':'')+GL(30,-8,34,16,6);
+  lab=c.lab||'Testeur';
  }else if(k==='cmp'){
   const pn=['IN+','IN−','GND','OUT','V+'];
   s=sh(46)+[0,20,40].map(y=>LY(y,0,20)).join('')+[0,20].map(y=>LY(y,60,80)).join('')+R(20,-10,40,62,3,'#1b1d20',' stroke="#000"')+'<path d="M34-10A6 6 0 0 0 46-10Z" fill="#050505"/><circle cx="26" cy="-3" r="1.6" fill="#555"/>'
@@ -3609,11 +3616,14 @@ Object.assign(SIM,{
  xiso:XD('xfo','Transformateur d’isolement 230 V / 230 V',4,'P1 P2 S1 S2',{res:[[0,1,10000],[3,1,1e6]],k:1,tl:'230 V → 230 V (isolé)'}),
  mot3:{t:'mot',n:'Moteur triphasé 5,5 kW (par phase, 230 V)',Rm:24.6},
  watt:XD('watt','Wattmètre',4,'I+ U+ I− U−',{ti:'Wattmètre',res:[[0,2,.01],[1,3,1e6]]}),
- vat:XD('vat','Vérificateur d’absence de tension (VAT)',2,'A B',{ti:'VAT',res:[[0,1,1e6]]})
+ vat:XD('vat','Vérificateur d’absence de tension (VAT)',2,'A B',{ti:'VAT',res:[[0,1,1e6]]}),
+ tt:XD('tt','Tournevis testeur (néon)',2,'Pointe Doigt',{ti:'Testeur',res:[[0,1,1e6]]})
 });
 DV.watt=(c,u)=>{const I=(u[0]-u[2])/.01,V=u[1]-u[3];dfin(c,I,V,V*I,fmtP(Math.abs(V*I)));return''};
 DV.vat=(c,u)=>{const m=c.m,d=u[0]-u[1];m.pk=Math.max(Math.abs(d),(m.pk||0)*.98);const on=m.pk>25;c.glow=on?'#ff3b30':'';dfin(c,Math.abs(d)/1e6,d,0,on?'TENSION PRÉSENTE':'absence de tension');return on?'1':'0'};
+DV.tt=(c,u)=>{const m=c.m,d=u[0]-u[1];m.pk=Math.max(Math.abs(d),(m.pk||0)*.98);const on=m.pk>90;c.glow=on?'#ff7a1a':'';dfin(c,Math.abs(d)/1e6,d,0,on?'PHASE DÉTECTÉE':'pas de tension');return on?'1':'0'};
 Object.assign(DOC,{
+ tt:'Tournevis testeur (néon) : la pointe se pose sur le point à tester, le doigt touche le bout du manche (liaison avec la terre à travers ton corps). Le néon s’allume sur une phase (environ 90 V et plus). Il reste éteint sur le neutre, la terre et les basses tensions (12 V, 5 V). Ce n’est pas un instrument de mesure.',
  watt:'Wattmètre : la bobine de courant se met en série (I+ vers I−), la bobine de tension en parallèle sur la charge (U+ et U−). Il affiche la puissance active P = U × I × cos φ.',
  vat:'VAT : se branche entre les deux points à contrôler. Elle indique « tension présente » au-dessus d’environ 25 V ; il faut la tester avant et après sur une source connue.'
 });
@@ -3651,7 +3661,7 @@ DV.s595=(c,u)=>{if(c.vs<2)return'z';const m=c.m,[d,oe,rc,sk,cl]=bits(c,u,[10,11,
 DV.uln=(c,u)=>{const g=u[7],st=[];for(let k=0;k<7;k++){G_(c,k,7,1/3000);const on=u[k]-g>1.4?1:0;st.push(on);if(on)DR(c,8+k,0,2);if(u[8+k]-u[15]>.7)c.sx.push([8+k,15,8+k,15,.05,-.035])}c.lab=st.join('');return st.join('')};
 DV.ddr=(c,u)=>{const m=c.m,a=c.arm===undefined?1:c.arm;if(!a)m.t=0;let s='o';if(a&&!m.t){const was=(c.s||'')[0]==='c',il=(u[0]-u[2])*100,inn=(u[1]-u[3])*100;if(was&&Math.abs(il+inn)>.03&&Math.abs(il)>.03){m.t=1}else{G_(c,0,2,100);G_(c,1,3,100);s='c'}c.I=Math.abs(il);c.own=0}c.lab=!a?'coupé (OFF)':m.t?'DÉCLENCHÉ : fuite':'armé (ON)';c.V=u[0]-u[2];return s+(m.t?'t':'')};
 (()=>{const add=(n,l)=>{const c=CAT.find(x=>x[0]===n);if(c)c[1].push(...l)};add('Circuits intégrés',['cmp393','tl431','r7905','r7912','lm386','cd4017','h595','uln']);add('Commande',['esb','rth','ddr']);
- add('Passifs',['xfo12','xiso']);add('Alimentation',['sec','ph230','gnd','neu']);add('Lampes',['lser','lser40']);add('Moteurs',['mot3']);add('Instruments',['watt','vat']);
+ add('Passifs',['xfo12','xiso']);add('Alimentation',['sec','ph230','gnd','neu']);add('Lampes',['lser','lser40']);add('Moteurs',['mot3']);add('Instruments',['watt','vat','tt']);
  add('Outils',[['Dissipateur thermique','Outil d’atelier, non simulé. Il évacue la chaleur d’un régulateur, d’un TRIAC ou d’un transistor de puissance. Puissance perdue : P = (Ve − Vs) × I. Exemple 7805 : (14,4 − 9) × 0,5 ≈ 2,7 W, donc dissipateur nécessaire. Pose de la graisse thermique et serre bien la vis.'],['Cadenas de consignation','Outil de sécurité, non simulé. Il condamne le disjoncteur ouvert pour que personne ne le referme pendant le travail. Colle l’étiquette « Ne pas manœuvrer — personne au travail » et garde la clé sur toi. Ordre : séparer, condamner, identifier, vérifier l’absence de tension (VAT), puis travailler.']])})();
 const nm=k=>SIM[k].n||NAMES[SIM[k].t];
 function libInit(){
@@ -5226,6 +5236,7 @@ Object.assign(FY,{
  mot3:'<path d="M0 20H44M76 20H120"/><circle cx="60" cy="20" r="16"/>'+TXT('M',60,18,13)+TXT('3~',60,31,9),
  watt:'<path d="M0 8H30M0 32H30M90 8H120M90 32H120"/><circle cx="60" cy="20" r="26"/>'+TXT('W',60,27,18),
  vat:'<path d="M0 20H44M76 20H120"/><circle cx="60" cy="20" r="16"/>'+TXT('V',60,26,16)+'<path d="M52 8L68 32" />',
+ tt:'<path d="M0 20H44M76 20H120"/><circle cx="60" cy="20" r="16"/>'+TXT('N',60,26,14)+'<path d="M60 4V10M60 30V36"/>',
  gnd:'<path d="M60 2V20M34 20H86M44 28H76M53 36H67"/>',
  neu:'<path d="M60 2V20M34 20H86"/>'+TXT('N',60,38,14)
 });
@@ -5239,7 +5250,8 @@ Object.assign(FY,{
  d('xiso',['Transformateur d’isolement 230 V / 230 V : il isole le circuit de la terre et du secteur, pour travailler en sécurité.','4 broches : P1 P2 (primaire), S1 S2 (secondaire, isolé).','Us = Up (rapport 1). Le secondaire n’a plus de lien avec la terre : toucher un seul point ne fait pas passer de courant.','Croire qu’il protège contre un contact simultané avec les deux fils du secondaire : ce n’est pas le cas.']);
  d('mot3',['Moteur triphasé étudié sur une seule phase : le simulateur donne le courant par phase.','2 bornes dans le simulateur (une phase).','5,5 kW, 400 V, cos φ = 0,85 : I = 5 500 / (1,732 × 400 × 0,85) ≈ 9,34 A. Modèle simplifié par une résistance.','Oublier que le vrai moteur a trois phases et un démarrage plus fort que le courant nominal.']);
  d('watt',['Wattmètre : mesure la puissance active P = U × I × cos φ.','4 bornes : I+ et I− (bobine de courant, en série), U+ et U− (bobine de tension, en parallèle sur la charge).','Pour une lampe de 100 W / 230 V : P ≈ 100 W. Pour un moteur : P = √3 × U × I × cos φ (triphasé).','Brancher la bobine de courant en parallèle : court-circuit. Mélanger I et U.']);
- d('vat',['Vérificateur d’absence de tension (VAT) : indique s’il reste une tension avant de toucher un circuit.','2 bornes à poser sur les deux points à contrôler.','Indique « tension présente » au-dessus d’environ 25 V. Procédure : tester la VAT sur une source connue, vérifier l’absence de tension, retester la VAT.','Se fier à l’interrupteur sans vérifier. Oublier de tester la VAT avant et après.'])})();
+ d('vat',['Vérificateur d’absence de tension (VAT) : indique s’il reste une tension avant de toucher un circuit.','2 bornes à poser sur les deux points à contrôler.','Indique « tension présente » au-dessus d’environ 25 V. Procédure : tester la VAT sur une source connue, vérifier l’absence de tension, retester la VAT.','Se fier à l’interrupteur sans vérifier. Oublier de tester la VAT avant et après.'])
+ d('tt',['Tournevis testeur : tournevis à néon qui s’allume quand sa pointe touche une phase.','2 bornes : la pointe (sur le point à tester) et le doigt (bout du manche, relié à la terre par ton corps).','S’allume à partir d’environ 90 V : phase du secteur 230 V. Reste éteint sur le neutre, la terre et les basses tensions.','Croire qu’il mesure une tension : il indique seulement la présence. Une lampe éteinte ne prouve pas l’absence de tension : utilise la VAT ou le multimètre.'])})();
 libShow();
 const GT=(r,t)=>[r,'Dans le simulateur : A, B (entrées), VCC, Y (sortie), GND. Sur la famille 74HC : alimentation 2 à 6 V.',t,'Laisser une entrée en l’air : elle capte des parasites. Oublier l’alimentation VCC et GND.'];
 Object.assign(FD,{
@@ -9057,6 +9069,12 @@ const DP=[
   q:[['Pourquoi le calculateur a-t-il son propre régulateur ?','Parce que la tension de bord varie (12 à 14 V) alors que ses circuits ont besoin d’un 5 V stable.'],['Moto en panne, batterie à 12 V : quel est le contrôle suivant ?','Le fusible puis la tension à l’entrée du calculateur.'],['À quoi sert la diode après l’alternateur ?','À empêcher le retour du courant de la batterie vers l’alternateur à l’arrêt.']]}}
 ];
 const n0=REAL.length;REAL.push(...DP);DP.forEach(m=>{if(m.pan)PAN[REAL.indexOf(m)]=m.pan});
+REAL.push({n:'Tournevis testeur : phase ou neutre ?',reg:1,mat:'Secteur 230 V · interrupteur · tournevis testeur (néon) · masse (terre)',
+ c:[['sec',20,290,{}],['sw',30,60,{closed:true}],['tt',200,170,{}],['gnd',200,300,{}]],
+ w:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[0,1,3,0]],
+ cab:['phase → interrupteur','interrupteur → pointe du testeur','doigt du testeur → masse (terre)','neutre de la source → masse'],
+ goal:'Interrupteur fermé : la pointe est sur la phase et le néon du testeur s’allume. Ouvre l’interrupteur : le néon s’éteint. Pose la pointe sur le neutre (reliée à la masse) : il reste éteint. Le testeur indique seulement la présence de tension : pour vérifier l’absence de tension, utilise la VAT ou le multimètre.'});
+PAN[REAL.length-1]=[['w',2,'l’interrupteur est fermé mais le testeur reste éteint.','Le néon ne s’allume que si le circuit se ferme par ton corps vers la terre : regarde la liaison du doigt.','La liaison doigt → masse est coupée : le testeur ne peut pas s’allumer. Relie le doigt du testeur à la masse (terre).'],['w',0,'le testeur reste éteint alors que l’interrupteur est fermé.','Suis le fil de la phase depuis la source jusqu’à la pointe du testeur.','La phase n’arrive pas à l’interrupteur : relie la borne phase de la source à l’interrupteur.']];
 try{realInit()}catch(e){}
 /* Zones colorées sur la plaque : on voit les deux parties de l’appareil */
 let ZN=null,ZC0=null;
