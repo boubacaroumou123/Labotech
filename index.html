@@ -78,8 +78,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 function setPr(v){const c=comps.find(x=>x.id===sel);if(!c)return;c.Pr=+v;c.th=0;upd()}
 function ovP(c){return Math.abs(c.V*c.I)}
 function ovLvl(c){
-  if(c.t!=='res'||c.f)return 0;
   if(c.burn)return 4;
+  if(c.t!=='res'||c.f)return 0;
   if(!SIMON||REG)return 0;
   const r=ovP(c)/(c.Pr||0.25);
   if((c.th||0)>=0.5)return 3;
@@ -100,7 +100,7 @@ function ovl(c){
     o+='<ellipse cx="40" cy="0" rx="22" ry="10" fill="#111" opacity=".8"/><path d="M29-6L38 0L33 6M47-6L42 1L51 6" stroke="#ff9d3c" stroke-width="1.6" fill="none" opacity=".85"/>'+smoke(2);
   }
   const col=lv===4?'#ff8a80':lv===1?'#ffd27a':'#ff6b5a';
-  const txt=lv===4?'GRILLÉE':lv===3?'FUME ! · '+pct+' %':lv===2?'SURCHAUFFE · '+pct+' %':'tiède · '+pct+' %';
+  const txt=lv===4?'GRILLÉ !':lv===3?'FUME ! · '+pct+' %':lv===2?'SURCHAUFFE · '+pct+' %':'tiède · '+pct+' %';
   return o+`<text x="40" y="47" text-anchor="middle" font-size="10" font-weight="700" fill="${col}" stroke="#0b1428" stroke-width="2.5" paint-order="stroke">${txt}</text>`;
 }
 setInterval(()=>{try{
@@ -424,6 +424,8 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <div id="mont"><p class="sub" id="goal"></p>
 <div id="sdbar"><button id="sdb" type="button" onclick="sdT()" aria-pressed="false"></button><button id="smb" type="button" onclick="smT()" aria-pressed="false"></button><button id="sob" type="button" onclick="soT()" aria-pressed="false"></button></div>
 <div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button><button type="button" id="be3d" title="Plaque en 3D : tourne et zoome avec le doigt">🌐 3D tournable</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
+<button type="button" onclick="bzDemo()" style="width:100%;margin-top:10px">💥 Démo : LED sans résistance</button>
+<div id="s2p" style="margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px"><b>✏️ Du schéma à la plaque</b><select id="s2s" aria-label="Schéma à câbler" style="width:100%;margin:6px 0"></select><div class="acts"><button type="button" class="p" onclick="s2Go()">Commencer</button><button type="button" id="s2v" onclick="s2Check()" hidden>Vérifier mon câblage</button></div><div id="s2sch"></div><div id="s2r" role="status"></div></div>
 <button id="simb" class="p" onclick="simT()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">▶ Lancer la simulation</button><button type="button" onclick="tab(2);osMode(2)" style="width:100%;margin-top:6px">📈 Voir à l’oscilloscope</button>
 <div class="acts" style="margin-top:6px"><label style="flex:1 1 60%">Mouvement (simulation en cours) <select id="flm" onchange="FL.mode=this.value;draw()" style="width:100%;margin-top:4px"><option value="both">Courant (rouge) et électrons (bleu)</option><option value="conv">Courant conventionnel (+ vers −)</option><option value="elec">Électrons (− vers +)</option><option value="off">Aucun</option></select></label><label style="flex:1 1 35%;align-self:end"><input type="checkbox" id="flv" checked onchange="FL.volt=this.checked;draw()"> Tensions</label></div>
 <div class="acts"><label style="flex:1 1 100%;display:block">Régime de fonctionnement <select id="reg" onchange="regSet(+this.value)" style="width:100%;margin-top:4px"><option value="0">Continu (permanent)</option><option value="1">Alternatif sinusoïdal (permanent)</option><option value="2">Transitoire (mise sous tension, signal carré)</option></select></label><label id="twl" hidden style="flex:1 1 100%;display:block">Durée simulée <select id="tw" onchange="upd()" style="width:100%;margin-top:4px"><option value="0">Automatique (4 périodes du générateur)</option><option value="0.0001">0,1 ms</option><option value="0.001">1 ms</option><option value="0.01">10 ms</option><option value="0.1">100 ms</option><option value="1">1 s</option></select></label><button onclick="exRC()" style="flex:1 1 100%">Exemple : filtre RC (générateur, résistance, condensateur)</button></div><div id="wv"></div>
@@ -11116,6 +11118,82 @@ window.tab=function(i){
   $('tml').textContent=d.label;try{tmC()}catch(e){}
   if(!d.root.dataset.ok){d.root.dataset.ok=1;d.build(d.root)}
   try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<script>
+(function(){
+let X=null;const g=id=>document.getElementById(id);
+g('s2s').innerHTML=REAL.map((r,i)=>'<option value="'+i+'">'+mesc(r.n)+'</option>').join('');
+g('s2s').onchange=()=>{X=null;g('s2v').hidden=true;g('s2sch').innerHTML=g('s2r').innerHTML=''};
+window.s2Go=function(){
+  const i=+g('s2s').value;g('real').value=i;realInfo();realGo(false);
+  X={r:REAL[i],ids:comps.slice(0,REAL[i].c.length).map(c=>c.id)};
+  GOAL='Du schéma à la plaque : câble le montage « '+X.r.n+' » d’après le schéma, puis touche « Vérifier mon câblage ».';upd();
+  g('s2sch').innerHTML=schemaSvg(X.r,null,false);g('s2r').innerHTML='';g('s2v').hidden=false;
+};
+window.s2Check=function(){
+  if(!X)return;const cs=X.ids.map(id=>comps.find(c=>c.id===id));
+  if(cs.some(c=>!c)){g('s2r').textContent='Des composants ont été retirés : touche « Commencer » pour recommencer.';return}
+  const uf=()=>{const p={},f=x=>{while(p[x]!==undefined&&p[x]!==x)x=p[x];return x};return{f,u:(a,b)=>{a=f(a);b=f(b);if(a!==b)p[a]=b}}};
+  const T=[];cs.forEach((c,i)=>{for(let j=0;j<(c.np||2);j++)T.push(i+'.'+j)});
+  const gnd=T.filter(k=>cs[+k.split('.')[0]].t==='gnd');
+  const E=uf();X.r.w.forEach(w=>E.u(w[0]+'.'+w[1],w[2]+'.'+w[3]));gnd.forEach(k=>E.u(k,gnd[0]));
+  const ix={};cs.forEach((c,i)=>ix[c.id]=i);
+  const W=[];let extra=0;wires.forEach(w=>{const q=w.map(k=>{const a=k.split('.');return ix[a[0]]===undefined?null:ix[a[0]]+'.'+a[1]});if(q[0]&&q[1])W.push(q);else extra++});
+  /* résistances, interrupteurs, lampes : le sens n’a pas d’importance */
+  const free=cs.map((c,i)=>(c.np||2)===2&&['res','sw','bulb'].includes(c.t)?i:-1).filter(i=>i>=0).slice(0,12);
+  let best=null;
+  for(let m=0;m<(1<<free.length);m++){
+    const fl=new Set(free.filter((_,b)=>m>>b&1)),mp=k=>{const a=k.split('.');return fl.has(+a[0])?a[0]+'.'+(1-a[1]):k};
+    const S=uf();W.forEach(w=>S.u(mp(w[0]),mp(w[1])));gnd.forEach(k=>S.u(k,gnd[0]));
+    const bad=W.filter(w=>E.f(mp(w[0]))!==E.f(mp(w[1]))),nets={},miss=[];
+    T.forEach(k=>{(nets[E.f(k)]=nets[E.f(k)]||[]).push(k)});
+    Object.values(nets).forEach(n=>{const seen={};n.forEach(k=>{const r=S.f(k);if(!(r in seen))seen[r]=k});const v=Object.values(seen);v.slice(1).forEach(k=>miss.push([mp(v[0]),mp(k)]))});
+    const n=bad.length+miss.length;if(!best||n<best.n)best={n,bad,miss};if(!n)break;
+  }
+  const nm=i=>cs[i].n||NAMES[cs[i].t]||cs[i].t;
+  const lab=k=>{const a=k.split('.'),i=+a[0],j=+a[1],c=cs[i],same=cs.map((_,x)=>x).filter(x=>nm(x)===nm(i));
+    const pin=c.pn&&c.pn[j]?c.pn[j]:c.t==='bat'?(j?'−':'+'):/^(led|ledg|dio)$/.test(c.t)?(j?'cathode':'anode'):'borne '+(j+1);
+    return mesc(nm(i)+(same.length>1?' n°'+(same.indexOf(i)+1):'')+' ('+pin+')')};
+  const li=(a,ico)=>a.map(w=>'<li>'+ico+' '+lab(w[0])+' ↔ '+lab(w[1])+'</li>').join('');
+  g('s2r').innerHTML=!best.n&&!extra?'<p><b>✅ Bravo, ton câblage correspond au schéma !</b> Lance la simulation.</p>'
+   :(best.bad.length?'<p><b>Liaisons fausses (à retirer avec la gomme) :</b></p><ul>'+li(best.bad,'❌')+'</ul>':'')
+   +(best.miss.length?'<p><b>Liaisons manquantes :</b></p><ul>'+li(best.miss,'➕')+'</ul>':'')
+   +(extra?'<p>❌ '+extra+' fil(s) relié(s) à un composant qui n’est pas dans le schéma.</p>':'');
+};
+})();
+</script>
+<div id="bzm" hidden style="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px"><div role="dialog" aria-modal="true" aria-labelledby="bzt" style="background:var(--panel);color:var(--ink);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:90%;overflow:auto"><h3 id="bzt" style="margin:0 0 8px"></h3><div id="bzc"></div><div id="bzf" role="status"></div><button type="button" id="bzx" style="margin-top:8px">Fermer</button></div></div>
+<style>#bzm[hidden]{display:none!important}#bzc button{display:block;width:100%;margin:6px 0;text-align:left;padding:10px}</style>
+<script>
+(function(){
+const g=id=>document.getElementById(id);
+/* [bonne réponse, fausse 1, fausse 2, remède] */
+const Q={
+led:['Le courant était trop fort : résistance de protection absente ou trop faible','La LED était branchée à l’envers','Le circuit était ouvert','Ajoute une résistance en série : R = (U pile − U LED) / I, avec I ≈ 10 à 20 mA.'],
+res:['Elle dissipait plus de puissance que sa puissance nominale','Sa valeur en ohms était trop grande','Le courant était nul','Augmente la valeur en ohms ou choisis une résistance de puissance plus élevée (P = U × I).'],
+bulb:['La tension ou la puissance dépassait ce que supporte l’ampoule','L’ampoule était montée à l’envers','L’interrupteur était ouvert','Utilise une ampoule adaptée à la tension de la source.'],
+fus:['Le courant a dépassé le calibre du fusible : il a protégé le circuit','La tension de la pile était trop faible','Le fusible était monté à l’envers','Trouve d’abord la cause (court-circuit, surcharge), puis remets un fusible de même calibre.'],
+x:['Le courant a dépassé le maximum du composant','Le composant n’était pas alimenté','Le fil était trop court','Limite le courant avec une résistance en série et vérifie le branchement.']};
+function boom(){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+  try{const a=new (window.AudioContext||window.webkitAudioContext)(),n=a.sampleRate*.25,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*.5;const o=a.createBufferSource();o.buffer=b;o.connect(a.destination);o.onended=()=>a.close();o.start()}catch(e){}}
+function ask(c){
+  const q=Q[c.t==='ledg'?'led':c.t]||Q.x,opts=[0,1,2].sort(()=>Math.random()-.5);
+  g('bzt').textContent='💥 '+(c.n||NAMES[c.t]||'Composant')+' : grillé ! Pourquoi ?';g('bzf').textContent='';g('bzc').innerHTML='';
+  opts.forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=q[k];b.onclick=()=>{
+    if(k){g('bzf').textContent='❌ Ce n’est pas la cause. Réessaie.';b.disabled=true;return}
+    g('bzc').innerHTML='';g('bzf').innerHTML='<p><b>✅ Exact.</b> '+q[3]+'</p>';
+    const r=document.createElement('button');r.type='button';r.className='p';r.textContent='Remplacer le composant';r.onclick=()=>{if(comps.includes(c)){sel=c.id;rep()}g('bzm').hidden=true};g('bzc').appendChild(r)};g('bzc').appendChild(b)});
+  g('bzm').hidden=false;
+}
+g('bzx').onclick=()=>g('bzm').hidden=true;
+setInterval(()=>{comps.forEach(c=>{if(!c.burn){delete c.bzSeen}else if(!c.bzSeen&&SIMON&&!document.documentElement.classList.contains('locked')){c.bzSeen=true;boom();setTimeout(()=>{if(c.burn&&comps.includes(c))ask(c)},1200)}})},300);
+window.bzDemo=function(){
+  SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;REG=0;g('reg').value=0;g('mmb').className='';
+  const l=add('led',130,60),b=add('bat',80,180);wires=[[key(b,0),key(l,0)],[key(l,1),key(b,1)]];
+  GOAL='Observe : une LED branchée directement sur la pile, sans résistance.';upd();simT();
+  g('b').scrollIntoView({behavior:'smooth',block:'center'});
+};
 })();
 </script>
 </body>
