@@ -270,7 +270,7 @@ body.voxtouch :is(li,p,.m,.sub,td,th,h3,label,summary){cursor:help}
 html.locked #topact{display:none}
 @media print{#topact{display:none}}
 </style>
-<div id="topact"><div id="lxbar"><button type="button" id="lxq">🧠 Quiz</button><button type="button" id="lxp">🏆 Progression</button><button type="button" id="lxe">📝 Examen</button></div><button id="lkx" type="button" onclick="lockOut()" title="Se déconnecter">🚪 Déconnexion</button><button id="lkk" type="button" onclick="lockOpenChange()" aria-label="Changer le mot de passe" title="Changer le mot de passe">🔑</button></div>
+<div id="topact"><div id="lxbar"><button type="button" id="lxq">🧠 Quiz</button><button type="button" id="lxp">🏆 Progression</button><button type="button" id="lxe">📝 Examen</button></div><button type="button" id="pjb" title="Mode projecteur (touche P)">📽 Projecteur</button><button id="lkx" type="button" onclick="lockOut()" title="Se déconnecter">🚪 Déconnexion</button><button id="lkk" type="button" onclick="lockOpenChange()" aria-label="Changer le mot de passe" title="Changer le mot de passe">🔑</button></div>
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkt" hidden>
 <div class="box">
 <img id="lkl" alt="Labotech Électronique" hidden>
@@ -7826,7 +7826,7 @@ window.__pcb={P,imp,place,route,ver,stats,ovl};
 (function(){
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PRE=[['Ampoule LED',10,1,5,0],['Chargeur téléphone',10,1,3,0],['Radio',15,1,4,0],['Ventilateur',40,1,6,0],['Téléviseur LED',60,1,4,1],['Ordinateur portable',60,1,4,1],['Fer à souder / atelier',40,1,2,1],['Réfrigérateur',100,1,8,1],['Pompe à eau',300,1,1,1]];
-const K='labo_solaire',D={items:[PRE[0].slice(),PRE[2].slice()],sun:5,aut:2,v:12,bat:'pb',ub:100,pan:300,px:{pv:2200,pb:13000,pl:30000,rg:30000,iv:1000,ac:15,mo:10}};
+const K='labo_solaire',D={items:[PRE[0].slice(),PRE[2].slice()],sun:5,aut:2,v:12,bat:'pb',ub:100,pan:300,px:{pv:2200,pb:13000,pl:30000,rg:30000,iv:1000,ac:15,mo:10},L1:10,L2:2,L3:2,L4:3,ss:[5.5,5,3.5]};
 let S=D;try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.items)S=Object.assign({},D,o)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const up=(x,l)=>{for(const a of l)if(x<=a)return a;return l[l.length-1]};
@@ -7836,14 +7836,43 @@ function calc(){let dc=0,ac=0,pac=0,pt=0;S.items.forEach(i=>{const e=i[1]*i[2]*i
  const E=dc+ac/.85,dod=S.bat==='li'?.8:.5,ah=E*S.aut/dod/S.v,ns=S.v/12,par=Math.max(1,Math.ceil(ah/S.ub)),nb=E?ns*par:0,wc=E/(S.sun*.7),np=E?Math.ceil(wc/S.pan/ns)*ns:0,wi=np*S.pan,ir=up(wi/S.v*1.25,[10,20,30,40,60,80,100]),inv=pac?up(pac*1.25,[300,500,1000,1500,2000,3000,5000]):0;
  return{dc,ac,pac,pt,E,dod,ah,ns,par,nb,wc,np,wi,ir,inv}}
 function out(){const c=calc();let h='';
- if(!c.E){$('slO').innerHTML='<p class="m">Ajoute des appareils pour lancer le calcul.</p>';if($('slQ'))$('slQ').innerHTML='';return}
+ if(!c.E){$('slO').innerHTML='<p class="m">Ajoute des appareils pour lancer le calcul.</p>';if($('slQ'))$('slQ').innerHTML='';if($('slX1'))$('slX1').innerHTML='';if($('slX2'))$('slX2').innerHTML='';return}
  const T=[['Consommation par jour',f(c.E)+' Wh',(c.ac?'dont pertes onduleur (15 %)':'')],['Puissance totale (tout allumé)',f(c.pt)+' W',''],['Puissance crête solaire',f(c.wc)+' Wc','ensoleillement '+S.sun+' h, pertes 30 %'],['Panneaux',c.np+' × '+S.pan+' Wc','= '+f(c.wi)+' Wc installés'],['Capacité batterie',f(c.ah)+' Ah / '+S.v+' V','décharge max '+Math.round(c.dod*100)+' %'],['Batteries 12 V',c.nb+' × '+S.ub+' Ah',c.ns+' en série × '+c.par+' en parallèle'],['Régulateur de charge',c.ir+' A','courant des panneaux + 25 %'],['Onduleur',c.inv?c.inv+' W':'inutile','tous appareils 230 V + 25 %']];
  h+=`<svg viewBox="0 0 360 96" role="img" aria-label="Schéma de l’installation" style="width:100%;height:auto;display:block;margin:6px 0;border-radius:8px;background:var(--board)"><g font-size="9" text-anchor="middle" fill="var(--ink)" stroke-width="1.5">${[['Panneaux',c.np+' × '+S.pan+' W'],['Régulateur',c.ir+' A'],['Batteries',c.nb+' × '+S.ub+' Ah'],['Onduleur',c.inv?c.inv+' W':'—'],['Charges',f(c.pt)+' W']].map((b,i)=>`<rect x="${6+i*71}" y="22" width="62" height="38" rx="6" fill="var(--panel)" stroke="var(--acc)"/><text x="${37+i*71}" y="38" font-weight="700">${b[0]}</text><text x="${37+i*71}" y="52" fill="var(--mute)">${esc(b[1])}</text>${i<4?`<path d="M${68+i*71} 41h9" stroke="var(--wire)" marker-end="url(#sla)"/>`:''}`).join('')}<defs><marker id="sla" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="var(--wire)"/></marker></defs><text x="180" y="84" fill="var(--mute)">${S.v} V · ${S.bat==='li'?'lithium LiFePO4':'plomb / gel'} · ${S.aut} jour(s) d’autonomie</text></g></svg>`;
  h+='<table>'+T.map(r=>`<tr><td>${r[0]}${r[2]?`<br><span class="m" style="font-size:12px">${r[2]}</span>`:''}</td><td><b>${r[1]}</b></td></tr>`).join('')+'</table>';
  const w=[];if(c.ir>60)w.push('Courant élevé : passe en <b>24 V</b> ou <b>48 V</b> pour réduire le courant et la section des câbles.');else if(c.wi>800&&S.v===12)w.push('Au-delà de 800 Wc, un système <b>24 V</b> est plus économique (câbles plus fins).');
  if(c.ac&&c.ac>c.dc)w.push('Beaucoup de charge en 230 V : un appareil en courant continu (12 V) économiserait les pertes de l’onduleur.');
  if(S.bat==='pb')w.push('Batterie au plomb : ne la décharge jamais sous 50 %, sinon sa durée de vie chute.');
- h+=w.map(x=>`<p class="m">⚠ ${x}</p>`).join('');$('slO').innerHTML=h;dev()}
+ h+=w.map(x=>`<p class="m">⚠ ${x}</p>`).join('');$('slO').innerHTML=h;ext(c);dev()}
+
+const FU=[2,4,6,10,15,20,25,30,40,50,60,80,100,125,150,200,250,300,400],CS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120],AM=[15,21,28,36,50,68,89,111,134,171,207,239],RHO=0.0225;
+function cb(I,L,V,pct,fu){const s=2*RHO*L*I/(V*pct/100);let k=0;while(k<CS.length-1&&(CS[k]<s||AM[k]<fu))k++;return{c:CS[k],dv:2*RHO*L*I/CS[k]/V*100,big:CS[k]<s||AM[k]<fu}}
+function ext(c){const A=$('slX1'),B=$('slX2');if(!A||!B)return;if(!c.E){A.innerHTML=B.innerHTML='';return}
+ const V=S.v;let pdc=0,sg=0,mot=0;S.items.forEach(i=>{const w=i[1]*i[2];if(!i[4])pdc+=w;else{const m=/pompe|frigo|r[ée]frig|cong[ée]l|climat|moteur/i.test(i[0]);if(m)mot=1;sg+=m?w*4:w}});
+ const R=[],Ip=c.wi/V;
+ R.push(['Panneaux → régulateur',Ip,up(Ip*1.25,FU),'fusible DC',S.L1,3]);
+ R.push(['Régulateur → batteries',c.ir,up(c.ir,FU),'fusible DC',S.L2,2]);
+ if(c.inv){const I=c.inv/(V*.85);R.push(['Batteries → onduleur',I,up(I*1.25,FU),'fusible DC',S.L3,1])}
+ if(pdc){const I=pdc/V;R.push(['Batteries → appareils en courant continu',I,up(I*1.25,FU),'fusible DC',S.L4,3])}
+ let t='<div style="overflow-x:auto"><table><tr><th>Liaison</th><th>Courant</th><th>Protection</th><th>Câble cuivre</th><th>Chute</th></tr>',bad=0;
+ R.forEach(r=>{const k=cb(r[1],r[4],V,r[5],r[2]);if(k.big)bad=1;t+=`<tr><td>${r[0]}<br><span class="m" style="font-size:12px">${f(r[4],1)} m · chute max ${r[5]} %</span></td><td>${f(r[1],1)} A</td><td>${r[3]} ${r[2]} A</td><td><b>${f(k.c,1)} mm²</b></td><td>${f(k.dv,1)} %</td></tr>`});
+ if(c.pac){const Ia=c.pac/230,br=up(Ia*1.25,[6,10,16,20,25,32,40,50,63]),sec=br<=16?1.5:br<=20?2.5:br<=25?4:br<=32?6:br<=40?10:16;t+=`<tr><td>Onduleur → prises 230 V<br><span class="m" style="font-size:12px">partie alternative</span></td><td>${f(Ia,1)} A</td><td>disjoncteur ${br} A + différentiel 30 mA</td><td><b>${f(sec,1)} mm²</b></td><td>≤ 3 %</td></tr>`}
+ t+='</table></div>';
+ if(bad)t+=`<p class="m">⚠ Section très forte, même à ${CS[CS.length-1]} mm² la chute reste trop grande : rapproche les éléments, ou passe en 24 V / 48 V (le courant est divisé par 2 ou 4).</p>`;
+ t+='<ul style="margin:6px 0;padding-left:20px;font-size:13px"><li>Fusible de la batterie : tout près de la borne +, à moins de 30 cm.</li><li>Un sectionneur DC entre les panneaux et le régulateur permet de travailler hors tension.</li><li>Branchement : batterie d’abord, panneaux ensuite. Débranchement dans l’ordre inverse.</li><li>Mise à la terre (piquet) du cadre des panneaux et du châssis de l’onduleur ; un parafoudre DC est conseillé : les orages sont violents en saison des pluies.</li>';
+ if(mot)t+=`<li>Appareils à moteur (pompe, réfrigérateur) : le démarrage appelle 3 à 5 fois la puissance. Pointe estimée ≈ <b>${f(sg)} W</b> : choisis un onduleur dont la puissance de crête (surge) est au moins égale.</li>`;
+ t+='</ul>';A.innerHTML=t;
+ const Wh=c.par*S.ub*V*c.dod,N=['Saison sèche','Intersaison','Saison des pluies'];
+ let u='<div style="overflow-x:auto"><table><tr><th>Période</th><th>Production</th><th>Couverture</th><th>Panneaux pour 100 %</th></tr>',ls=[];
+ S.ss.forEach((h,i)=>{const p=c.wi*h*.7,cv=Math.min(100,p/c.E*100),d=c.E-p,ns=c.ns,n100=Math.ceil(c.E/(h*.7)/S.pan/ns)*ns;
+  u+=`<tr><td>${N[i]}<br><span class="m" style="font-size:12px">${f(h,1)} h de soleil</span></td><td>${f(p)} Wh/j</td><td><b>${f(cv)} %</b><br><span class="m" style="font-size:12px">${d<=0?'surplus '+f(-d)+' Wh/j':'déficit '+f(d)+' Wh/j'}</span></td><td>${n100} × ${S.pan} Wc</td></tr>`;
+  if(d>0)ls.push(`${N[i].toLowerCase()} : la batterie pleine tient environ <b>${f(Wh/d,1)} jour(s)</b> avant d’être vide`)});
+ u+='</table></div>';
+ u+=`<p class="m">Réserve utile des batteries : ${f(Wh)} Wh, soit <b>${f(Wh/c.E,1)} jour(s)</b> de consommation sans aucun soleil.</p>`;
+ if(ls.length)u+='<p class="m">⚠ Déficit : '+ls.join(' ; ')+'. Ajoute des panneaux, réduis la consommation ou prévois un appoint (groupe, réseau).</p>';
+ else u+='<p class="ok">La production couvre la consommation en toutes saisons.</p>';
+ u+='<p class="m">Heures de soleil indicatives : modifie-les avec les valeurs de ta ville (PVGIS, Global Solar Atlas).</p>';
+ B.innerHTML=u}
 const gr=x=>Math.round(x/1000)*1000;
 function lines(){const c=calc(),X=S.px,L=[];if(!c.E)return null;L.push(['Panneaux solaires '+S.pan+' Wc',c.np,gr(S.pan*X.pv)],['Batteries 12 V '+S.ub+' Ah ('+(S.bat==='li'?'lithium':'plomb / gel')+')',c.nb,gr(S.ub*(S.bat==='li'?X.pl:X.pb))],['Régulateur de charge '+c.ir+' A',1,gr(c.ir*X.rg)]);if(c.inv)L.push(['Onduleur '+c.inv+' W',1,gr(c.inv*X.iv)]);const sub=L.reduce((a,l)=>a+l[1]*l[2],0),ac=gr(sub*X.ac/100),mo=gr((sub+ac)*X.mo/100);return{L,sub,ac,mo,tot:sub+ac+mo}}
 function dev(){const q=$('slQ'),d=lines();if(!q)return;if(!d){q.innerHTML='';return}const X=S.px;q.innerHTML='<table><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Montant</th></tr>'+d.L.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]}</td><td>${f(l[2])}</td><td>${f(l[1]*l[2])}</td></tr>`).join('')+`<tr><td>Accessoires (câbles, protections, supports) ${X.ac} %</td><td></td><td></td><td>${f(d.ac)}</td></tr><tr><td>Main-d’œuvre ${X.mo} %</td><td></td><td></td><td>${f(d.mo)}</td></tr><tr><td><b>TOTAL (GNF)</b></td><td></td><td></td><td><b>${f(d.tot)}</b></td></tr></table><div class="acts"><button type="button" data-q="wa">📲 WhatsApp</button><button type="button" data-q="pr">🖨 Imprimer</button></div><p class="m">Prix indicatifs, à remplacer par ceux de ton fournisseur.</p>`}
@@ -7854,10 +7883,12 @@ window.slShow=function(){const r=$('slr');if(!r.dataset.ok){r.dataset.ok=1;
 <div class="an"><b>1. Appareils à alimenter</b><div class="acts" style="margin-top:6px"><select id="slP" aria-label="Appareil type" style="flex:1 1 55%">${PRE.map((p,i)=>`<option value="${i}">${p[0]} (${p[1]} W)</option>`).join('')}<option value="-1">Appareil personnalisé…</option></select><button class="p" type="button" id="slA">+ Ajouter</button></div><div id="slI"></div></div>
 <div class="an"><b>2. Paramètres</b><div class="acts" style="margin-top:6px;align-items:center"><label>Ensoleillement (h pleines/jour) <input id="slS" type="number" min="1" max="8" step="0.5" value="${S.sun}" inputmode="decimal"></label><label>Jours d’autonomie <input id="slN" type="number" min="1" max="7" step="1" value="${S.aut}" inputmode="numeric"></label></div><div class="acts" style="align-items:center"><label>Tension ${sel('slV',[[12,'12 V'],[24,'24 V'],[48,'48 V']],S.v)}</label><label>Batterie ${sel('slB',[['pb','Plomb / gel (50 %)'],['li','Lithium LiFePO4 (80 %)']],S.bat)}</label></div><div class="acts" style="align-items:center"><label>Élément 12 V ${sel('slU',[[100,'100 Ah'],[150,'150 Ah'],[200,'200 Ah']],S.ub)}</label><label>Panneau ${sel('slW',[[100,'100 Wc'],[200,'200 Wc'],[300,'300 Wc'],[400,'400 Wc'],[550,'550 Wc']],S.pan)}</label></div></div>
 <div class="an"><b>3. Résultat</b><div id="slO"></div></div>
-<div class="an"><b>4. Devis en GNF</b><div class="acts" style="align-items:center">${[['pv','Panneau (GNF/Wc)'],['pb','Batterie plomb (GNF/Ah)'],['pl','Batterie lithium (GNF/Ah)'],['rg','Régulateur (GNF/A)'],['iv','Onduleur (GNF/W)'],['ac','Accessoires (%)'],['mo','Main-d’œuvre (%)']].map(([k,l])=>`<label>${l} <input data-px="${k}" type="number" min="0" step="any" inputmode="decimal" value="${S.px[k]}" style="width:96px"></label>`).join('')}</div><div id="slQ"></div></div>
-<details class="gd" style="margin-top:10px"><summary>Formules utilisées</summary><ul><li>Énergie : E = Σ (P × quantité × heures) ; appareils 230 V ÷ 0,85 (onduleur)</li><li>Panneaux : Wc = E ÷ (heures de soleil × 0,7)</li><li>Batterie : Ah = E × jours ÷ (décharge max × tension)</li><li>Régulateur : I = Wc installés ÷ tension × 1,25</li><li>Onduleur : puissance des appareils 230 V × 1,25</li><li>12 V : panneaux et batteries en parallèle ; 24 V : 2 en série ; 48 V : 4 en série (éléments 12 V)</li></ul><p class="m">Valeurs indicatives ; une étude sur site reste nécessaire.</p></details>`;
+<div class="an"><b>4. Câbles et protections</b><p class="m" style="margin:4px 0">Longueurs de câble (aller simple) :</p><div class="acts" style="align-items:center"><label>Panneaux → régulateur (m) <input data-ex="L1" type="number" min="0.1" step="any" inputmode="decimal" value="${S.L1}" style="width:70px"></label><label>Régulateur → batteries (m) <input data-ex="L2" type="number" min="0.1" step="any" inputmode="decimal" value="${S.L2}" style="width:70px"></label><label>Batteries → onduleur (m) <input data-ex="L3" type="number" min="0.1" step="any" inputmode="decimal" value="${S.L3}" style="width:70px"></label><label>Batteries → charges DC (m) <input data-ex="L4" type="number" min="0.1" step="any" inputmode="decimal" value="${S.L4}" style="width:70px"></label></div><div id="slX1"></div></div>
+<div class="an"><b>5. Production selon la saison</b><div class="acts" style="align-items:center"><label>Sèche (h/j) <input data-ex="s0" type="number" min="0.1" step="any" inputmode="decimal" value="${S.ss[0]}" style="width:70px"></label><label>Intersaison (h/j) <input data-ex="s1" type="number" min="0.1" step="any" inputmode="decimal" value="${S.ss[1]}" style="width:70px"></label><label>Pluies (h/j) <input data-ex="s2" type="number" min="0.1" step="any" inputmode="decimal" value="${S.ss[2]}" style="width:70px"></label></div><div id="slX2"></div></div>
+<div class="an"><b>6. Devis en GNF</b><div class="acts" style="align-items:center">${[['pv','Panneau (GNF/Wc)'],['pb','Batterie plomb (GNF/Ah)'],['pl','Batterie lithium (GNF/Ah)'],['rg','Régulateur (GNF/A)'],['iv','Onduleur (GNF/W)'],['ac','Accessoires (%)'],['mo','Main-d’œuvre (%)']].map(([k,l])=>`<label>${l} <input data-px="${k}" type="number" min="0" step="any" inputmode="decimal" value="${S.px[k]}" style="width:96px"></label>`).join('')}</div><div id="slQ"></div></div>
+<details class="gd" style="margin-top:10px"><summary>Formules utilisées</summary><ul><li>Énergie : E = Σ (P × quantité × heures) ; appareils 230 V ÷ 0,85 (onduleur)</li><li>Panneaux : Wc = E ÷ (heures de soleil × 0,7)</li><li>Batterie : Ah = E × jours ÷ (décharge max × tension)</li><li>Régulateur : I = Wc installés ÷ tension × 1,25</li><li>Onduleur : puissance des appareils 230 V × 1,25</li><li>Câble : S = 2 × ρ × L × I ÷ (chute admise × tension), ρ cuivre à chaud ≈ 0,0225 Ω·mm²/m ; on prend la section normalisée supérieure, qui doit aussi supporter le courant du fusible</li><li>Fusible : 1,25 × courant ; chute admise : 3 % panneaux, 2 % régulateur, 1 % onduleur</li><li>Saison : production = Wc installés × heures de soleil × 0,7</li><li>12 V : panneaux et batteries en parallèle ; 24 V : 2 en série ; 48 V : 4 en série (éléments 12 V)</li></ul><p class="m">Valeurs indicatives ; une étude sur site reste nécessaire.</p></details>`;
  const g=k=>$(k);
- r.addEventListener('input',e=>{const t=e.target,row=t.closest('[data-i]');if(t.dataset.px){S.px[t.dataset.px]=Math.max(0,+t.value||0);save();dev();return}
+ r.addEventListener('input',e=>{const t=e.target,row=t.closest('[data-i]');if(t.dataset.ex){const k=t.dataset.ex;if(k[0]==='L')S[k]=Math.max(.1,+t.value||1);else S.ss[+k[1]]=Math.max(.5,+t.value||1);save();ext(calc());return}if(t.dataset.px){S.px[t.dataset.px]=Math.max(0,+t.value||0);save();dev();return}
   if(row&&t.dataset.f){const it=S.items[+row.dataset.i],k=t.dataset.f;if(k==='n')it[0]=t.value;else if(k==='ac')it[4]=t.checked?1:0;else it[{w:1,q:2,h:3}[k]]=Math.max(0,+t.value||0)}
   else if(t.id==='slS')S.sun=Math.max(1,+t.value||5);else if(t.id==='slN')S.aut=Math.max(1,+t.value||1);else return;save();out()});
  r.addEventListener('change',e=>{const t=e.target,m={slV:['v',1],slB:['bat',0],slU:['ub',1],slW:['pan',1]}[t.id];if(m){S[m[0]]=m[1]?+t.value:t.value;save();out()}else if(t.dataset.f==='ac'){const row=t.closest('[data-i]');S.items[+row.dataset.i][4]=t.checked?1:0;save();out()}});
@@ -11596,5 +11627,192 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lbx]');if(
 
 })();
 </script>
+<script>
+/* Onglet Marquages : codes CMS (résistances, condensateurs, bobines) et fiches de brochage */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),anchor=$('hlg')||$('ctn')||$('cpr')||$('mrl')||$('dgn'),prev=window.tab;
+if(!tabs||!anchor||typeof prev!=='function')return;
+const nf=(x,d)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d==null?3:d});
+const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const rd=x=>Math.round(x*1e9)/1e9;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=(t,h)=>`<div class="an"><b>${t}</b>${h}</div>`;
+const st=document.createElement('style');
+st.textContent='.mqF{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:6px 0}.mqF input[type=text]{flex:1 1 140px;min-width:0;font:inherit;font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px}'
++'.mqO{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:var(--board);border:1px solid var(--line)}.mqO .v{font-size:22px;font-weight:800;color:var(--acc)}'
++'.mqC{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mqC button.p{font-weight:700}'
++'.mqP{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--panel)}.mqP summary{padding:9px 10px;cursor:pointer;font-weight:700}.mqP .bd{padding:0 10px 10px}.mqP svg{width:100%;max-width:300px;height:auto;display:block;margin:4px 0;background:var(--board);border-radius:8px}'
++'.mqT{font-size:13px;width:100%;border-collapse:collapse}.mqT td,.mqT th{border:1px solid var(--line);padding:3px 6px;text-align:left}';
+document.head.appendChild(st);
+
+/* ---- Données ---- */
+const E96=[100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976];
+const E24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+const EM={Z:.001,Y:.01,X:.1,S:.1,A:1,B:10,H:10,C:100,D:1000,E:1e4,F:1e5};
+const TOLC={B:['± 0,1 pF',0,.1],C:['± 0,25 pF',0,.25],D:['± 0,5 pF',0,.5],F:['± 1 %',1],G:['± 2 %',2],J:['± 5 %',5],K:['± 10 %',10],M:['± 20 %',20],Z:['+ 80 % / − 20 %',-1]};
+const VL={A:1,B:1.25,C:1.6,D:2,E:2.5,F:3.15,G:4,H:5,J:6.3,K:8};
+const fO=v=>v===0?'0 Ω (strap, liaison)':v>=1e6?nf(v/1e6)+' MΩ':v>=1e3?nf(v/1e3)+' kΩ':nf(v)+' Ω';
+const fC=p=>p>=1e6?nf(p/1e6)+' µF':p>=1e3?nf(p/1e3)+' nF':nf(p)+' pF';
+const fL=u=>u>=1e3?nf(u/1e3)+' mH':nf(u)+' µH';
+const rng=(v,t)=>t?'<br><span class="m">Valeur réelle entre '+esc(String(fO(rd(v*(1-t/100)))))+' et '+esc(String(fO(rd(v*(1+t/100)))))+'.</span>':'';
+
+/* ---- Lecteurs ---- */
+function readR(s){s=s.trim().toUpperCase().replace(/Ω|OHMS?/g,'').replace(/\s+/g,'');if(!s)return null;let m;
+ if((m=s.match(/^(\d{2})([ZYXSABHCDEF])$/))){const i=+m[1];if(i<1||i>96)return{e:'Le code EIA-96 va de 01 à 96.'};const v=rd(E96[i-1]*EM[m[2]]);return{v,t:1,w:`Code EIA-96 : « ${m[1]} » donne ${E96[i-1]} (table de 96 valeurs), la lettre « ${m[2]} » est le multiplicateur ×${nf(EM[m[2]])}. Tolérance habituelle ± 1 %.`}}
+ if((m=s.match(/^(\d*)([RKM])(\d*)$/))&&(m[1]||m[3])){const f={R:1,K:1e3,M:1e6}[m[2]],v=rd(parseFloat((m[1]||'0')+'.'+(m[3]||'0'))*f);return{v,t:s.length&&0,w:`Notation avec lettre : la lettre « ${m[2]} » sert de virgule et indique l’unité (R = ohm, K = kilo-ohm, M = méga-ohm).`}}
+ if(/^\d{3}$/.test(s)){const a=+s.slice(0,2),c=+s[2],f=c===8?.01:c===9?.1:Math.pow(10,c);if(s==='000')return{v:0,w:'« 000 » : résistance de 0 Ω, simple pont sur la carte.'};return{v:rd(a*f),t:5,w:`3 chiffres : « ${s.slice(0,2)} » × 10${sup(c)} (le dernier chiffre est le nombre de zéros). Tolérance habituelle ± 5 %.`}}
+ if(/^\d{4}$/.test(s)){const a=+s.slice(0,3),c=+s[3],f=c===8?.01:c===9?.1:Math.pow(10,c);return{v:rd(a*f),t:1,w:`4 chiffres : « ${s.slice(0,3)} » × 10${sup(c)}. Résistance de précision, tolérance habituelle ± 1 %.`}}
+ return{e:'Format non reconnu. Exemples : 472, 1001, 4R7, 4K7, 68X (code EIA-96).'}}
+function readC(s){s=s.trim().toUpperCase().replace(/F$/,'').replace(/\s+/g,'');if(!s)return null;let m,p,w,tl='';
+ if((m=s.match(/^(\d{2,3})([BCDFGJKMZ])?$/))){tl=m[2]||'';const d=m[1];if(d.length===2){p=+d;w=`2 chiffres : la valeur est lue directement en picofarads : ${d} pF.`}else{const a=+d.slice(0,2),c=+d[2],f=c===8?.01:c===9?.1:Math.pow(10,c);p=rd(a*f);w=`3 chiffres : « ${d.slice(0,2)} » × 10${sup(c)}, en picofarads.`}}
+ else if((m=s.match(/^(\d*)([PNUµ])(\d*)([BCDFGJKMZ])?$/))&&(m[1]||m[3])){tl=m[4]||'';const u={P:1,N:1e3,U:1e6,'µ':1e6}[m[2]];p=rd(parseFloat((m[1]||'0')+'.'+(m[3]||'0'))*u);w=`Notation avec lettre : « ${m[2]==='U'?'µ (u)':m[2].toLowerCase()} » sert de virgule et donne l’unité (p = pF, n = nF, µ ou u = µF).`}
+ else return{e:'Format non reconnu. Exemples : 104, 473J, 22, 4n7, n47, 2u2.'};
+ let t='';if(tl){const T=TOLC[tl];t=`<br><span class="m">Lettre « ${tl} » : tolérance ${T[0]}.</span>`;if(T[1]>0)t+=`<span class="m"> Valeur réelle entre ${fC(rd(p*(1-T[1]/100)))} et ${fC(rd(p*(1+T[1]/100)))}.</span>`}
+ return{p,w,t,h:'Valeur lue : ' }}
+function readL(s){s=s.trim().toUpperCase().replace(/\s+/g,'');if(!s)return null;let m,u,w,tl='';
+ if((m=s.match(/^(\d{3})([JKM])?$/))){tl=m[2]||'';const a=+m[1].slice(0,2),c=+m[1][2];u=rd(a*Math.pow(10,c));w=`3 chiffres : « ${m[1].slice(0,2)} » × 10${sup(c)}, en microhenrys (µH).`}
+ else if((m=s.match(/^(\d*)R(\d+)([JKM])?$/))){tl=m[3]||'';u=rd(parseFloat((m[1]||'0')+'.'+m[2]));w='« R » sert de virgule : la valeur est en microhenrys (µH).'}
+ else return{e:'Format non reconnu. Exemples : 101, 472K, 4R7.'};
+ const T={J:'± 5 %',K:'± 10 %',M:'± 20 %'};
+ return{u,w,t:tl?`<br><span class="m">Lettre « ${tl} » : tolérance ${T[tl]}.</span>`:''}}
+function readV(s){s=s.trim().toUpperCase();const m=s.match(/^([0-3])([A-K])$/);if(!m)return{e:'Format non reconnu. Exemple : 1H (= 50 V), 2A (= 100 V).'};const l=VL[m[2]];if(!l)return{e:'Lettre inconnue : utilise A à K.'};const v=rd(l*Math.pow(10,+m[1]));return{v}}
+
+/* ---- Composants ---- */
+const DB=[
+{n:'1N4148',g:'Diodes',d:'Diode de commutation (signal) · 100 V · 200 mA. Boîtier verre DO-35.',p:['A','K'],k:'La bande noire marque la cathode (K), côté pointe du symbole.'},
+{n:'1N4001 … 1N4007',g:'Diodes',d:'Diodes de redressement · 1 A · de 50 V (1N4001) à 1000 V (1N4007). Boîtier DO-41.',p:['A','K'],k:'La bande blanche ou argentée marque la cathode (K). Pour le secteur 230 V, prends la 1N4007.'},
+{n:'1N5408',g:'Diodes',d:'Diode de redressement · 3 A · 1000 V. Boîtier DO-201.',p:['A','K'],k:'La bande marque la cathode (K).'},
+{n:'1N5819',g:'Diodes',d:'Diode Schottky · 1 A · 40 V. Chute de tension faible (environ 0,3 à 0,45 V), rapide.',p:['A','K'],k:'La bande marque la cathode (K). Idéale en protection contre l’inversion de polarité et pour les alimentations à découpage.'},
+{n:'Diode Zener (1N47xx, BZX55…)',g:'Diodes',d:'Diode de régulation de tension, branchée en inverse. La tension est dans le marquage : 1N4733A = 5,1 V ; 1N4742A = 12 V ; BZX55C5V1 = 5,1 V (le « V » sert de virgule).',p:['A','K'],k:'La bande marque la cathode (K), qui se relie au + à travers une résistance de limitation.'},
+{n:'LED (5 mm)',g:'Diodes',d:'Diode électroluminescente. Toujours avec une résistance en série (par exemple 330 Ω à 1 kΩ sous 5 à 12 V).',p:['A','K'],k:'La patte longue est l’anode (+). Le côté plat du boîtier plastique marque la cathode (−).'},
+{n:'BC547 (NPN) / BC557 (PNP)',g:'Transistors',d:'Petits transistors universels · 45 V · 100 mA. Le BC547 commute vers le −, le BC557 vers le +.',p:['C','B','E'],pk:'TO-92',k:'Vu de face (côté plat vers toi, pattes en bas) : C – B – E de gauche à droite.'},
+{n:'2N2222A / PN2222A (NPN)',g:'Transistors',d:'Transistor NPN de commutation · 40 V · 600 mA.',p:['E','B','C'],pk:'TO-92',k:'Version plastique, vue de face : E – B – C. Le brochage varie selon le fabricant et le boîtier (version métal TO-18 différente) : vérifie la fiche.'},
+{n:'2N3904 (NPN) / 2N3906 (PNP)',g:'Transistors',d:'Transistors de petite puissance · 40 V · 200 mA.',p:['E','B','C'],pk:'TO-92',k:'Vu de face : E – B – C de gauche à droite.'},
+{n:'BD139 (NPN) / BD140 (PNP)',g:'Transistors',d:'Transistors de moyenne puissance · 80 V · 1,5 A. À monter sur un petit radiateur.',p:['E','C','B'],pk:'TO-126',k:'Face imprimée vers toi, pattes en bas : E – C – B. La semelle métallique est reliée au collecteur.',tab:1},
+{n:'TIP31C (NPN) / TIP32C (PNP)',g:'Transistors',d:'Transistors de puissance · 100 V · 3 A.',p:['B','C','E'],pk:'TO-220',k:'Face imprimée vers toi, pattes en bas : B – C – E. La semelle métallique est reliée au collecteur.',tab:1},
+{n:'2N3055 (NPN)',g:'Transistors',d:'Transistor de forte puissance · 60 V · 15 A. Boîtier métallique TO-3.',p:null,k:'Deux broches seulement : base et émetteur (repère à lire sur la fiche). Le collecteur est le boîtier métallique lui-même : isole-le du radiateur avec un mica.'},
+{n:'IRF540N',g:'MOSFET',d:'MOSFET canal N de puissance · 100 V · 33 A.',p:['G','D','S'],pk:'TO-220',k:'Face imprimée vers toi : G (grille) – D (drain) – S (source). Le drain est relié à la semelle. Sensible à l’électricité statique.',tab:1},
+{n:'IRFZ44N',g:'MOSFET',d:'MOSFET canal N de puissance · 55 V · 49 A.',p:['G','D','S'],pk:'TO-220',k:'Face imprimée vers toi : G – D – S. Le drain est relié à la semelle.',tab:1},
+{n:'BT136 (triac)',g:'Thyristors',d:'Triac 4 A · 600 V, pour la variation de lumière ou de vitesse sur le secteur.',p:['MT1','MT2','G'],pk:'TO-220',k:'Face imprimée vers toi : MT1 – MT2 – G (gâchette). Attention : le circuit est relié au secteur 230 V, danger.',tab:1},
+{n:'LM7805 / 78xx',g:'Régulateurs',d:'Régulateur de tension fixe positif, 1 A. Les deux derniers chiffres donnent la tension : 7805 = 5 V, 7809 = 9 V, 7812 = 12 V. L’entrée doit dépasser la sortie d’environ 2 V.',p:['IN','GND','OUT'],pk:'TO-220',k:'Face imprimée vers toi : entrée – masse – sortie. Condensateurs de 100 nF près des pattes.',tab:1},
+{n:'79xx (tension négative)',g:'Régulateurs',d:'Régulateur de tension fixe négative : 7905 = −5 V, 7912 = −12 V.',p:['GND','IN','OUT'],pk:'TO-220',k:'Face imprimée vers toi : masse – entrée – sortie. Le brochage n’est PAS le même que le 78xx.',tab:1},
+{n:'LM317',g:'Régulateurs',d:'Régulateur de tension ajustable de 1,25 V à 37 V · 1,5 A. Vs = 1,25 × (1 + R2 ÷ R1).',p:['ADJ','OUT','IN'],pk:'TO-220',k:'Face imprimée vers toi : ADJ – OUT (sortie) – IN (entrée). Attention : la semelle est reliée à la sortie, pas à la masse.',tab:1},
+{n:'NE555',g:'Circuits intégrés',d:'Temporisateur : monostable ou astable. Boîtier DIP-8.',p:null,t:[['1','GND (masse)'],['2','TRIG (déclenchement)'],['3','OUT (sortie)'],['4','RESET'],['5','CTRL (contrôle)'],['6','THR (seuil)'],['7','DIS (décharge)'],['8','V+ (alimentation)']],k:'Repère (encoche ou point) en haut à gauche : la broche 1 est en bas à gauche de l’encoche, puis on compte en sens inverse des aiguilles d’une montre.'},
+{n:'LM358',g:'Circuits intégrés',d:'Deux amplificateurs opérationnels, alimentation simple possible (3 à 32 V). Boîtier DIP-8.',p:null,t:[['1','Sortie 1'],['2','Entrée − (1)'],['3','Entrée + (1)'],['4','V− (masse)'],['5','Entrée + (2)'],['6','Entrée − (2)'],['7','Sortie 2'],['8','V+ (alimentation)']],k:'Broche 1 près de l’encoche, numérotation en sens inverse des aiguilles d’une montre.'},
+{n:'µA741 / LM741',g:'Circuits intégrés',d:'Amplificateur opérationnel classique, alimentation double (± 5 à ± 18 V). Boîtier DIP-8.',p:null,t:[['1','Offset null'],['2','Entrée − (inverseuse)'],['3','Entrée + (non inverseuse)'],['4','V−'],['5','Offset null'],['6','Sortie'],['7','V+'],['8','Non connectée']],k:'Broche 1 près de l’encoche.'},
+{n:'PC817 (optocoupleur)',g:'Circuits intégrés',d:'Isole un circuit d’un autre par la lumière : une LED en entrée, un phototransistor en sortie. Boîtier DIP-4.',p:null,t:[['1','Anode de la LED'],['2','Cathode de la LED'],['3','Émetteur du phototransistor'],['4','Collecteur du phototransistor']],k:'Broche 1 près du repère. Mets une résistance en série avec la LED d’entrée (par exemple 1 kΩ sous 12 V).'}
+];
+function svgPk(c){const W=300,H=130;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Brochage de ${esc(c.n)}"><g font-family="system-ui,sans-serif" font-size="13" text-anchor="middle" fill="#1d2b26">`;
+ if(c.p.length===2){s+=`<line x1="30" y1="60" x2="270" y2="60" stroke="#777" stroke-width="3"/><rect x="85" y="40" width="130" height="40" rx="8" fill="#2b2b2b"/><rect x="185" y="40" width="16" height="40" fill="#e8e8e8"/><text x="45" y="48" font-weight="700" fill="#0a3a9a">${c.p[0]}</text><text x="255" y="48" font-weight="700" fill="#e00000">${c.p[1]}</text><text x="${W/2}" y="110" font-size="12" fill="#5d6d66">Le trait clair marque la cathode (K)</text>`}
+ else{const x0=80,dx=70;if(c.pk==='TO-92'){s+=`<path d="M70 20 A80 60 0 0 1 230 20 L230 85 L70 85 Z" fill="#2b2b2b"/><text x="150" y="60" fill="#ddd" font-size="11">côté plat vers toi</text>`}
+  else{s+=`<rect x="70" y="${c.tab?10:30}" width="160" height="${c.tab?20:0}" fill="#b9b9b9" ${c.tab?'':'style="display:none"'}/>${c.tab?'<circle cx="150" cy="20" r="6" fill="#eee" stroke="#777"/>':''}<rect x="70" y="30" width="160" height="55" rx="3" fill="#2b2b2b"/><text x="150" y="62" fill="#ddd" font-size="11">face imprimée vers toi</text>`}
+  c.p.forEach((l,i)=>{const x=x0+i*dx;s+=`<rect x="${x-3}" y="85" width="6" height="26" fill="#9a9a9a"/><text x="${x}" y="126" font-weight="700" fill="#0a3a9a">${l}</text>`})}
+ return s+'</g></svg>'}
+function card1(c){let b=`<p>${esc(c.d)}</p>`;if(c.p)b+=svgPk(c);if(c.t)b+='<table class="mqT"><tr><th>Broche</th><th>Fonction</th></tr>'+c.t.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')+'</table>';
+ return`<details class="mqP"><summary>${esc(c.n)} <span class="m" style="font-weight:400">· ${esc(c.g)}</span></summary><div class="bd">${b}<p class="m">${esc(c.k)}</p></div></details>`}
+
+/* ---- Construction ---- */
+function build(r){let grp='Tous';
+ r.innerHTML='<p class="sub">Lis les codes imprimés sur les composants (CMS ou à pattes) et retrouve le brochage des composants courants.</p>'
+ +card('1. Résistance (code chiffré ou CMS)','<div class="mqF"><input type="text" id="mqR" placeholder="472, 1001, 4R7, 68X…" autocomplete="off" autocapitalize="characters" aria-label="Code de la résistance"><button class="p" type="button" data-mq="r">Lire</button><button type="button" data-mq="rr">🎲 Au hasard</button></div><div id="mqRo"></div><p class="m">Les bandes de couleur se lisent dans l’onglet « Code couleur ».</p>')
+ +card('2. Condensateur','<div class="mqF"><input type="text" id="mqC" placeholder="104, 473J, 22, 4n7…" autocomplete="off" autocapitalize="characters" aria-label="Code du condensateur"><button class="p" type="button" data-mq="c">Lire</button><button type="button" data-mq="cr">🎲 Au hasard</button></div><div id="mqCo"></div>'
+  +'<details class="gd" style="margin-top:8px"><summary>Lettres de tolérance</summary><table class="mqT"><tr><th>Lettre</th><th>Tolérance</th></tr>'+Object.keys(TOLC).map(k=>`<tr><td>${k}</td><td>${TOLC[k][0]}</td></tr>`).join('')+'</table></details>'
+  +'<p style="margin:10px 0 2px"><b>Code de tension</b> (par exemple « 1H » ou « 2A » imprimé à côté de la valeur) :</p><div class="mqF"><input type="text" id="mqV" placeholder="1H, 2A, 1E…" autocomplete="off" autocapitalize="characters" aria-label="Code de tension"><button class="p" type="button" data-mq="v">Lire</button></div><div id="mqVo"></div>')
+ +card('3. Bobine (inductance)','<div class="mqF"><input type="text" id="mqL" placeholder="101, 472K, 4R7…" autocomplete="off" autocapitalize="characters" aria-label="Code de la bobine"><button class="p" type="button" data-mq="l">Lire</button></div><div id="mqLo"></div><p class="m">Les bobines à bandes de couleur se lisent comme les résistances, mais le résultat est en µH.</p>')
+ +card('4. Brochage et marquage des composants','<div class="mqC" id="mqG"></div><div id="mqD"></div>')
+ +'<details class="gd" style="margin-top:10px"><summary>Règles à retenir</summary><ul><li>Code à 3 chiffres : deux chiffres, puis le nombre de zéros. 472 = 47 × 100 = 4 700.</li><li>Une lettre fait office de virgule : 4R7 = 4,7 Ω ; 4K7 = 4,7 kΩ ; 4n7 = 4,7 nF.</li><li>Un même code ne veut pas dire la même chose selon le composant : 103 vaut 10 kΩ sur une résistance, 10 nF sur un condensateur, 10 mH sur une bobine.</li><li>Un code à 4 chiffres ou de type EIA-96 indique une résistance de précision (± 1 %).</li><li>Les brochages donnés sont les plus courants : vérifie toujours la fiche du fabricant avant d’alimenter.</li></ul></details>';
+ const groups=['Tous',...new Set(DB.map(x=>x.g))];
+ function list(){$('mqG').innerHTML=groups.map(g=>`<button type="button" data-mqg="${esc(g)}" class="${g===grp?'p':''}">${esc(g)}</button>`).join('');$('mqD').innerHTML=DB.filter(x=>grp==='Tous'||x.g===grp).map(card1).join('')}
+ list();
+ const box=(id,h)=>{$(id).innerHTML=h};
+ function doR(){const x=readR($('mqR').value);if(!x){box('mqRo','<p class="m">Entre un code.</p>');return}if(x.e){box('mqRo','<p class="ko">'+esc(x.e)+'</p>');return}box('mqRo','<div class="mqO"><span class="v">'+esc(fO(x.v))+'</span>'+rng(x.v,x.t)+'<br><span class="m">'+esc(x.w)+'</span></div>')}
+ function doC(){const x=readC($('mqC').value);if(!x){box('mqCo','<p class="m">Entre un code.</p>');return}if(x.e){box('mqCo','<p class="ko">'+esc(x.e)+'</p>');return}box('mqCo','<div class="mqO"><span class="v">'+esc(fC(x.p))+'</span>'+x.t+'<br><span class="m">'+esc(x.w)+'</span></div>')}
+ function doL(){const x=readL($('mqL').value);if(!x){box('mqLo','<p class="m">Entre un code.</p>');return}if(x.e){box('mqLo','<p class="ko">'+esc(x.e)+'</p>');return}box('mqLo','<div class="mqO"><span class="v">'+esc(fL(x.u))+'</span>'+x.t+'<br><span class="m">'+esc(x.w)+'</span></div>')}
+ function doV(){const x=readV($('mqV').value);if(x.e){box('mqVo','<p class="ko">'+esc(x.e)+'</p>');return}box('mqVo','<div class="mqO"><span class="v">'+nf(x.v)+' V</span><br><span class="m">Tension maximale de service. La lettre donne le chiffre de base, le chiffre est la puissance de 10 : 1H = 5 × 10 = 50 V. Si la tension est imprimée (par exemple 50V), lis-la directement.</span></div>')}
+ const pick=a=>a[Math.floor(Math.random()*a.length)],pad=n=>String(n).padStart(2,'0');
+ function rndR(){const t=Math.floor(Math.random()*4);if(t===0)return pad(pick(E24))+Math.floor(Math.random()*6);if(t===1)return String(pick(E96))+Math.floor(Math.random()*5);if(t===2)return pad(1+Math.floor(Math.random()*96))+pick(['Y','X','A','B','C','D']);return pick(['4R7','2R2','R47','1R5','47R','100R','4K7','2K2','1M5','3K3','R22','680R'])}
+ function rndC(){const t=Math.floor(Math.random()*3);if(t===0)return pick(['10','22','33','47','100'].map(x=>x)).slice(0,2);if(t===1)return pad(pick(E24))+Math.floor(Math.random()*5)+pick(['','J','K','M']);return pick(['4n7','n47','2u2','10n','100n','p47','1u5','2n2'])}
+ r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.mq;
+  if(b.dataset.mqg){grp=b.dataset.mqg;list();return}
+  if(a==='r')doR();else if(a==='c')doC();else if(a==='l')doL();else if(a==='v')doV();
+  else if(a==='rr'){$('mqR').value=rndR();box('mqRo','<p class="m">À toi : quelle est la valeur ? Touche « Lire » pour vérifier.</p>')}
+  else if(a==='cr'){$('mqC').value=rndC();box('mqCo','<p class="m">À toi : quelle est la valeur ? Touche « Lire » pour vérifier.</p>')}});
+ r.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;({mqR:doR,mqC:doC,mqL:doL,mqV:doV}[id]||(()=>{}))()});
+}
+window.__mq={readR,readC,readL,readV,E96};
+const defs=[[45,'t46','🔎 Marquages',build]].map(x=>({i:x[0],bid:x[1],label:x[2],build:x[3]}));
+let at=anchor;
+defs.forEach(d=>{const r=document.createElement('div');r.hidden=true;at.after(r);at=r;d.root=r;
+ const b=document.createElement('button');b.id=d.bid;b.type='button';b.textContent=d.label;b.onclick=()=>window.tab(d.i);tabs.appendChild(b);d.btn=b});
+window.tab=function(i){
+ const d=defs.find(x=>x.i===i);
+ defs.forEach(x=>{if(x!==d){x.root.hidden=true;x.btn.className=''}});
+ if(!d)return prev.apply(this,arguments);
+ try{prev.call(this,30)}catch(e){}
+ const dg=$('dgn');if(dg)dg.hidden=true;
+ for(let k=1;k<=46;k++){const b=$('t'+k);if(b)b.className=''}
+ d.btn.className='p';d.root.hidden=false;
+ $('tml').textContent=d.label;try{tmC()}catch(e){}
+ if(!d.root.dataset.ok){d.root.dataset.ok=1;d.build(d.root)}
+ try{window.scrollTo(0,0)}catch(e){}};
+})();
+</script>
+<style id="pjcss">
+#pjbar,#pjdot{display:none}
+html.proj #pjbar{display:flex}
+html.proj .brand,html.proj #topact,html.proj #zc{display:none!important}
+html.proj body{max-width:none!important;padding:8px 18px!important}
+html.proj body>*:not(#pjbar):not(#pjdot):not(script):not(style){zoom:var(--pz,1.3)}
+html.proj #tw{top:0}
+html.proj.pjc{--bg:#fff;--panel:#fff;--ink:#000;--mute:#1a1a1a;--line:#444}
+html.proj.pjc body{background-image:none;font-weight:600}
+html.proj.pjc button,html.proj.pjc select,html.proj.pjc input{border-width:2px!important}
+html.proj.pjc .m,html.proj.pjc .sub{color:#000}
+#pjbar{position:fixed;right:12px;left:92px;bottom:12px;z-index:99999;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 24px);padding:6px;border-radius:14px;background:rgba(10,20,50,.88);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);opacity:.93;transition:opacity .2s;font:600 15px system-ui,sans-serif}
+#pjbar:hover,#pjbar:focus-within,#pjbar.pa{opacity:1}
+#pjbar button{margin:0;min-width:46px;min-height:46px;padding:4px 10px;font:700 17px system-ui,sans-serif;background:#fff;color:#00277e;border:2px solid #fff;border-radius:10px;cursor:pointer}
+#pjbar button[aria-pressed=true]{background:#f5b400;border-color:#f5b400;color:#000}
+#pjbar #pjx{background:#e00000;color:#fff;border-color:#e00000}
+#pjbar #pjz{min-width:52px;text-align:center}
+#pjbar #pjt{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#pjdot{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,0,0,.55);border:3px solid #fff;box-shadow:0 0 0 2px rgba(255,0,0,.9),0 0 14px 4px rgba(255,0,0,.6);pointer-events:none;z-index:100000}
+html.proj #pjdot.on{display:block}
+</style>
+<div id="pjbar" role="toolbar" aria-label="Mode projecteur"><button type="button" id="pjm" aria-label="Réduire l’affichage" title="Réduire (touche −)">A−</button><span id="pjz">130 %</span><button type="button" id="pjp" aria-label="Agrandir l’affichage" title="Agrandir (touche +)">A+</button><button type="button" id="pjc" aria-pressed="false" title="Contraste renforcé : lisible même avec un projecteur peu lumineux">Contraste</button><button type="button" id="pjl" aria-pressed="false" title="Pointeur rouge qui suit le doigt ou la souris">🔴 Pointeur</button><button type="button" id="pjv" aria-label="Onglet précédent">◀</button><span id="pjt"></span><button type="button" id="pjn" aria-label="Onglet suivant">▶</button><button type="button" id="pjf" aria-label="Plein écran" title="Plein écran">⛶</button><button type="button" id="pjx" aria-label="Quitter le mode projecteur" title="Quitter (touche P)">✕ Quitter</button></div>
+<div id="pjdot" aria-hidden="true"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),H=document.documentElement,K='lbpj';
+let st={z:1.3,c:0};try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.z>=1&&o.z<=2.5)st={z:+o.z,c:o.c?1:0}}catch(e){}
+let on=0,ptr=0,wl=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+function paint(){H.style.setProperty('--pz',st.z);H.classList.toggle('pjc',!!st.c);$('pjz').textContent=Math.round(st.z*100)+' %';$('pjc').setAttribute('aria-pressed',st.c?'true':'false');$('pjl').setAttribute('aria-pressed',ptr?'true':'false');$('pjdot').classList.toggle('on',!!ptr)}
+function lab(){const e=$('tml');$('pjt').textContent=e?e.textContent:''}
+async function wake(){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
+function enter(){on=1;H.classList.add('proj');paint();lab();wake();window.scrollTo(0,0)}
+function leave(){on=0;ptr=0;H.classList.remove('proj');paint();try{if(wl){wl.release();wl=null}}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function toggle(){on?leave():enter()}
+function zoom(d){st.z=Math.min(2.5,Math.max(1,Math.round((st.z+d)*10)/10));save();paint()}
+function go(d){const L=[...document.querySelectorAll('#tabs>button')],i=L.findIndex(b=>b.classList.contains('p')),n=L[((i<0?0:i)+d+L.length)%L.length];if(n){n.click();window.scrollTo(0,0);setTimeout(lab,60)}}
+$('pjb').addEventListener('click',toggle);
+$('pjx').addEventListener('click',leave);
+$('pjm').addEventListener('click',()=>zoom(-.1));
+$('pjp').addEventListener('click',()=>zoom(.1));
+$('pjc').addEventListener('click',()=>{st.c=st.c?0:1;save();paint()});
+$('pjl').addEventListener('click',()=>{ptr=ptr?0:1;paint()});
+$('pjv').addEventListener('click',()=>go(-1));
+$('pjn').addEventListener('click',()=>go(1));
+$('pjf').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(H.requestFullscreen)H.requestFullscreen().catch(()=>{})}catch(e){}});
+document.addEventListener('pointermove',e=>{if(!on||!ptr)return;const d=$('pjdot');d.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+document.addEventListener('click',e=>{if(on&&e.target.closest&&e.target.closest('#tabs button'))setTimeout(lab,60)});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;
+ if(e.key==='p'||e.key==='P'){e.preventDefault();toggle()}
+ else if(on&&(e.key==='+'||e.key==='=')){e.preventDefault();zoom(.1)}
+ else if(on&&(e.key==='-'||e.key==='_')){e.preventDefault();zoom(-.1)}});
+paint();
+})();
+</script>
+
 </body>
 </html>
