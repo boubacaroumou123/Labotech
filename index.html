@@ -783,7 +783,7 @@ function dmm(){
     else{const x=Math.abs(AMI);t=(AMI<0?'-':'')+(x<1?(x*1000).toFixed(2):x.toFixed(3));u=x<1?'mA':'A';
       note=same?'Attention : l’ampèremètre est en PARALLÈLE d’un composant, il le court-circuite. Un ampèremètre se branche toujours en série.':x<1e-6?'0 : le courant ne passe pas. Le circuit est ouvert ailleurs, ou l’ampèremètre n’est pas dans la boucle.':AMI<0?'Le signe − indique que les cordons sont inversés (rouge côté +).':'En série, tout le courant de la boucle traverse l’ampèremètre : le courant est le même en tout point du circuit en série.'}
   }
-  DMR=t?t+' '+u:'';bpS(beep&&mm&&dmF===5);
+  DMR=t?t+' '+u:'';window.DMNOTE=note;bpS(beep&&mm&&dmF===5);
   const svg=dmSvg(dmF,m,u,t,beep,ma,mb,'dmS');
   const btn=DML.map((s,i)=>`<button class="${i===dmF?'p':''}" onclick="dmS(${i})" style="flex:1 1 45%;text-align:left;padding:6px 8px">${DMN[i]} ${s}</button>`).join('');
   const txt=`<div style="flex:1 1 220px"><b>${dmF===0?'Multimètre éteint':ok&&dmF===1?'Tension mesurée : '+dv.toFixed(2)+' V':DML[dmF]}</b><div class="m" style="margin:4px 0">Glisse les cordons rouge et noir sur les bornes du montage. Tourne le bouton (glisse ou touche une position) pour choisir la fonction.<br>Sonde rouge dans <b style="color:#e00000">${dmF===7?'10A':'VΩ'}</b> : ${ma?'posée':'à poser'} · sonde noire dans <b>COM</b> : ${mb?'posée':'à poser'}.${note?'<br>'+note:''}</div><div class="acts">${btn}</div></div>`;
@@ -6861,8 +6861,8 @@ const isIC=c=>kd(c)==='dev'&&(c.np||2)>=5&&!BRD.test(ek(c))&&!DSP.test(ek(c));
 const hh=c=>{const k=ek(c),t=kd(c);if(BRD.test(k))return 4;if(DSP.test(k))return 9;if(isIC(c))return 12;if(t==='bat')return 22;if(t==='gnd')return 6;if(t==='sw')return 14;return 12};
 const m=document.createElement('div');m.id='v3d';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vue 3D tournable');
 m.style.cssText='position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto';
-m.innerHTML='<div style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;width:100%;max-width:720px;margin:auto"><h2 style="margin:0 0 8px;font-size:18px;color:var(--acc)">🌐 Montage en 3D</h2><div id="v3dw"><canvas id="v3dc" width="720" height="540" style="width:100%;height:auto;border-radius:8px;touch-action:none;cursor:grab;display:block;background:#dfe7f1"></canvas></div><div class="m" style="font-size:12px;margin-top:6px">Glisse pour tourner · pince ou curseur pour zoomer · touche un composant ou un fil pour ses mesures · le courant s’anime quand la simulation est active</div><label style="display:block;margin:6px 0 0;font-weight:600;font-size:13px">Zoom <input type="range" id="v3dz" min="60" max="220" value="100" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="v3dx" style="flex:1 1 22%;padding:11px 6px;font-weight:700">Fermer</button><button type="button" id="v3dr" style="flex:1 1 22%;padding:11px 6px;font-weight:700">↺ Vue</button><button type="button" id="v3dn" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖼 PNG</button><button type="button" id="v3df" class="p" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖨 PDF</button><button type="button" id="v3dg" aria-pressed="false" title="Tourne ton téléphone pour orbiter autour du montage" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🧭 Gyroscope : tourner le téléphone</button><button type="button" id="v3dv" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🎥 Enregistrer la vidéo (10 s)</button></div></div>';
-const sty=document.createElement('style');sty.textContent='@media print{#v3d{display:none!important}}@media all{#v3d{padding:0!important;align-items:stretch!important;overflow:hidden!important}#v3d>div{max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 10px!important}#v3d h2{margin:0 0 6px!important}#v3dw{position:relative;flex:1 1 auto;min-height:0}#v3dw canvas{position:absolute;inset:0;width:100%!important;height:100%!important}#v3d>div>div:last-child button{padding:8px 6px!important}#v3dv,#v3dg{flex:1 1 22%!important}}';document.head.appendChild(sty);
+m.innerHTML='<div style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;width:100%;max-width:720px;margin:auto"><h2 style="margin:0 0 8px;font-size:18px;color:var(--acc)">🌐 Montage en 3D</h2><div id="v3dw"><canvas id="v3dc" width="720" height="540" style="width:100%;height:auto;border-radius:8px;touch-action:none;cursor:grab;display:block;background:#dfe7f1"></canvas></div><div id="v3dm" hidden style="margin-top:6px;padding:6px 8px;border:2px solid #f5b400;border-radius:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="v3di" aria-label="Instrument" style="flex:1 1 100%;padding:8px;font-weight:700"><option value="mm">🔴⚫ Multimètre</option><option value="o1">🟡 Oscilloscope, voie 1</option><option value="o2">🔵 Oscilloscope, voie 2</option></select><select id="v3ds" aria-label="Fonction du multimètre" style="flex:1 1 150px;padding:8px;font-weight:700"></select><select id="v3dr2" aria-label="Régime" hidden style="flex:1 1 150px;padding:8px;font-weight:700"><option value="0">Continu</option><option value="1">Alternatif sinusoïdal</option><option value="2">Transitoire</option></select><button type="button" id="v3dsim" style="padding:8px 10px;font-weight:700">▶ Lancer la simulation</button><button type="button" id="v3dcl" style="padding:8px 10px;font-weight:700">⟲ Retirer les sondes</button><button type="button" id="v3dop" hidden style="padding:8px 10px;font-weight:700">✂ Ouvrir le fil entre les sondes</button><button type="button" id="v3dcf" hidden style="padding:8px 10px;font-weight:700">↶ Refermer le circuit</button></div><div id="v3dnote" class="m" style="font-size:12px;margin-top:4px;height:56px;overflow:auto"></div></div><div class="m" style="font-size:12px;margin-top:6px">Glisse pour tourner · pince ou curseur pour zoomer · touche un composant ou un fil pour ses mesures · « Mesurer » : pose les sondes du multimètre sur deux broches · le courant s’anime quand la simulation est active</div><label style="display:block;margin:6px 0 0;font-weight:600;font-size:13px">Zoom <input type="range" id="v3dz" min="60" max="220" value="100" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="v3dx" style="flex:1 1 22%;padding:11px 6px;font-weight:700">Fermer</button><button type="button" id="v3dr" style="flex:1 1 22%;padding:11px 6px;font-weight:700">↺ Vue</button><button type="button" id="v3dn" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖼 PNG</button><button type="button" id="v3df" class="p" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖨 PDF</button><button type="button" id="v3dg" aria-pressed="false" title="Tourne ton téléphone pour orbiter autour du montage" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🧭 Gyroscope : tourner le téléphone</button><button type="button" id="v3dv" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🎥 Enregistrer la vidéo (10 s)</button><button type="button" id="v3dp" aria-pressed="false" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🔴⚫ Mesurer avec les sondes</button></div></div>';
+const sty=document.createElement('style');sty.textContent='@media print{#v3d{display:none!important}}@media all{#v3d{padding:0!important;align-items:stretch!important;overflow:hidden!important}#v3d>div{max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 10px!important}#v3d h2{margin:0 0 6px!important}#v3dw{position:relative;flex:1 1 auto;min-height:0}#v3dw canvas{position:absolute;inset:0;width:100%!important;height:100%!important}#v3d>div>div:last-child button{padding:8px 6px!important}#v3dv,#v3dg,#v3dp{flex:1 1 22%!important}}';document.head.appendChild(sty);
 document.body.appendChild(m);
 const $$=id=>document.getElementById(id),cv=$$('v3dc');
 function tri(g,s0,s1,s2,d0,d1,d2){
@@ -7142,11 +7142,74 @@ function render(c,hq){
       const q=tp(c,i),a=P(q[0],q[1],zl),t=v.toFixed(1)+' V';
       if(done.some(d=>d[2]===t&&Math.hypot(d[0]-a[0],d[1]-a[1])<60*u))continue;done.push([a[0],a[1],t]);
       g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0],a[1]-8*u);g.strokeStyle='#0b1428';g.lineWidth=u;g.stroke();box(a[0],a[1]-8*u,[t],'#9ee7ff')}})}}catch(e){}
+  /* sondes de mesure : broches touchables, cordons rouge / noir posés sur les broches, afficheur du multimètre */
+  const pinsHit=[];
+  try{
+    const tops=new Map(),kq=q=>Math.round(q[0]*10)+','+Math.round(q[1]*10);
+    items.forEach(o=>{if(o.k==='p'&&o.q){const s0=kq(o.q);tops.set(s0,Math.max(o.top||0,tops.get(s0)||0))}});
+    comps.forEach(cm=>{for(let i=0;i<NPn(cm);i++){const q=tp(cm,i),zt=under?-T:(tops.get(kq(q))||lift+4)+.5,a=P(q[0],q[1],zt);
+      pinsHit.push({k:key(cm,i),i,q,zt,x:a[0],y:a[1],r:Math.max(30*u,11*k*Dist/a[2])})}});
+  }catch(e){}
+  const termName=kk=>{try{const sp2=String(kk).split('.'),cm=comps.find(x=>x.id===+sp2[0]);return cm?((cm.n||NOM[cm.t]||cm.t)+' · broche '+(+sp2[1]+1)):''}catch(e){return ''}};
+  const drawProbe=(kk,body,dark,dx,dy)=>{
+    const h=pinsHit.find(p=>p.k===kk);if(!h)return;
+    const sg=under?-1:1,nl=Math.hypot(dx,dy,1.25),ux=dx/nl,uy=dy/nl,uz=sg*1.25/nl;
+    const at=d=>P(h.q[0]+ux*d,h.q[1]+uy*d,h.zt+uz*d);
+    const ws=(a,b,rr)=>Math.max(2,2*rr*k*Dist/((a[2]+b[2])/2));
+    const seg=(d0,d1,rr,col,edge)=>{const a=at(d0),b=at(d1),w=ws(a,b,rr);g.lineCap='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineWidth=w+(edge?2.4:0);g.strokeStyle=col;g.stroke()};
+    {const a=P(h.q[0],h.q[1],h.zt);g.beginPath();g.arc(a[0],a[1],Math.max(8,10*k*Dist/a[2]),0,6.2832);g.lineWidth=3.5;g.strokeStyle='#fff';g.stroke();g.lineWidth=2;g.strokeStyle=body;g.stroke()}
+    const S0=[h.q[0]+ux*60,h.q[1]+uy*60,h.zt+uz*60],C0=[S0[0]+dx*22,S0[1]+dy*22,S0[2]+sg*45],E0=[S0[0]+dx*55,S0[1]+dy*55,h.zt+sg*8],bz=[];
+    for(let i=0;i<=14;i++){const t=i/14,a1=(1-t)*(1-t),b1=2*(1-t)*t,c1=t*t;bz.push(P(a1*S0[0]+b1*C0[0]+c1*E0[0],a1*S0[1]+b1*C0[1]+c1*E0[1],a1*S0[2]+b1*C0[2]+c1*E0[2]))}
+    const pl=()=>{g.beginPath();bz.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
+    const cw=Math.max(2,2.6*k*Dist/bz[0][2]);g.lineCap=g.lineJoin='round';
+    pl();g.lineWidth=cw+2.4;g.strokeStyle='#111';g.stroke();pl();g.lineWidth=cw;g.strokeStyle=dark;g.stroke();
+    seg(0,16,1.15,'#111',true);seg(0,16,1.15,'#c9d0d8');
+    seg(14,62,3.4,'#111',true);seg(14,62,3.4,body);
+    {const a=at(18),b=at(58),w0=ws(a,b,3.4),o2=-w0*.2;g.beginPath();g.moveTo(a[0]+o2,a[1]+o2);g.lineTo(b[0]+o2,b[1]+o2);g.lineWidth=Math.max(1,w0*.22);g.strokeStyle='rgba(255,255,255,.55)';g.stroke()}
+  };
+  if(meas){
+    try{
+      const bx=8*u,by=8*u,f1=Math.round(11*u);
+      if(inst==='mm'){
+      if(mb)drawProbe(mb,'#26262b','#0d0d10',-.75,-.45);
+      if(ma)drawProbe(ma,'#d21e1e','#7a0f0f',.75,-.45);
+      if(c===cv){try{dmm()}catch(e){}}
+      const bw=206*u,bh=84*u,f2=Math.round(28*u);
+      g.fillStyle='#f5b400';g.fillRect(bx-4*u,by-4*u,bw+8*u,bh+8*u);g.strokeStyle='#222';g.lineWidth=2*u;g.strokeRect(bx-4*u,by-4*u,bw+8*u,bh+8*u);
+      g.fillStyle='#b9d3ad';g.fillRect(bx,by,bw,bh);g.textBaseline='top';g.textAlign='left';g.fillStyle='#10240a';
+      g.font='700 '+f1+'px Arial,sans-serif';g.fillText(DML[dmF]||'',bx+6*u,by+4*u,bw-12*u);
+      g.font='700 '+f2+'px "Courier New",monospace';g.fillText(dmF===0?'':(DMR||(ma&&mb?'…':'---')),bx+6*u,by+18*u,bw-12*u);
+      g.font='700 '+f1+'px Arial,sans-serif';
+      [[ma,'#d21e1e','ROUGE'],[mb,'#26262b','NOIRE']].forEach((q,i)=>{const yy=by+52*u+i*14*u;g.beginPath();g.arc(bx+10*u,yy+6*u,5*u,0,6.2832);g.fillStyle=q[1];g.fill();g.fillStyle='#10240a';g.fillText(q[2]+' : '+(q[0]?termName(q[0]):'à poser'),bx+20*u,yy,bw-26*u)})
+      }else{
+      /* oscilloscope : pointe (jaune / bleue) + pince de masse (verte) posées sur les broches */
+      const run=SIMON&&REG&&WF&&!WF.msg&&WF.n,trs=[];
+      [['a','#ffd23f','#9a7a00',.75,-.45,-.75,-.45,'1'],['b','#4fc3f7','#1f7fa8',.3,-.9,-.3,-.9,'2']].forEach(q=>{
+        const Pp=OSP[q[0]]||(OPK&&OPK[0]===q[0]?OSP['t'+q[0]]:null);if(!Pp)return;
+        if(Pp[1])drawProbe(Pp[1],'#2e9e44','#14501f',q[5],q[6]);
+        if(Pp[0])drawProbe(Pp[0],q[1],q[2],q[3],q[4]);
+        if(OSP[q[0]]){const w=osyP(q[0],run);if(w)trs.push([w,q[1],q[7]])}});
+      const bw=212*u,bh=128*u;
+      g.fillStyle='#222';g.fillRect(bx-4*u,by-4*u,bw+8*u,bh+8*u);g.fillStyle='#0c1a14';g.fillRect(bx,by,bw,bh);
+      g.lineWidth=Math.max(1,u*.8);
+      for(let i=0;i<=10;i++){g.strokeStyle=i===5?'#2f6a55':'#1f3d33';g.beginPath();g.moveTo(bx+i*bw/10,by);g.lineTo(bx+i*bw/10,by+bh);g.stroke()}
+      for(let j=0;j<=8;j++){g.strokeStyle=j===4?'#2f6a55':'#1f3d33';g.beginPath();g.moveTo(bx,by+j*bh/8);g.lineTo(bx+bw,by+j*bh/8);g.stroke()}
+      let pk=1e-9;trs.forEach(t=>t[0].forEach(v=>{if(Math.abs(v)>pk)pk=Math.abs(v)}));
+      const VD=[.1,.2,.5,1,2,5,10,20,50,100],vd=OSY.vd||VD.find(v=>pk/v<=3.8)||100,Y=v=>Math.max(by+1,Math.min(by+bh-1,by+bh/2-v/vd*(bh/8)));
+      trs.forEach(t=>{const w=t[0],n=w.length;g.strokeStyle=t[1];g.lineWidth=Math.max(1.5,2*u);g.beginPath();
+        if(n<2){g.moveTo(bx,Y(w[0]));g.lineTo(bx+bw,Y(w[0]))}else w.forEach((v,i)=>{const X=bx+i/(n-1)*bw;i?g.lineTo(X,Y(v)):g.moveTo(X,Y(v))});g.stroke()});
+      g.textBaseline='top';g.textAlign='left';g.font='700 '+f1+'px Arial,sans-serif';
+      g.fillStyle='#9fd';g.fillText((vd<1?String(vd).replace('.',','):String(vd))+' V/div',bx+4*u,by+bh-14*u);
+      trs.forEach((t,i)=>{const v=t[0][t[0].length-1]||0;g.fillStyle=t[1];g.fillText('V'+t[2]+' = '+v.toFixed(2).replace('.',',')+' V',bx+4*u,by+3*u+i*13*u)});
+      if(!trs.length){g.fillStyle='#9fd';g.fillText('Pointe, puis masse : touche 2 broches',bx+4*u,by+3*u,bw-8*u)}
+      }
+    }catch(e){}
+  }
   const hc=[],hw=[];
   try{comps.forEach(c=>{const q=rotP(c,40,HT(c)/2),a=P(c.x+q[0],c.y+q[1],under?-T:lift+8);hc.push({c,x:a[0],y:a[1],r:30*k*Dist/a[2]})})}catch(e){}
   items.forEach(o=>{if(o.k==='w')hw.push(o)});
-  if(c===cv){hit={hc,hw};
-    if(sel3){try{let x,y,L;
+  if(c===cv){hit={hc,hw,pins:pinsHit};
+    if(sel3&&!meas){try{let x,y,L;
       const f=(v,un)=>Math.abs(v)<1&&v!==0?(v*1000).toFixed(1)+' m'+un:v.toFixed(2)+' '+un;
       if(sel3.c){const h=hc.find(h=>h.c===sel3.c);if(h){const p=h.c;x=h.x;y=h.y-12*u;
         L=[p.n||NOM[p.t]||p.t];if(p.t==='res'){L.push('Valeur : '+fmtR(rEff(p)));const bn=r3bn(p);if(bn)L.push('Anneaux : '+bn)}if(p.t==='bat')L.push('Valeur : '+(p.E===undefined?9:p.E)+' V');
@@ -7158,8 +7221,29 @@ function render(c,hq){
       if(L)box(x,y,L,'#ffe27a')}catch(e){}}}
 }
 let hit={hc:[],hw:[]},sel3=null,rec=null;
+let meas=false,inst='mm',opened=[];
+function pickPin(x,y){let best=null,bd=1e9;(hit.pins||[]).forEach(p=>{const d=Math.hypot(p.x-x,p.y-y);if(d<=p.r&&d<bd){bd=d;best=p}});
+  if(!best){say2('Touche une broche (le petit fil métallique d’un composant) pour poser une sonde.');return}
+  const kk=best.k;
+  if(inst!=='mm'){const ch=inst==='o1'?'a':'b';try{if(!OPK||OPK[0]!==ch)osyProbe(ch);osyPin(kk)}catch(e){}syncMeas();draw(true);return}
+  if(ma&&mb){ma=kk;mb=null}else if(ma)mb=kk;else ma=kk;
+  try{upd()}catch(e){}syncMeas();draw(true)}
+function wireBetween(){return(ma&&mb)?wires.findIndex(w=>(w[0]===ma&&w[1]===mb)||(w[0]===mb&&w[1]===ma)):-1}
+function closeCirc(){if(!opened.length)return;const ok=new Set(comps.map(c=>c.id));opened.forEach(w=>{if(w.every(q=>ok.has(+String(q).split('.')[0]))&&!wires.some(x=>x.includes(w[0])&&x.includes(w[1])))wires.push(w)});opened=[];try{upd()}catch(e){}}
+function syncMeas(){const row=$$('v3dm'),b=$$('v3dp');if(!row||!b)return;
+  row.hidden=!meas;b.setAttribute('aria-pressed',meas?'true':'false');b.textContent=meas?'✖ Fin des mesures':'🔴⚫ Mesurer avec les sondes';
+  if(!meas)return;
+  const s=$$('v3ds'),mmI=inst==='mm';if(s&&+s.value!==dmF)s.value=dmF;
+  $$('v3di').value=inst;s.hidden=!mmI;$$('v3dr2').hidden=mmI;$$('v3dr2').value=REG;
+  $$('v3dsim').textContent=SIMON?'■ Arrêter la simulation':'▶ Lancer la simulation';
+  $$('v3dop').hidden=!(mmI&&dmF===7&&wireBetween()>=0);$$('v3dcf').hidden=!opened.length;
+  let t;
+  if(mmI)t=(ma||mb)?(window.DMNOTE||''):'Touche une broche : la sonde rouge se pose, puis la noire. Un 3e toucher recommence. La mesure s’affiche en haut à gauche.';
+  else t=OPK?('Oscilloscope, '+(OPT[OPK]||'')+'.'):((OSP[inst==='o1'?'a':'b'])?'Voie '+(inst==='o1'?'1':'2')+' posée. Une onde apparaît si le montage a une source alternative (régime Alternatif). Touche deux autres broches pour déplacer la voie.':'Touche une broche pour la pointe, puis une broche de masse. La courbe s’affiche en haut à gauche.');
+  $$('v3dnote').textContent=t}
+
 const NOM={bat:'Pile',res:'Résistance',led:'LED rouge',ledg:'LED verte',dio:'Diode',sw:'Interrupteur',bulb:'Lampe',mot:'Moteur',fus:'Fusible',buz:'Buzzer',cap:'Condensateur',ind:'Bobine',zen:'Diode Zener',vs:'Source',gnd:'Masse'};
-function pick(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+function pick(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;if(meas){pickPin(x,y);return}
   let best=null,bd=1;
   hit.hc.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y)/Math.max(24,h.r);if(d<bd){bd=d;best={c:h.c}}});
   hit.hw.forEach(o=>o.pts.forEach(q=>{const d=Math.hypot(q[0]-x,q[1]-y)/20;if(d<bd){bd=d;best={w:o.wi}}}));
@@ -7181,7 +7265,7 @@ function fit(){if(m.hidden)return;let w=720,h=540;{const r=wrap3.getBoundingClie
 try{new ResizeObserver(fit).observe(wrap3)}catch(e){}window.addEventListener('resize',fit);
 function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw(false)})}
 function open(){
-  $$('v3dz').value=Math.round(st.zoom*100);m.hidden=false;fit();draw(false);
+  $$('v3dz').value=Math.round(st.zoom*100);m.hidden=false;syncMeas();fit();draw(false);
   try{D=exportData(true)}catch(e){say2('Export impossible.');m.hidden=true;return}
   const img=new Image(),url=URL.createObjectURL(new Blob([D.xml],{type:'image/svg+xml;charset=utf-8'}));
   img.onload=()=>{const t=document.createElement('canvas');t.width=D.W;t.height=D.H;t.getContext('2d').drawImage(img,0,0,D.W,D.H);URL.revokeObjectURL(url);IMG=t;ac.clear();draw(true)};
@@ -7190,6 +7274,16 @@ function open(){
 }
 let lp3=0;const startLoop=()=>{if(lp3)return;lp3=1;const f=()=>{if(m.hidden){lp3=0;return}let on=false;try{on=(SIMON&&FL.mode!=='off')||comps.some(c=>c.t==='res'&&((c.th||0)>.5||c.burn))}catch(e){}if(on)draw(false);setTimeout(f,on?50:500)};f()};
 $$('v3dv').onclick=record;
+$$('v3ds').innerHTML=DMN.map((t,i)=>'<option value="'+i+'">'+t+' '+DML[i]+'</option>').join('');
+$$('v3dp').onclick=()=>{meas=!meas;sel3=null;if(meas){try{if(dmF===0)dmS(1);if(!mm)mmt()}catch(e){}}else{closeCirc();try{OPK=null;osyHint()}catch(e){}}syncMeas();draw(true)};
+$$('v3di').onchange=e=>{inst=e.target.value;try{OPK=null;osyHint()}catch(x){}syncMeas();draw(true)};
+$$('v3dr2').onchange=e=>{try{document.getElementById('reg').value=e.target.value;regSet(+e.target.value)}catch(x){}syncMeas();draw(true)};
+$$('v3dop').onclick=()=>{const i=wireBetween();if(i<0)return;opened.push(wires.splice(i,1)[0]);try{upd()}catch(e){}syncMeas();draw(true)};
+$$('v3dcf').onclick=()=>{closeCirc();syncMeas();draw(true)};
+$$('v3ds').onchange=e=>{try{dmS(+e.target.value)}catch(x){}syncMeas();draw(true)};
+$$('v3dsim').onclick=()=>{try{simT()}catch(e){}syncMeas();draw(true)};
+$$('v3dcl').onclick=()=>{if(inst==='mm'){ma=mb=null;try{upd()}catch(e){}}else{try{osyUnp()}catch(e){}}syncMeas();draw(true)};
+
 $$('be3d').onclick=()=>{sel3=null;open();startLoop()};
 $$('v3dx').onclick=()=>{m.hidden=true;if(gy)gyOff()};
 m.addEventListener('click',e=>{if(e.target===m){m.hidden=true;if(gy)gyOff()}});
@@ -11372,10 +11466,6 @@ window.r3dOpenSel=function(){
 
 </script>
 <style id="labxcss">
-#lbf{position:fixed;right:10px;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:0;border-radius:24px;background:#00277e;color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.35)}
-#lbm{position:fixed;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;flex-direction:column;gap:6px}
-#lbm button{text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.locked #lbf,.locked #lbm{display:none!important}
 .lbo{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
 .lbo>div{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:12px;box-sizing:border-box}
 .lbo svg,.lbo canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:var(--board);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -11504,12 +11594,6 @@ if(typeof draw==='function'){const d0=draw;draw=function(){d0.apply(this,argumen
 if(typeof panel==='function'){const p0=panel;panel=function(){p0.apply(this,arguments);try{const c=comps.find(x=>x.id===sel),k=c&&kindOf(c),p=$('p');if(k&&p){const d=document.createElement('div');d.className='acts';d.innerHTML='<button type="button" data-lbx="'+k+'">🔍 Vue éclatée</button>';p.appendChild(d)}}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lbx]');if(b)openEx(b.dataset.lbx)});
 
-/* menu */
-const f=document.createElement('button');f.id='lbf';f.type='button';f.textContent='🧰 Labo 3D';document.body.appendChild(f);
-const mn=document.createElement('div');mn.id='lbm';mn.hidden=true;
-mn.innerHTML='<button type="button" data-m="ne">🔍 Éclaté : NE555</button><button type="button" data-m="cp">🔍 Éclaté : condensateur</button><button type="button" data-m="tr">🔍 Éclaté : transistor</button><button type="button" data-m="pm">🔌 Sondes 3D multimètre</button><button type="button" data-m="po">🔌 Sonde 3D oscilloscope</button><button type="button" data-m="t">🧭 Visite guidée</button><button type="button" data-m="g">👻 Montage fantôme</button>';
-document.body.appendChild(mn);f.onclick=()=>{mn.hidden=!mn.hidden};
-mn.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mn.hidden=true;const v=b.dataset.m;if(XV[v])openEx(v);else if(v==='pm')openProbes('mm');else if(v==='po')openProbes('os');else chooser(v==='t'?'tour':'ghost')};
 })();
 </script>
 </body>
