@@ -1738,7 +1738,7 @@ function clrBuild(){const n=clz.n,d=[CLR,CLR,CLR].slice(0,n-2);
 function clrCount(n){clz.n=n;clrBuild()}
 function clrRead(){const n=clz.n,g=id=>+$(id).value,ds=[...Array(n-2).keys()].map(i=>CLR[g('cb'+i)]),m=CLM[g('cbm')],t=CLT[g('cbt')];
   const base=ds.reduce((a,c)=>a*10+c[2],0),v=base*Math.pow(10,m[2]),nm=[...ds.map(c=>c[0]+' ('+c[2]+')'),m[0]+' (×'+clrN(Math.pow(10,m[2]))+')',t[0]+' (± '+clrN(t[2])+' %)'];
-  $('clrR').innerHTML=clrRes([...ds.map(c=>c[1]),m[1],t[1]])+`<div class="m">${nm.join(' · ')}</div><p style="margin:6px 0"><b>${base} × ${clrN(Math.pow(10,m[2]))} = ${clrO(v)} ± ${clrN(t[2])} %</b></p><div class="m">Valeur réelle comprise entre ${clrO(v*(1-t[2]/100))} et ${clrO(v*(1+t[2]/100))}.</div>`}
+  $('clrR').innerHTML=clrRes([...ds.map(c=>c[1]),m[1],t[1]])+`<div class="m">${nm.join(' · ')}</div><p style="margin:6px 0"><b>${base} × ${clrN(Math.pow(10,m[2]))} = ${clrO(v)} ± ${clrN(t[2])} %</b></p><div class="m">Valeur réelle comprise entre ${clrO(v*(1-t[2]/100))} et ${clrO(v*(1+t[2]/100))}.</div>`;if(window.r3dMount)r3dMount('clr3d',r3dBandList(ds,m,t),clrO(v)+' ± '+clrN(t[2])+' %')}
 function clrFind(){const s=$('clrV').value.replace(',','.'),x=parseFloat(s),u=+$('clrU').value,o=$('clrF');if(!(x>0)){o.innerHTML='<div class="m">Entre une valeur positive.</div>';return}
   const v=x*u;let e=Math.floor(Math.log10(v)),d=Math.round(v/Math.pow(10,e-1));if(d>=100){d=10;e++}const mu=e-1,a=Math.floor(d/10),b=d%10,t=CLT.find(q=>q[2]==+$('clrT').value)||CLT[6];
   if(mu<-2||mu>9){o.innerHTML='<div class="ko">Valeur hors de la plage du code des couleurs.</div>';return}
@@ -1756,6 +1756,7 @@ function clrCheck(){const q=clz.q,s=$('clrA').value.trim().replace(',','.').repl
 function clrShow(){if($('clrB'))return;
   $('clr').innerHTML=`<p class="sub">Code des couleurs des résistances et marquage des condensateurs (activité 26-01).</p>`
   +mcard('Lire une résistance','<div id="clrB"></div>')
+  +mcard('Résistance en 3D','<div id="clr3d"></div>')
   +mcard('Trouver les anneaux d’une valeur',`<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="clrV" type="text" inputmode="decimal" value="4,7" oninput="clrFind()" aria-label="Valeur" style="flex:1 1 30%;min-width:0;font:inherit;padding:8px"><select id="clrU" onchange="clrFind()" style="flex:1 1 20%"><option value="1">Ω</option><option value="1000" selected>kΩ</option><option value="1000000">MΩ</option></select><select id="clrT" onchange="clrFind()" style="flex:1 1 25%"><option value="5">± 5 % (or)</option><option value="10">± 10 % (argent)</option><option value="1">± 1 % (marron)</option><option value="2">± 2 % (rouge)</option></select></div><div id="clrF"></div>`)
   +mcard('Marquage des condensateurs',`<input id="clrK" type="text" inputmode="numeric" maxlength="3" value="473" oninput="clrCap()" aria-label="Code" style="width:100%;box-sizing:border-box;font:inherit;padding:8px"><div id="clrP"></div>`)
   +mcard('S’entraîner',`<div id="clrQ"></div><input id="clrA" type="text" placeholder="Ta réponse (ex. 4,7 kΩ ou 47 nF)" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:6px 0" onkeydown="if(event.key==='Enter')clrCheck()"><div class="acts"><button class="p" onclick="clrCheck()">Vérifier</button><button onclick="clrQ()">Autre exercice</button></div><div id="clrX"></div>`)
@@ -1975,6 +1976,7 @@ function panel(){
     if(c.t==='res'&&!c.ctl)h+=`<label style="flex:1 1 100%;display:block">Valeur exacte : <input type="text" inputmode="decimal" autocomplete="off" id="nv_R" value="${c.R}" oninput="setRi(this.value)" onchange="setR(this.value)" onkeydown="if(event.key==='Enter')this.blur()" style="width:110px"> Ω <span class="m">(ex. 4,7k ou 4700)</span></label>`;
     ctls(c).forEach(k=>{const v=c[k[0]]===undefined?k[6]:c[k[0]];h+=`<label style="flex:1 1 100%;display:block">${k[5]} : <b id="cv_${k[0]}">${v}</b> ${k[4]}<input type="number" inputmode="decimal" step="any" id="nv_${k[0]}" value="${v}" onchange="setC('${k[0]}',this.value);upd()" style="width:110px;margin:4px 0"> ${k[4]}<input type="range" min="${k[1]}" max="${k[2]}" step="${k[3]}" value="${v}" oninput="setC('${k[0]}',this.value)" onchange="upd()"></label>`});
     if(c.t==='res'&&!c.ctl)h+=`<select onchange="setR(this.value)" aria-label="Valeur">${([100,220,470,1000,10000].includes(c.R)?[]:[c.R]).concat([100,220,470,1000,10000]).map(r=>`<option value="${r}"${r===c.R?' selected':''}>${r>=1000?+(r/1000).toFixed(3)+' kΩ':r+' Ω'}</option>`).join('')}</select>`;
+    if(c.t==='res'&&!c.ctl)h+=`<button type="button" onclick="r3dOpenSel()">🎨 Bagues en 3D</button>`;
     if(c.t==='res'&&!c.f)h+=`<label style="flex:1 1 100%;display:block">Puissance nominale : <select onchange="setPr(this.value)" aria-label="Puissance nominale">${[[0.125,'⅛ W'],[0.25,'¼ W (standard)'],[0.5,'½ W'],[1,'1 W'],[2,'2 W'],[5,'5 W']].map(([w,t])=>`<option value="${w}"${w===(c.Pr||0.25)?' selected':''}>${t}</option>`).join('')}</select></label>`;
     if(c.sub==='gf')h+=`<label style="flex:1 1 100%;display:block">Fréquence : <select onchange="setF(this.value)">${[10,50,100,200,500,1000,2000,5000,10000,50000].map(f=>`<option value="${f}"${f===(c.fq||1000)?' selected':''}>${fmtF(f)}</option>`).join('')}</select></label>`;
     if(c.f==='inv')h+=`<button class="p" onclick="tog()">${c.closed?'Basculer vers B':'Basculer vers A'}</button>`;if(c.f==='rot')h+=`<button class="p" onclick="tog()">Position suivante (actuelle : ${(c.pos||0)+1})</button>`;
@@ -6859,8 +6861,8 @@ const isIC=c=>kd(c)==='dev'&&(c.np||2)>=5&&!BRD.test(ek(c))&&!DSP.test(ek(c));
 const hh=c=>{const k=ek(c),t=kd(c);if(BRD.test(k))return 4;if(DSP.test(k))return 9;if(isIC(c))return 12;if(t==='bat')return 22;if(t==='gnd')return 6;if(t==='sw')return 14;return 12};
 const m=document.createElement('div');m.id='v3d';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vue 3D tournable');
 m.style.cssText='position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto';
-m.innerHTML='<div style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;width:100%;max-width:720px;margin:auto"><h2 style="margin:0 0 8px;font-size:18px;color:var(--acc)">🌐 Montage en 3D</h2><div id="v3dw"><canvas id="v3dc" width="720" height="540" style="width:100%;height:auto;border-radius:8px;touch-action:none;cursor:grab;display:block;background:#dfe7f1"></canvas></div><div class="m" style="font-size:12px;margin-top:6px">Glisse pour tourner · pince ou curseur pour zoomer · touche un composant ou un fil pour ses mesures · le courant s’anime quand la simulation est active</div><label style="display:block;margin:6px 0 0;font-weight:600;font-size:13px">Zoom <input type="range" id="v3dz" min="60" max="220" value="100" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="v3dx" style="flex:1 1 22%;padding:11px 6px;font-weight:700">Fermer</button><button type="button" id="v3dr" style="flex:1 1 22%;padding:11px 6px;font-weight:700">↺ Vue</button><button type="button" id="v3dn" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖼 PNG</button><button type="button" id="v3df" class="p" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖨 PDF</button><button type="button" id="v3dv" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🎥 Enregistrer la vidéo (10 s)</button></div></div>';
-const sty=document.createElement('style');sty.textContent='@media print{#v3d{display:none!important}}@media all{#v3d{padding:0!important;align-items:stretch!important;overflow:hidden!important}#v3d>div{max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 10px!important}#v3d h2{margin:0 0 6px!important}#v3dw{position:relative;flex:1 1 auto;min-height:0}#v3dw canvas{position:absolute;inset:0;width:100%!important;height:100%!important}#v3d>div>div:last-child button{padding:8px 6px!important}#v3dv{flex:1 1 22%!important}}';document.head.appendChild(sty);
+m.innerHTML='<div style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;width:100%;max-width:720px;margin:auto"><h2 style="margin:0 0 8px;font-size:18px;color:var(--acc)">🌐 Montage en 3D</h2><div id="v3dw"><canvas id="v3dc" width="720" height="540" style="width:100%;height:auto;border-radius:8px;touch-action:none;cursor:grab;display:block;background:#dfe7f1"></canvas></div><div class="m" style="font-size:12px;margin-top:6px">Glisse pour tourner · pince ou curseur pour zoomer · touche un composant ou un fil pour ses mesures · le courant s’anime quand la simulation est active</div><label style="display:block;margin:6px 0 0;font-weight:600;font-size:13px">Zoom <input type="range" id="v3dz" min="60" max="220" value="100" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="v3dx" style="flex:1 1 22%;padding:11px 6px;font-weight:700">Fermer</button><button type="button" id="v3dr" style="flex:1 1 22%;padding:11px 6px;font-weight:700">↺ Vue</button><button type="button" id="v3dn" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖼 PNG</button><button type="button" id="v3df" class="p" style="flex:1 1 22%;padding:11px 6px;font-weight:700">🖨 PDF</button><button type="button" id="v3dg" aria-pressed="false" title="Tourne ton téléphone pour orbiter autour du montage" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🧭 Gyroscope : tourner le téléphone</button><button type="button" id="v3dv" style="flex:1 1 100%;padding:11px 6px;font-weight:700">🎥 Enregistrer la vidéo (10 s)</button></div></div>';
+const sty=document.createElement('style');sty.textContent='@media print{#v3d{display:none!important}}@media all{#v3d{padding:0!important;align-items:stretch!important;overflow:hidden!important}#v3d>div{max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 10px!important}#v3d h2{margin:0 0 6px!important}#v3dw{position:relative;flex:1 1 auto;min-height:0}#v3dw canvas{position:absolute;inset:0;width:100%!important;height:100%!important}#v3d>div>div:last-child button{padding:8px 6px!important}#v3dv,#v3dg{flex:1 1 22%!important}}';document.head.appendChild(sty);
 document.body.appendChild(m);
 const $$=id=>document.getElementById(id),cv=$$('v3dc');
 function tri(g,s0,s1,s2,d0,d1,d2){
@@ -6908,7 +6910,22 @@ function render(c,hq){
   const smp=(px,py)=>{try{const t=document.createElement('canvas');t.width=t.height=1;const x=t.getContext('2d'),u=im(px-1.5,py-1.5),v=im(px+1.5,py+1.5);x.drawImage(IMG,u[0],u[1],v[0]-u[0],v[1]-u[1],0,0,1,1);const q=x.getImageData(0,0,1,1).data;return[q[0],q[1],q[2]]}catch(e){return[120,126,134]}};
   const sph=r=>{const o=[];for(let i=0;i<=12;i++){const a=(i/12-.5)*Math.PI;o.push([40+r*Math.sin(a),r*Math.cos(a)])}return o};
   const LED=/^(led|ledg|ledb|ledy|ledw|phd|ir)$/;
+  /* codes couleurs 3D : anneaux en relief sur les résistances fixes (valeur nominale c.R, tolérance 5 % = or) */
+  const R3N=['noir','marron','rouge','orange','jaune','vert','bleu','violet','gris','blanc'],
+    R3K=[[20,20,22],[122,74,31],[224,32,32],[242,140,0],[245,216,0],[44,160,44],[31,95,208],[138,63,208],[136,136,136],[250,250,250]],
+    R3G=[212,175,55],R3S=[192,192,192],R3B=[227,209,165];
+  const r3cb=c=>{if(!c||c.t!=='res'||c.ctl||!(c.R>0))return null;
+    let R=Math.max(c.R,.1),e=Math.floor(Math.log10(R))-1,v=Math.round(R/Math.pow(10,e));if(v>=100){v=Math.round(v/10);e++}
+    const m=e<0?(e===-1?['or',R3G]:['argent',R3S]):[R3N[Math.min(e,9)],R3K[Math.min(e,9)]];
+    return[[R3N[v/10|0],R3K[v/10|0]],[R3N[v%10],R3K[v%10]],m,['or',R3G]]};
+  const r3bn=c=>{const b=r3cb(c);return b?b.map(x=>x[0]).join(' – '):''};
   const lp=c=>{const k=ek(c),t=kd(c);
+    {const cb=r3cb(c);if(cb&&k==='res'){
+      const pts=[[20,5],[22,7.5],[26,8]],cl=[R3B,R3B,R3B];
+      [[29,cb[0][1]],[35,cb[1][1]],[41,cb[2][1]],[50,cb[3][1]]].forEach(([x,col])=>{
+        pts.push([x,8],[x,8.5],[x+3.6,8.5],[x+3.6,8]);cl.push(col,col,col,R3B)});
+      pts.push([54,8],[58,7.5],[60,5]);cl.push(R3B,R3B,R3B);
+      return{pts,r:8,bandCols:cl}}}
     if(k==='res'||k==='ntc')return{pts:[[20,5],[22,7.5],[26,8],[54,8],[58,7.5],[60,5]],r:8};
     if(t==='dio'||t==='zen')return{pts:[[22,4],[24,5.5],[56,5.5],[58,4]],r:5.5};
     if(LED.test(k))return{pts:[[18,9.5],[21,9.5],[21,8],[48,8],[51,7.6],[54,6.6],[56.4,5],[58,2.8],[58.6,0]],r:9.5,dome:1};
@@ -6954,6 +6971,7 @@ function render(c,hq){
         if(lpf.glass)cols=cols.map(()=>cen.map(v=>Math.round(v*.55+255*.45)));
         if(lpf.lamp)cols=lpf.pts.map(q=>q[0]<=28?[165,172,182]:[255,232,130]);
         if(lpf.motor)cols=lpf.pts.map(q=>q[0]<24?[196,202,210]:q[0]<58?[37,99,176]:[225,175,40]);
+        if(lpf.bandCols)cols=lpf.bandCols;
         ac.set(c,cols)}
       const A=w(xa,0),B=w(xb,0),mc=w(40,0);
       items.push({k:'l',c,w,pts:lpf.pts,cols,zc,r:lpf.r,A,B,d:P(mc[0],mc[1],zc)[2]});
@@ -6995,15 +7013,21 @@ function render(c,hq){
     else{const r=[];for(let i=0;i<14;i++){const a=i/14*6.2832;r.push(P(o.q[0]+Math.cos(a)*8+3,o.q[1]+Math.sin(a)*8+4,.3))}poly(r,'rgba(0,0,0,.25)')}});
   const col=o=>{let r=ac.get(o.c);if(r)return r;r=o.ic?[30,34,40]:smp(o.mx,o.my);if(!o.ic&&bad(r))r=[150,155,160];ac.set(o.c,r);return r};
   const shade=(r,f)=>'rgb('+r.map(v=>Math.max(22,Math.round(v*f))).join(',')+')';
+  /* chaleur : la résistance rougit (c.th), fume, puis noircit quand elle est grillée */
+  const heatCol=(c,cc)=>{if(!c||c.t!=='res')return cc;if(c.burn)return[34,30,28];const t=Math.max(0,Math.min(1,c.th||0));if(t<.03)return cc;const a=Math.min(1,t*1.15);return[cc[0]+(255-cc[0])*a,cc[1]+(52-cc[1])*a,cc[2]+(24-cc[2])*a]};
+  const smoke3=o=>{const c=o.c;if(!c||c.t!=='res')return;const th=c.th||0,S=c.burn?.45:th>.5?(th-.5)*2:0;if(S<=.02)return;
+    const mc=o.w(40,0),tt=performance.now()/1000,n=hq?9:6;
+    for(let i=0;i<n;i++){const ph=((tt*.45+i/n+(c.id||0)*.13)%1),h=o.zc+o.r+ph*46,dx=Math.sin(tt*1.3+i*2.1)*(4+ph*9),a=P(mc[0]+dx,mc[1]+Math.cos(i*1.7)*3,h),r=Math.max(2,(4+ph*12)*k*(Dist/a[2])*(.8+S*.6));
+      g.beginPath();g.arc(a[0],a[1],r,0,6.2832);g.fillStyle='rgba('+(c.burn?'40,40,40':'110,110,110')+','+((1-ph)*.7*Math.min(1,S+.35)).toFixed(3)+')';g.fill()}};
   const drawL=o=>{const{pts,cols,zc}=o,w=o.w,A0=w(40,0),nA=w(40,1),nx=nA[0]-A0[0],ny=nA[1]-A0[1],F=hq?16:10,fs=[];
     const pt=(pp,aa,t)=>P(aa[0]+nx*pp[1]*Math.cos(t),aa[1]+ny*pp[1]*Math.cos(t),zc+pp[1]*Math.sin(t));
     for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],a=w(p[0],0),b=w(q[0],0);
       for(let f=0;f<F;f++){const t0=f/F*6.2832,t1=(f+1)/F*6.2832,tm=(t0+t1)/2,Q=[pt(p,a,t0),pt(q,b,t0),pt(q,b,t1),pt(p,a,t1)];
-        const dif=Math.max(0,(nx*Math.cos(tm)*LD[0]+Math.sin(tm)*LD[1]+ny*Math.cos(tm)*LD[2])/LN),sp=Math.pow(dif,18)*70,cc=cols[i],fct=.42+.62*dif;
+        const dif=Math.max(0,(nx*Math.cos(tm)*LD[0]+Math.sin(tm)*LD[1]+ny*Math.cos(tm)*LD[2])/LN),sp=Math.pow(dif,18)*70,cc=heatCol(o.c,cols[i]),fct=.42+.62*dif;
         fs.push({Q,d:(Q[0][2]+Q[1][2]+Q[2][2]+Q[3][2])/4,c:'rgb('+cc.map(v=>Math.min(255,Math.round(v*fct+sp))).join(',')+')'})}}
     [0,pts.length-1].forEach(i=>{const p=pts[i];if(p[1]<.5)return;const a=w(p[0],0),Q=[];for(let f=0;f<F;f++)Q.push(pt(p,a,f/F*6.2832));
       fs.push({Q,d:P(a[0],a[1],zc)[2]-.01,c:shade(cols[i],.5)})});
-    fs.sort((u,v)=>v.d-u.d).forEach(f=>{poly(f.Q,f.c);g.strokeStyle=f.c;g.lineWidth=.6;g.stroke()})};
+    fs.sort((u,v)=>v.d-u.d).forEach(f=>{poly(f.Q,f.c);g.strokeStyle=f.c;g.lineWidth=.6;g.stroke()});smoke3(o)};
   const drawV=o=>{const{pts,cc}=o,F=hq?16:10,fs=[];
     const pt=(pp,t)=>P(o.cx+pp[1]*Math.cos(t),o.cy+pp[1]*Math.sin(t),lift+pp[0]);
     for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1];
@@ -7066,6 +7090,7 @@ function render(c,hq){
     }
   };
   /* fils : cavaliers en arc entre les broches reliées */
+  const tbC=(h,f)=>{let s=String(h).replace('#','');if(s.length===3)s=s.split('').map(x=>x+x).join('');const n=parseInt(s,16)||0;return'rgb('+[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(f>=0?v+(255-v)*f:v*(1+f))).join(',')+')'};
   let FI=null;try{if(SIMON&&FL.mode!=='off')FI=flowI2()}catch(e){}
   const tm=performance.now()/1000;
   let flowAll=[];try{if(SIMON)flowAll=flowI2()}catch(e){}
@@ -7078,7 +7103,11 @@ function render(c,hq){
       items.push({k:'w',wi,wc,v,pts,I:FI?FI[wi]:0,L,d:P((A[0]+B[0])/2,(A[1]+B[1])/2,hm/2)[2],dm:Dist/P((A[0]+B[0])/2,(A[1]+B[1])/2,hm/2)[2]})})}catch(e){}
   items.sort((u,v)=>v.d-u.d).forEach(o=>{
     if(o.k==='w'){const ma=SIMON?Math.abs((flowAll[o.wi]||0)*1000):0,wd=Math.max(2.4,3.4*k*o.dm)*(SIMON?.8+Math.min(1.2,Math.log10(1+ma)/1.8):1);g.lineCap='round';g.lineJoin='round';
-      [[o.wc[0],wd+2.4],[o.wc[1],wd]].forEach(([col,lw])=>{g.beginPath();o.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle=col;g.lineWidth=lw;g.stroke()});
+      /* fil en tube : ombre portée, bords sombres, corps, reflets, embouts métalliques */
+      const tw=wd*1.35,pl=()=>{g.beginPath();o.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))};
+      g.save();g.translate(tw*.55,tw*.8);pl();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=tw;g.stroke();g.restore();
+      [[tbC(o.wc[0],0),tw+2,0,0],[tbC(o.wc[1],-.38),tw,0,0],[tbC(o.wc[1],0),tw*.78,0,0],[tbC(o.wc[1],.32),tw*.48,-tw*.1,-tw*.12],['rgba(255,255,255,.8)',Math.max(1,tw*.15),-tw*.2,-tw*.24]].forEach(([col,lw,dx,dy])=>{g.save();g.translate(dx,dy);pl();g.strokeStyle=col;g.lineWidth=lw;g.stroke();g.restore()});
+      [o.pts[0],o.pts[o.pts.length-1]].forEach(q=>{g.beginPath();g.arc(q[0],q[1],tw*.62,0,6.2832);g.fillStyle='#d9dfe5';g.fill();g.strokeStyle='#4a525b';g.lineWidth=1;g.stroke();g.beginPath();g.arc(q[0]-tw*.12,q[1]-tw*.14,tw*.2,0,6.2832);g.fillStyle='rgba(255,255,255,.9)';g.fill()});
       const ia=Math.abs(o.I||0);
       if(ia>5e-5){const sp=10+50*Math.min(1,Math.log10(1+ia*1000)/2),sg=o.I>0?1:-1,L=Math.max(o.L,1),np=o.pts.length-1;
         const dots=(spc,dir,col,rad)=>{const n=Math.max(2,Math.round(L/spc));for(let i=0;i<n;i++){let t=(i/n+dir*sp*tm/L)%1;if(t<0)t+=1;const x=t*np,j=Math.min(np-1,Math.floor(x)),f=x-j,p0=o.pts[j],p1=o.pts[j+1];
@@ -7120,7 +7149,7 @@ function render(c,hq){
     if(sel3){try{let x,y,L;
       const f=(v,un)=>Math.abs(v)<1&&v!==0?(v*1000).toFixed(1)+' m'+un:v.toFixed(2)+' '+un;
       if(sel3.c){const h=hc.find(h=>h.c===sel3.c);if(h){const p=h.c;x=h.x;y=h.y-12*u;
-        L=[p.n||NOM[p.t]||p.t];if(p.t==='res')L.push('Valeur : '+fmtR(rEff(p)));if(p.t==='bat')L.push('Valeur : '+(p.E===undefined?9:p.E)+' V');
+        L=[p.n||NOM[p.t]||p.t];if(p.t==='res'){L.push('Valeur : '+fmtR(rEff(p)));const bn=r3bn(p);if(bn)L.push('Anneaux : '+bn)}if(p.t==='bat')L.push('Valeur : '+(p.E===undefined?9:p.E)+' V');
         if(!SIMON)L.push('Lance la simulation');
         else if(NPn(p)===2&&!p.f)L.push('Tension : '+f(Math.abs(p.V||0),'V'),'Courant : '+f(Math.abs(p.I||0),'A'));
         else for(let i=0;i<NPn(p)&&i<8;i++){const v=VOLT[key(p,i)];if(v!==undefined)L.push('Broche '+(i+1)+' : '+f(v,'V'))}}}
@@ -7159,12 +7188,12 @@ function open(){
   img.onerror=()=>{URL.revokeObjectURL(url);say2('Vue 3D impossible dans ce navigateur.')};
   img.src=url;
 }
-let lp3=0;const startLoop=()=>{if(lp3)return;lp3=1;const f=()=>{if(m.hidden){lp3=0;return}let on=false;try{on=SIMON&&FL.mode!=='off'}catch(e){}if(on)draw(false);setTimeout(f,on?50:500)};f()};
+let lp3=0;const startLoop=()=>{if(lp3)return;lp3=1;const f=()=>{if(m.hidden){lp3=0;return}let on=false;try{on=(SIMON&&FL.mode!=='off')||comps.some(c=>c.t==='res'&&((c.th||0)>.5||c.burn))}catch(e){}if(on)draw(false);setTimeout(f,on?50:500)};f()};
 $$('v3dv').onclick=record;
 $$('be3d').onclick=()=>{sel3=null;open();startLoop()};
-$$('v3dx').onclick=()=>{m.hidden=true};
-m.addEventListener('click',e=>{if(e.target===m)m.hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)m.hidden=true});
+$$('v3dx').onclick=()=>{m.hidden=true;if(gy)gyOff()};
+m.addEventListener('click',e=>{if(e.target===m){m.hidden=true;if(gy)gyOff()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){m.hidden=true;if(gy)gyOff()}});
 $$('v3dr').onclick=()=>{st.yaw=-.5;st.pit=.95;st.zoom=1;$$('v3dz').value=100;draw(true)};
 $$('v3dz').oninput=()=>{st.zoom=+$$('v3dz').value/100;draw(false)};
 $$('v3dz').onchange=()=>draw(true);
@@ -7179,6 +7208,18 @@ cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=pt
 const up=e=>{ptr.delete(e.pointerId);cv.style.cursor='grab';const t=e.type==='pointerup'&&tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<8;tap=null;if(t)pick(e);else if(!ptr.size)draw(true)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(.6,Math.min(2.2,st.zoom*(e.deltaY<0?1.08:.93)));$$('v3dz').value=Math.round(st.zoom*100);sched()},{passive:false});
+/* gyroscope : en inclinant / tournant le téléphone, la caméra orbite autour du montage */
+let gy=null;
+function gyOff(){if(gy){window.removeEventListener('deviceorientation',gy.fn);gy=null}const b=$$('v3dg');b.setAttribute('aria-pressed','false');b.textContent='🧭 Gyroscope : tourner le téléphone';draw(true)}
+function gyOn(){
+  const go=()=>{const fn=e=>{if(e.beta==null&&e.alpha==null)return;if(!gy.o)gy.o={a:e.alpha||0,b:e.beta||0,y:st.yaw,p:st.pit};
+    let da=(e.alpha||0)-gy.o.a;da=((da+540)%360)-180;st.yaw=gy.o.y-da*Math.PI/180;st.pit=Math.max(-1.5708,Math.min(1.5708,gy.o.p+((e.beta||0)-gy.o.b)*Math.PI/180));sched()};
+    gy={fn,o:null};window.addEventListener('deviceorientation',fn);const b=$$('v3dg');b.setAttribute('aria-pressed','true');b.textContent='🧭 Gyroscope actif : toucher pour arrêter';
+    setTimeout(()=>{if(gy&&!gy.o)say2('Aucun capteur de mouvement détecté sur cet appareil.')},1500)};
+  const D0=window.DeviceOrientationEvent;
+  if(!D0){say2('Gyroscope non disponible dans ce navigateur.');return}
+  if(typeof D0.requestPermission==='function')D0.requestPermission().then(r=>r==='granted'?go():say2('Autorisation du gyroscope refusée.')).catch(()=>say2('Gyroscope indisponible.'));else go()}
+$$('v3dg').onclick=()=>gy?gyOff():gyOn();
 function big(){const c=document.createElement('canvas');c.width=1400;c.height=1050;render(c,true);return c}
 $$('v3dn').onclick=()=>{if(!IMG)return;big().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='montage-3d-tournable-'+stamp()+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say2('Image 3D enregistrée.')},'image/png')};
 $$('v3df').onclick=()=>{if(!IMG)return;
@@ -11195,6 +11236,280 @@ window.bzDemo=function(){
   GOAL='Observe : une LED branchée directement sur la pile, sans résistance.';upd();simT();
   g('b').scrollIntoView({behavior:'smooth',block:'center'});
 };
+})();
+</script>
+<script id="r3djs">
+/* ===== Résistance en 3D : bagues de couleur en relief, rotation au doigt, bagues cliquables ===== */
+(function(){
+"use strict";
+const BODY=[214,176,120],STEEL=[176,182,190],BW=.075,D=5.6,S=150;
+const xsFor=n=>n===5?[-.62,-.46,-.3,-.14,.56]:[-.58,-.4,-.22,.54];
+const prof=x=>{const a=Math.abs(x);if(a<=.74)return .34;if(a<=.9)return .34+.12*Math.sin((a-.74)/.16*Math.PI/2);const t=(a-.9)/.1;return .46*Math.sqrt(Math.max(0,1-.9*t*t))};
+const rgb=h=>{h=String(h).replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
+const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+const LD=nrm([-.4,.7,.6]),HD=nrm([LD[0],LD[1],LD[2]+1]);
+const pip=(x,y,p)=>{let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])o=!o}return o};
+
+function build(bands){
+  const bx=xsFor(bands.length),cuts=new Set(),N=26,Q=[];
+  for(let i=0;i<=44;i++)cuts.add(+(-1+i*2/44).toFixed(4));
+  bx.forEach(x=>{cuts.add(+(x-BW).toFixed(4));cuts.add(+(x+BW).toFixed(4))});
+  const xs=[...cuts].sort((a,b)=>a-b);
+  const P=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
+  for(let i=0;i<xs.length-1;i++){
+    const x0=xs[i],x1=xs[i+1],xm=(x0+x1)/2;let band=-1;
+    bx.forEach((x,k)=>{if(Math.abs(xm-x)<BW)band=k});
+    const col=band>=0?rgb(bands[band].c):BODY;
+    for(let j=0;j<N;j++){const a0=j/N*2*Math.PI,a1=(j+1)/N*2*Math.PI,am=(a0+a1)/2;
+      Q.push({v:[P(x0,prof(x0),a0),P(x1,prof(x1),a0),P(x1,prof(x1),a1),P(x0,prof(x0),a1)],n:[0,Math.cos(am),Math.sin(am)],col,band,sp:.5})}
+  }
+  [-1,1].forEach(sd=>{
+    const rc=prof(1),v=[];for(let j=0;j<N;j++)v.push(P(sd,rc,j/N*2*Math.PI));
+    Q.push({v,n:[sd,0,0],col:mix(BODY,[0,0,0],.15),band:-1,sp:.2});
+    const xa=sd>0?1:-1.92,xb=sd>0?1.92:-1;
+    for(let j=0;j<10;j++){const a0=j/10*2*Math.PI,a1=(j+1)/10*2*Math.PI,am=(a0+a1)/2;
+      Q.push({v:[P(xa,.05,a0),P(xb,.05,a0),P(xb,.05,a1),P(xa,.05,a1)],n:[0,Math.cos(am),Math.sin(am)],col:STEEL,band:-1,sp:1})}
+  });
+  return Q;
+}
+
+function make(host){
+  host.innerHTML='<canvas width="720" height="330" role="img" aria-label="Résistance en 3D : fais-la tourner avec le doigt ou la souris" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);touch-action:pan-y;cursor:grab"></canvas>'
+   +'<div class="m" style="margin:6px 0">Fais glisser pour tourner, touche une bague pour la lire.</div>'
+   +'<div style="font-weight:700;margin:4px 0" data-t></div><div data-l></div>'
+   +'<div class="acts"><button type="button" data-a="persp">Vue en perspective</button><button type="button" data-a="face">Vue de face</button><button type="button" data-a="spin">⟳ Rotation</button></div>';
+  const cv=host.querySelector('canvas'),g=cv.getContext('2d'),W=cv.width,H=cv.height,tEl=host.querySelector('[data-t]'),lEl=host.querySelector('[data-l]'),sBtn=host.querySelector('[data-a=spin]');
+  const st={yaw:-1.3,pitch:.3,ty:-.55,tp:.3,spin:false,sel:-1,Q:[],bands:[],drawn:[],drag:null};
+  let raf=0;
+  function draw(){
+    g.clearRect(0,0,W,H);
+    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eaeff5');bg.addColorStop(1,'#aab8c8');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    g.save();g.translate(W/2,H*.84);g.scale(1,.16);const sh=g.createRadialGradient(0,0,4,0,0,W*.34);sh.addColorStop(0,'rgba(0,0,0,.30)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(-W,-W,2*W,2*W);g.restore();
+    const cy=Math.cos(st.yaw),sy=Math.sin(st.yaw),cp=Math.cos(st.pitch),sp=Math.sin(st.pitch);
+    const T=p=>{const X=p[0]*cy+p[2]*sy,Z0=-p[0]*sy+p[2]*cy;return[X,p[1]*cp-Z0*sp,p[1]*sp+Z0*cp]};
+    const items=[];
+    st.Q.forEach(q=>{const n=T(q.n);if(n[2]<=0.02)return;const pv=q.v.map(T);items.push({q,n,pv,z:pv.reduce((a,p)=>a+p[2],0)/pv.length})});
+    items.sort((a,b)=>a.z-b.z);
+    st.drawn=[];
+    items.forEach(it=>{
+      const q=it.q,n=it.n;let col=q.col;
+      if(st.sel>=0&&q.band>=0&&q.band!==st.sel)col=mix(col,BODY,.6);
+      const df=Math.max(0,n[0]*LD[0]+n[1]*LD[1]+n[2]*LD[2]),spc=Math.pow(Math.max(0,n[0]*HD[0]+n[1]*HD[1]+n[2]*HD[2]),q.sp>.9?18:26)*q.sp;
+      const k=.34+.8*df,c=col.map(v=>Math.max(0,Math.min(255,Math.round(v*k+255*spc*.55)))),css='rgb('+c.join(',')+')';
+      const pts=it.pv.map(p=>{const s=D/(D-p[2]);return[W/2+p[0]*s*S,H*.5-p[1]*s*S]});
+      g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=css;g.fill();g.strokeStyle=css;g.lineWidth=.8;g.stroke();
+      st.drawn.push({pts,band:q.band});
+    });
+  }
+  function tick(){
+    raf=0;
+    if(!cv.isConnected||!cv.getClientRects().length){st.spin=false;sBtn.textContent='⟳ Rotation';return}
+    let go=false;
+    if(st.spin){st.yaw+=.014;st.ty=st.yaw;go=true}
+    else{const dy=st.ty-st.yaw,dp=st.tp-st.pitch;if(Math.abs(dy)>.002||Math.abs(dp)>.002){st.yaw+=dy*.18;st.pitch+=dp*.18;go=true}}
+    draw();if(go)kick();
+  }
+  function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+  const wrap=()=>{st.yaw=((st.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI};
+  function mark(){lEl.querySelectorAll('button').forEach(b=>{b.style.outline=+b.dataset.b===st.sel?'2px solid var(--acc,#2a6)':''})}
+  function pick(i){st.sel=i===st.sel?-1:i;mark();kick();draw()}
+  cv.addEventListener('pointerdown',e=>{st.drag={lx:e.clientX,ly:e.clientY,m:0};st.spin=false;sBtn.textContent='⟳ Rotation';try{cv.setPointerCapture(e.pointerId)}catch(x){}cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',e=>{const d=st.drag;if(!d)return;const dx=e.clientX-d.lx,dy=e.clientY-d.ly;d.lx=e.clientX;d.ly=e.clientY;d.m+=Math.abs(dx)+Math.abs(dy);
+    st.yaw+=dx*.012;if(e.pointerType==='mouse')st.pitch=Math.max(-1.2,Math.min(1.2,st.pitch+dy*.01));st.ty=st.yaw;st.tp=st.pitch;draw()});
+  cv.addEventListener('pointerup',e=>{const d=st.drag;st.drag=null;cv.style.cursor='grab';if(!d||d.m>6)return;
+    const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+    for(let k=st.drawn.length-1;k>=0;k--){if(pip(x,y,st.drawn[k].pts)){pick(st.drawn[k].band>=0?st.drawn[k].band:-2);return}}pick(-2)});
+  cv.addEventListener('pointercancel',()=>{st.drag=null;cv.style.cursor='grab'});
+  host.querySelector('[data-a=persp]').onclick=()=>{st.spin=false;sBtn.textContent='⟳ Rotation';wrap();st.ty=-.55;st.tp=.3;kick()};
+  host.querySelector('[data-a=face]').onclick=()=>{st.spin=false;sBtn.textContent='⟳ Rotation';wrap();st.ty=0;st.tp=.05;kick()};
+  sBtn.onclick=()=>{st.spin=!st.spin;sBtn.textContent=st.spin?'⏸ Arrêter':'⟳ Rotation';st.ty=st.yaw;kick()};
+  return{set(bands,title){
+    st.bands=bands;st.Q=build(bands);st.sel=-1;tEl.textContent=title||'';
+    lEl.innerHTML=bands.map((b,i)=>'<button type="button" data-b="'+i+'" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:3px 0"><span style="flex:0 0 18px;height:18px;border-radius:4px;background:'+b.c+';border:1px solid #222"></span><span><b>'+b.t+'</b> : '+b.d+'</span></button>').join('');
+    lEl.querySelectorAll('button').forEach(b=>{b.onclick=()=>pick(+b.dataset.b)});
+    draw();kick();
+  }};
+}
+
+function list(ds,m,t){
+  const N=window.clrN||(x=>String(x).replace('.',',')),o=[];
+  ds.forEach((c,i)=>o.push({c:c[1],t:(i+1)+(i?'e':'re')+' bague (chiffre)',d:c[0]+' = '+c[2]}));
+  o.push({c:m[1],t:(ds.length+1)+'e bague (multiplicateur)',d:m[0]+' = ×'+N(Math.pow(10,m[2]))});
+  o.push({c:t[1],t:(ds.length+2)+'e bague (tolérance)',d:t[0]+' = ± '+N(t[2])+' %'});
+  return o;
+}
+window.r3dBandList=list;
+window.r3dBands=function(R,tol){
+  if(!(R>0))return null;
+  let e=Math.floor(Math.log10(R)),d=Math.round(R/Math.pow(10,e-1));if(d>=100){d=10;e++}
+  const mu=e-1;if(mu<-2||mu>9)return null;
+  const m=CLM.find(q=>q[2]===mu),t=CLT.find(q=>q[2]===tol)||CLT[6];
+  return list([CLR[Math.floor(d/10)],CLR[d%10]],m,t);
+};
+window.r3dMount=function(id,bands,title){
+  const h=document.getElementById(id);if(!h)return;
+  if(!h._r3d)h._r3d=make(h);
+  h._r3d.set(bands,title);
+};
+window.r3dOpenSel=function(){
+  const c=comps.find(x=>x.id===sel);if(!c||c.t!=='res')return;
+  const b=r3dBands(c.R,5);
+  const old=document.getElementById('r3dm');if(old)old.remove();
+  const m=document.createElement('div');m.id='r3dm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box';
+  m.innerHTML='<div style="background:var(--panel,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:14px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:12px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>Résistance en 3D</b><button type="button" id="r3dx" aria-label="Fermer">✕ Fermer</button></div><div id="r3dh"></div></div>';
+  document.body.appendChild(m);
+  const close=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',kd);
+  m.addEventListener('click',e=>{if(e.target===m)close()});
+  document.getElementById('r3dx').onclick=close;
+  if(!b){document.getElementById('r3dh').innerHTML='<div class="ko">Valeur hors de la plage du code des couleurs.</div>';return}
+  let v;try{v=fmtR(c.R)}catch(x){v=c.R+' Ω'}
+  r3dMount('r3dh',b,v+' ± 5 %');
+};
+})();
+
+</script>
+<style id="labxcss">
+#lbf{position:fixed;right:10px;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:0;border-radius:24px;background:#00277e;color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#lbm{position:fixed;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;flex-direction:column;gap:6px}
+#lbm button{text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.locked #lbf,.locked #lbm{display:none!important}
+.lbo{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+.lbo>div{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;max-height:100%;overflow:auto;padding:12px;box-sizing:border-box}
+.lbo svg,.lbo canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:var(--board);touch-action:none;user-select:none;-webkit-user-select:none}
+.lbo .l button{display:block;width:100%;text-align:left;margin:4px 0}
+#lbt{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:902;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#lbt .acts{margin-top:6px}
+</style>
+<script id="labxjs">
+(function(){"use strict";
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function modal(title,html){const o=document.createElement('div');o.className='lbo';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>'+esc(title)+'</b><button type="button" data-x>✕</button></div><div data-b>'+html+'</div></div>';
+ document.body.appendChild(o);const close=()=>{o.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};
+ document.addEventListener('keydown',kd);o.addEventListener('click',e=>{if(e.target===o)close()});o.querySelector('[data-x]').onclick=close;return{o,b:o.querySelector('[data-b]'),close}}
+
+/* ===== 1. Vue éclatée au toucher ===== */
+function slab(cx,y,l,on){const w=l.w,h=l.h,t=l.th||8,sk=20,x=cx-w/2,c=l.c,P=(u,v)=>[x+sk*(1-v/h)+u,y+v];
+ const front=`${x},${y+h} ${x+w},${y+h} ${x+w},${y+h+t} ${x},${y+h+t}`,side=`${x+w},${y+h} ${x+w+sk},${y} ${x+w+sk},${y+t} ${x+w},${y+h+t}`;
+ return `<polygon points="${front}" fill="${c}"/><polygon points="${front}" fill="#000" opacity=".35"/><polygon points="${side}" fill="${c}"/><polygon points="${side}" fill="#000" opacity=".5"/>`
+ +`<polygon points="${x+sk},${y} ${x+w+sk},${y} ${x+w},${y+h} ${x},${y+h}" fill="${c}" stroke="${on?'#ffd23f':'#0008'}" stroke-width="${on?3:1}"/>`+(l.e?l.e(P,w,h):'')}
+const pins=(P,w,h)=>[0,1,2,3].map(i=>{const v=h*(i+.5)/4,a=P(-16,v),b=P(0,v),c=P(w,v),d=P(w+16,v);return `<path d="M${a}L${b}M${c}L${d}" stroke="#8a9099" stroke-width="6"/>`}).join('');
+const wiresG=(P,w,h)=>[0,1,2,3].map(i=>{const v=h*(i+.5)/4,m=P(w/2,h/2),a=P(-6,v),b=P(w+6,v);return `<path d="M${m}L${a}M${m}L${b}" stroke="#ffd23f" stroke-width="1.6" fill="none"/>`}).join('');
+const txt=(s,u,v,sz)=>(P)=>`<text x="${P(u,v)[0]}" y="${P(u,v)[1]}" fill="#fff" font-size="${sz}" font-weight="700" font-family="sans-serif">${s}</text>`;
+const XV={
+ ne:{n:'NE555 (boîtier DIP-8)',L:[
+  {n:'Broches (cadre de connexion)',d:'Huit pattes en cuivre étamé : 1 masse, 2 déclenchement, 3 sortie, 4 remise à zéro, 5 commande, 6 seuil, 7 décharge, 8 alimentation.',c:'#c0c6ce',w:130,h:44,th:5,e:pins},
+  {n:'Puce en silicium',d:'Environ 25 transistors : deux comparateurs, une bascule SR, l’étage de sortie et le transistor de décharge (broche 7). Trois résistances de 5 kΩ en série donnent son nom au 555.',c:'#4b5d73',w:70,h:30,th:4},
+  {n:'Fils de liaison',d:'Des fils d’or plus fins qu’un cheveu relient la puce aux pattes.',c:'rgba(255,210,63,.15)',w:130,h:44,th:2,e:wiresG},
+  {n:'Boîtier plastique',d:'Résine époxy noire qui protège la puce. L’encoche, ou le point, repère la broche 1.',c:'#2b2b2b',w:130,h:44,th:12,e:(P,w,h)=>`<circle cx="${P(10,h/2)[0]}" cy="${P(10,h/2)[1]}" r="4" fill="#555"/>`+txt('NE555',38,h/2+5,14)(P)}]},
+ cp:{n:'Condensateur électrolytique',L:[
+  {n:'Pattes (bornes)',d:'La patte + est la plus longue ; la patte − est du côté de la bande.',c:'#c0c6ce',w:44,h:26,th:5},
+  {n:'Rondelle de fermeture',d:'Joint en caoutchouc qui ferme le bas du boîtier et laisse passer les bornes.',c:'#2a2a2a',w:110,h:44,th:8},
+  {n:'Rouleau d’armatures',d:'Deux feuilles d’aluminium séparées par un papier imbibé d’électrolyte, enroulées ensemble : grande surface, grande capacité.',c:'#d9c9a0',w:104,h:40,th:14},
+  {n:'Boîtier aluminium',d:'Enveloppe en aluminium. La bande marque la borne −. Le dessus a une fente qui s’ouvre si la pression monte (montage à l’envers).',c:'#1d4ed8',w:110,h:44,th:14,e:txt('− − −',30,26,16)}]},
+ tr:{n:'Transistor TO-92 (BC547)',L:[
+  {n:'Pattes E, B, C',d:'Trois pattes. Sur un BC547, face plate vers toi et pattes en bas : C, B, E de gauche à droite.',c:'#c0c6ce',w:56,h:26,th:5},
+  {n:'Puce en silicium',d:'Trois zones dopées N-P-N. Un petit courant de base commande un courant de collecteur beaucoup plus grand.',c:'#5a6b80',w:34,h:22,th:4},
+  {n:'Fils de liaison',d:'Des fils d’or relient la puce aux trois pattes.',c:'rgba(255,210,63,.15)',w:56,h:26,th:2,e:(P,w,h)=>[0,1,2].map(i=>{const a=P(w/2,h/2),b=P(8+i*(w-16)/2,h);return `<path d="M${a}L${b}" stroke="#ffd23f" stroke-width="1.6"/>`}).join('')},
+  {n:'Boîtier époxy',d:'Demi-cylindre noir à face plate, où est marqué BC547.',c:'#1c1c1c',w:76,h:46,th:14,e:txt('BC547',18,h=>0,13)}]}};
+XV.tr.L[3].e=(P,w,h)=>txt('BC547',20,28,13)(P);
+function kindOf(c){const s=[c.t,c.ti,c.n,c.f].join(' ');if(/555/.test(s))return'ne';if(c.t==='cap'||c.t==='cer'||/condensateur/i.test(s))return'cp';if(/npn|pnp|transistor|bc5|2n2/i.test(s))return'tr';return''}
+function openEx(k){const M=XV[k];if(!M)return;let kk=.7,si=-1;const m=modal('🔍 Vue éclatée : '+M.n,'<svg viewBox="0 0 260 330" role="img" aria-label="Vue éclatée"></svg><p class="m" style="margin:6px 0">Glisse vers le haut pour éclater, vers le bas pour assembler. Touche une couche pour la lire.</p><input type="range" min="0" max="100" aria-label="Éclatement"><div data-d style="font-weight:600;margin:6px 0">Touche une couche.</div><div class="acts"><button type="button" data-a="e">Éclater</button><button type="button" data-a="a">Assembler</button></div>');
+ const sv=m.b.querySelector('svg'),sl=m.b.querySelector('input'),dd=m.b.querySelector('[data-d]');
+ function render(){const g=16+kk*56;let s='';M.L.forEach((l,i)=>{const y=250-i*g;if(i&&kk>.25){const pm=M.L[i-1];s+=`<path d="M125 ${y+l.h/2+l.th} V${y+g+pm.h/2}" stroke="#ffffff88" stroke-dasharray="4 4"/>`}
+  s+=`<g data-i="${i}" style="cursor:pointer">${slab(125,y,l,si===i)}</g>`});sv.innerHTML=s;sl.value=Math.round(kk*100)}
+ let d=null;sv.addEventListener('pointerdown',e=>{d={y:e.clientY,k:kk,mv:0};try{sv.setPointerCapture(e.pointerId)}catch(x){}});
+ sv.addEventListener('pointermove',e=>{if(!d)return;const dy=d.y-e.clientY;d.mv=Math.max(d.mv,Math.abs(dy));kk=Math.max(0,Math.min(1,d.k+dy/200));render()});
+ sv.addEventListener('pointerup',e=>{const was=d;d=null;if(!was||was.mv>6)return;const g=document.elementFromPoint(e.clientX,e.clientY),n=g&&g.closest&&g.closest('[data-i]');if(n){si=+n.dataset.i;dd.innerHTML='<b>'+esc(M.L[si].n)+'</b><br><span style="font-weight:400">'+esc(M.L[si].d)+'</span>';render()}});
+ sv.addEventListener('pointercancel',()=>{d=null});
+ sl.oninput=()=>{kk=sl.value/100;render()};
+ m.b.querySelector('[data-a=e]').onclick=()=>{kk=1;render()};m.b.querySelector('[data-a=a]').onclick=()=>{kk=0;render()};render()}
+
+/* ===== 2. Sondes 3D (multimètre, oscilloscope) ===== */
+const ST=[190,196,204],RED=[210,30,30],BLK=[35,35,40];
+const mp=(c,oy,b)=>[{n:'Fiche banane 4 mm',d:'Elle se branche dans la borne '+b+' du multimètre.',c:ST,pts:[[-1.95,.05],[-1.55,.05]],oy},
+ {n:'Gaine de la fiche',d:'Manchon isolant : ne touche jamais le métal d’une fiche sous tension.',c:c,pts:[[-1.55,.09],[-1,.09]],oy},
+ {n:'Câble souple',d:'Cuivre multibrin sous gaine de silicone : il résiste aux torsions.',c:c.map(v=>v*.7),pts:[[-1,.03],[-.45,.03]],oy},
+ {n:'Poignée isolée',d:'Tiens la sonde ici, jamais près de la pointe.',c:c,pts:[[-.45,.1],[.5,.12],[.85,.1],[1,.05]],oy},
+ {n:'Pointe métallique',d:'Elle touche le point à mesurer : pose-la sans relier deux pistes voisines.',c:ST,pts:[[1,.035],[1.7,.03],[1.95,.004]],oy}];
+const P3={mm:{n:'Sondes du multimètre',O:[...mp(RED,.32,'VΩ (ou 10 A pour un fort courant)'),...mp(BLK,-.32,'COM')]},
+ os:{n:'Sonde d’oscilloscope',O:[{n:'Connecteur BNC',d:'Il se verrouille d’un quart de tour sur l’entrée de l’oscilloscope.',c:ST,pts:[[-1.95,.14],[-1.5,.14]]},
+ {n:'Câble coaxial',d:'Un fil central entouré d’un blindage : il limite les parasites.',c:[55,55,60],pts:[[-1.5,.035],[-.5,.035]]},
+ {n:'Corps et commutateur ×1 / ×10',d:'En ×10, la sonde divise le signal par 10 et charge moins le circuit. Règle le même rapport sur l’oscilloscope.',c:[70,85,110],pts:[[-.5,.1],[-.4,.16],[.5,.16],[.8,.1],[1,.06]]},
+ {n:'Pointe et crochet',d:'Le crochet s’accroche au point à mesurer et laisse les mains libres.',c:ST,pts:[[1,.03],[1.7,.025],[1.95,.005]]},
+ {n:'Fil de masse',d:'À relier à la masse du montage : sans lui, la mesure est fausse.',c:BLK,pts:[[-.2,.02],[1,.02]],oz:-.5},
+ {n:'Pince crocodile',d:'Elle pince la masse du montage (pile −, GND).',c:[60,60,65],pts:[[1,.09],[1.5,.07],[1.5,.01]],oz:-.5}]}};
+const pip=(x,y,p)=>{let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])o=!o}return o};
+function openProbes(k0){let key=k0||'mm',yaw=-.6,pitch=.3,sel=-1,spin=false,raf=0,drawn=[];
+ const m=modal('🔌 Sondes en 3D','<canvas width="720" height="360" role="img" aria-label="Sondes en 3D"></canvas><p class="m" style="margin:6px 0">Glisse pour tourner. Touche une partie pour la lire.</p><div data-d style="font-weight:600;margin:6px 0">Touche une partie.</div><div class="acts"><button type="button" data-k="mm">Multimètre</button><button type="button" data-k="os">Oscilloscope</button><button type="button" data-a="s">⟳ Rotation</button></div>');
+ const cv=m.b.querySelector('canvas'),g=cv.getContext('2d'),W=720,H=360,dd=m.b.querySelector('[data-d]'),LD=[-.4,.7,.6];
+ function draw(){g.fillStyle='#e6ecf4';g.fillRect(0,0,W,H);const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),N=16,it=[];
+  const T=p=>{const X=p[0]*cy+p[2]*sy,Z=-p[0]*sy+p[2]*cp*0+p[2]*cy;return[X,p[1]*cp-Z*sp,p[1]*sp+Z*cp]};
+  P3[key].O.forEach((o,oi)=>{const oy=o.oy||0,oz=o.oz||0,V=(x,r,a)=>[x,oy+r*Math.cos(a),oz+r*Math.sin(a)];
+   for(let i=0;i<o.pts.length-1;i++)for(let j=0;j<N;j++){const a0=j/N*6.2832,a1=(j+1)/N*6.2832,am=(a0+a1)/2,p=o.pts[i],q=o.pts[i+1],n=T([0,Math.cos(am),Math.sin(am)]);if(n[2]<=.02)continue;
+    const v=[V(p[0],p[1],a0),V(q[0],q[1],a0),V(q[0],q[1],a1),V(p[0],p[1],a1)].map(T);it.push({oi,n,v,z:v.reduce((s,t)=>s+t[2],0)/4,c:o.c})}});
+  it.sort((a,b)=>a.z-b.z);drawn=[];
+  it.forEach(q=>{const df=Math.max(0,q.n[0]*LD[0]+q.n[1]*LD[1]+q.n[2]*LD[2]),k=.35+.75*df;let c=q.c.map(v=>Math.min(255,v*k+(q.oi===sel?70:0)));const css='rgb('+c.map(Math.round)+')',pts=q.v.map(t=>{const s=6/(6-t[2]);return[W/2+t[0]*s*135,H/2-t[1]*s*135]});
+   g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=css;g.fill();g.strokeStyle=css;g.lineWidth=.8;g.stroke();drawn.push({pts,oi:q.oi})})}
+ const tick=()=>{raf=0;if(!cv.isConnected){return}if(spin){yaw+=.015;draw();raf=requestAnimationFrame(tick)}};
+ let d=null;cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,mv:0};spin=false;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;d.mv+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.012;pitch=Math.max(-1.2,Math.min(1.2,pitch+dy*.01));draw()});
+ cv.addEventListener('pointerup',e=>{const w=d;d=null;if(!w||w.mv>6)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  for(let i=drawn.length-1;i>=0;i--)if(pip(x,y,drawn[i].pts)){sel=drawn[i].oi;const o=P3[key].O[sel];dd.innerHTML='<b>'+esc(o.n)+'</b><br><span style="font-weight:400">'+esc(o.d)+'</span>';draw();return}sel=-1;draw()});
+ m.b.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{key=b.dataset.k;sel=-1;dd.textContent=P3[key].n;draw()});
+ m.b.querySelector('[data-a=s]').onclick=()=>{spin=!spin;if(spin&&!raf)raf=requestAnimationFrame(tick)};draw()}
+
+/* ===== 3. Visite guidée et montage fantôme : montage cible tiré de chaque exercice ===== */
+const EXS=[['Allumer une LED','ex'],['Filtre RC','exRC'],['Compteur 0 à 9 (NE555, CD4026)','exAF7'],['Température (Arduino)','exTemp'],['Vitesse (Arduino)','exVit'],['Position (Arduino)','exPos'],['Éclairage automatique','exEcl'],['Alarme de recul','exDist'],['Niveau d’eau','exEau'],['Détecteur de gaz','exGaz'],['Portail automatique','exPort'],['Compteur de personnes','exCpt']];
+let G=null;
+function capture(fn){const S={comps,wires,uid,sel,selW,pend,GOAL,mm,ma,mb,SIMON};let T=null;
+ try{window[fn]();T={comps:comps.map(c=>Object.assign({},c)),wires:wires.map(w=>w.slice()),goal:GOAL}}catch(e){T=null}
+ comps=S.comps;wires=S.wires;uid=S.uid;sel=S.sel;selW=S.selW;pend=S.pend;GOAL=S.GOAL;mm=S.mm;ma=S.ma;mb=S.mb;SIMON=S.SIMON;return T}
+const sg=c=>c.t+'|'+(c.ti||c.n||''),lab=c=>c.n||NAMES[c.t]||c.ti||c.t;
+const pn=(c,i)=>(c.pn&&c.pn[i])?c.pn[i]:'n°'+(i+1);
+function matchG(){const used=new Set(),map={};G.comps.forEach(t=>{let b=null,bd=1e9;comps.forEach(u=>{if(used.has(u.id)||sg(u)!==sg(t))return;const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<bd){bd=d;b=u}});if(b&&bd<70){used.add(b.id);map[t.id]=b}});return map}
+function netsG(){const p={},f=a=>p[a]===undefined?a:(p[a]=f(p[a]));wires.forEach(w=>{const a=f(w[0]),b=f(w[1]);if(a!==b)p[a]=b});return f}
+const ends=w=>w.map(k=>{const s=String(k).split('.');return[+s[0],+s[1]]});
+function wdone(w,map,f){const[a,b]=ends(w),ua=map[a[0]],ub=map[b[0]];return !!(ua&&ub&&f(key(ua,a[1]))===f(key(ub,b[1])))}
+const tcomp=id=>G.comps.find(c=>c.id===id);
+function steps(){const map=matchG(),f=netsG(),S=[];G.comps.forEach(t=>S.push({k:'c',t,ok:!!map[t.id]}));G.wires.forEach(w=>S.push({k:'w',w,ok:wdone(w,map,f)}));return S}
+function descr(s){if(s.k==='c'){const t=s.t;let v='';try{if(t.t==='res')v=' de '+fmtR(t.R);else if(t.t==='bat')v=' de '+t.E+' V'}catch(e){}return 'Pose : '+lab(t)+v+' dans le contour en pointillés.'}
+ const[a,b]=ends(s.w),A=tcomp(a[0]),B=tcomp(b[0]);return 'Relie '+lab(A)+' (borne '+pn(A,a[1])+') à '+lab(B)+' (borne '+pn(B,b[1])+').'}
+function ghostSvg(){const map=matchG(),f=netsG(),S=steps(),cur=S.find(s=>!s.ok);let h='<g id="lbg" pointer-events="none" font-family="sans-serif">';
+ G.wires.forEach(w=>{const[a,b]=ends(w),A=tcomp(a[0]),B=tcomp(b[0]);if(!A||!B)return;const p=tp(A,a[1]),q=tp(B,b[1]),ok=wdone(w,map,f),c=cur&&cur.w===w;
+  h+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${ok?'#38c172':'#ffb020'}" stroke-width="${c?5:2.5}" stroke-dasharray="${ok?'':'7 5'}" opacity="${ok?.55:.9}">${c?'<animate attributeName="opacity" values=".3;1;.3" dur="1s" repeatCount="indefinite"/>':''}</line>`});
+ G.comps.forEach(t=>{const ps=[...Array(NPn(t)).keys()].map(i=>tp(t,i)),x0=Math.min(...ps.map(p=>p[0]))-12,x1=Math.max(...ps.map(p=>p[0]))+12,y0=Math.min(...ps.map(p=>p[1]))-12,y1=Math.max(...ps.map(p=>p[1]))+12,ok=!!map[t.id],c=cur&&cur.t===t;
+  h+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="8" fill="${ok?'rgba(56,193,114,.15)':'rgba(255,255,255,.12)'}" stroke="${ok?'#38c172':c?'#ffd23f':'#fff'}" stroke-width="${c?4:2}" stroke-dasharray="${ok?'':'6 4'}">${c?'<animate attributeName="stroke-opacity" values=".3;1;.3" dur="1s" repeatCount="indefinite"/>':''}</rect><text x="${(x0+x1)/2}" y="${y0-4}" text-anchor="middle" font-size="10" fill="#fff" stroke="#000" stroke-width=".4">${esc(lab(t))}</text>`;
+  ps.forEach(p=>{h+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="none" stroke="${ok?'#38c172':'#ffb020'}" stroke-width="2"/>`})});return h+'</g>'}
+function panelG(){let p=$('lbt');if(!G){if(p)p.remove();return}if(!p){p=document.createElement('div');p.id='lbt';document.body.appendChild(p);
+  p.addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(!a)return;const v=a.dataset.g;if(v==='q'){G=null;upd();return}if(v==='m'){G.mode=G.mode==='tour'?'ghost':'tour';upd();return}if(v==='p')autoPlace()})}
+ const S=steps(),n=S.filter(s=>s.ok).length,cur=S.find(s=>!s.ok),head=(G.mode==='tour'?'Visite guidée':'Montage fantôme')+' : '+esc(G.name)+' · '+n+'/'+S.length;
+ p.innerHTML='<b>'+head+'</b><div>'+(G.mode==='tour'?(cur?'Étape '+(n+1)+' : '+esc(descr(cur)):'<span class="ok">Montage terminé ✔ Lance la simulation.</span>'):(cur?'Suis les pointillés (vert = en place).':'<span class="ok">Montage terminé ✔</span>'))+'</div><div class="acts">'+(G.mode==='tour'&&cur?'<button type="button" data-g="p">Poser pour moi</button>':'')+'<button type="button" data-g="m">'+(G.mode==='tour'?'Fantôme seul':'Visite guidée')+'</button><button type="button" data-g="q">Quitter</button></div>'}
+function place(t){const n=Object.assign({},t,{id:uid++,V:0,I:0,m:undefined});comps.push(n);return n}
+function autoPlace(){const S=steps(),cur=S.find(s=>!s.ok);if(!cur)return;let map=matchG();
+ if(cur.k==='c')place(cur.t);else{const[a,b]=ends(cur.w);[a,b].forEach(e=>{if(!map[e[0]])map[e[0]]=place(tcomp(e[0]))});wires.push([key(map[a[0]],a[1]),key(map[b[0]],b[1])])}upd()}
+function startG(fn,name,mode){const T=capture(fn);if(!T||!T.comps.length){alert('Ce montage n’est pas disponible.');return}
+ if(comps.length&&!confirm('Vider la plaque pour construire « '+name+' » ?'))return;
+ G={comps:T.comps,wires:T.wires,name,mode};comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;
+ GOAL=(mode==='tour'?'Visite guidée : ':'Montage fantôme : ')+name+'. Pose chaque composant dans son contour, puis relie les bornes.';
+ try{if($('mont').hidden)tab(0)}catch(e){}upd()}
+function chooser(mode){const m=modal(mode==='tour'?'🧭 Visite guidée : choisis un montage':'👻 Montage fantôme : choisis un montage','<div class="l">'+EXS.map((e,i)=>'<button type="button" data-i="'+i+'">'+esc(e[0])+'</button>').join('')+'</div>');
+ m.b.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=EXS[+b.dataset.i];m.close();startG(x[1],x[0],mode)}}
+
+/* branchements sur la plaque */
+if(typeof draw==='function'){const d0=draw;draw=function(){d0.apply(this,arguments);if(G){try{svg.insertAdjacentHTML('beforeend',ghostSvg());panelG()}catch(e){}}}}
+if(typeof panel==='function'){const p0=panel;panel=function(){p0.apply(this,arguments);try{const c=comps.find(x=>x.id===sel),k=c&&kindOf(c),p=$('p');if(k&&p){const d=document.createElement('div');d.className='acts';d.innerHTML='<button type="button" data-lbx="'+k+'">🔍 Vue éclatée</button>';p.appendChild(d)}}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lbx]');if(b)openEx(b.dataset.lbx)});
+
+/* menu */
+const f=document.createElement('button');f.id='lbf';f.type='button';f.textContent='🧰 Labo 3D';document.body.appendChild(f);
+const mn=document.createElement('div');mn.id='lbm';mn.hidden=true;
+mn.innerHTML='<button type="button" data-m="ne">🔍 Éclaté : NE555</button><button type="button" data-m="cp">🔍 Éclaté : condensateur</button><button type="button" data-m="tr">🔍 Éclaté : transistor</button><button type="button" data-m="pm">🔌 Sondes 3D multimètre</button><button type="button" data-m="po">🔌 Sonde 3D oscilloscope</button><button type="button" data-m="t">🧭 Visite guidée</button><button type="button" data-m="g">👻 Montage fantôme</button>';
+document.body.appendChild(mn);f.onclick=()=>{mn.hidden=!mn.hidden};
+mn.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mn.hidden=true;const v=b.dataset.m;if(XV[v])openEx(v);else if(v==='pm')openProbes('mm');else if(v==='po')openProbes('os');else chooser(v==='t'?'tour':'ghost')};
 })();
 </script>
 </body>
