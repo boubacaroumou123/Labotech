@@ -424,7 +424,7 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <div id="tw"><button id="tmb" type="button" onclick="tmT()" aria-haspopup="true" aria-expanded="false">☰ Menu : <b id="tml">Montage</b></button><div class="tabs" id="tabs"><div id="mz"><b>Zoom de la plaque</b><button type="button" onclick="mzC('bzm')">−</button><button type="button" onclick="mzC('bzp')">100 %</button><button type="button" onclick="mzC('bzl')">+</button><button type="button" onclick="mzC('bzf',1)">⛶ Plein écran</button></div><button id="t1" class="p" onclick="tab(0)">Montage</button><button id="t2" onclick="tab(1)">Soudure</button><button id="t3" onclick="tab(2)">Oscilloscope</button><button id="t4" onclick="tab(3)">Maintenance</button><button id="t5" onclick="tab(4)">Fiches</button><button id="t6" onclick="tab(5)">Multimètre</button><button id="t7" onclick="tab(6)">Dépannage</button><button id="t8" onclick="tab(7)">Alimentation</button><button id="t9" onclick="tab(8)">Couleurs</button><button id="t10" onclick="tab(9)">Calcul</button><button id="t11" onclick="tab(10)">Logique</button><button id="t12" onclick="tab(11)">GBF</button><button id="t13" onclick="tab(12)">Sécurité</button><button id="t14" onclick="tab(13)">Fiche</button><button id="t15" onclick="tab(14)">Arduino</button><button id="t16" onclick="tab(15)">Circuit imprimé</button><button id="t17" onclick="tab(16)">Solaire</button><button id="t18" onclick="tab(17)">Analyse</button><button id="t19" onclick="tab(18)">Cours</button><button id="t20" onclick="tab(19)">Bâtiment</button></div></div>
 <div id="mont"><p class="sub" id="goal"></p>
 <div id="sdbar"><button id="sdb" type="button" onclick="sdT()" aria-pressed="false"></button><button id="smb" type="button" onclick="smT()" aria-pressed="false"></button><button id="sob" type="button" onclick="soT()" aria-pressed="false"></button></div>
-<div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button><button type="button" id="be3d" title="Plaque en 3D : tourne et zoome avec le doigt">🌐 3D tournable</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
+<div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beB" onclick="bbToggle()" aria-pressed="false" title="Ajouter ou retirer la vraie plaque à essai : trous d’une même rangée reliés, rails + et −">🔲 Plaque à essai</button><span class="bsp"></span><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button><button type="button" id="be3d" title="Plaque en 3D : tourne et zoome avec le doigt">🌐 3D tournable</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
 <button type="button" onclick="bzDemo()" style="width:100%;margin-top:10px">💥 Démo : LED sans résistance</button>
 <div id="s2p" style="margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px"><b>✏️ Du schéma à la plaque</b><select id="s2s" aria-label="Schéma à câbler" style="width:100%;margin:6px 0"></select><div class="acts"><button type="button" class="p" onclick="s2Go()">Commencer</button><button type="button" id="s2v" onclick="s2Check()" hidden>Vérifier mon câblage</button></div><div id="s2sch"></div><div id="s2r" role="status"></div></div>
 <button id="simb" class="p" onclick="simT()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">▶ Lancer la simulation</button><button type="button" onclick="tab(2);osMode(2)" style="width:100%;margin-top:6px">📈 Voir à l’oscilloscope</button>
@@ -565,12 +565,23 @@ var FSB=false,BZ=1,MS=new Set(),BAND=null;let BW=360,BH=380,PR={r:null,b:null},P
 const NAMES={gnd:'Masse (0 V)',bat:'Pile / source',res:'Résistance',led:'LED rouge',ledg:'LED verte',dio:'Diode',sw:'Interrupteur',bulb:'Ampoule',buz:'Buzzer',mot:'Moteur DC'};
 let REG=0,TR=null,WF=null,comps=[],wires=[],sel=null,selW=null,pend=null,uid=1,drag=null,mm=false,ma=null,mb=null,VOLT={},AMI=null,AMF=false,SIMON=false,ERASE=false,GOAL='Défi : allume la LED sans la griller (pile → résistance → LED → retour à la pile).';
 const key=(c,i)=>c.id+'.'+i;
-const pl=(c,i)=>{if(c.pp)return c.pp[i];const n=c.np||2;if(n<3)return[i?80:0,0];const r=Math.ceil(n/2);return i<r?[0,20*i]:[80,20*(i-r)]};
+/* ===== Vraie plaque à essai (breadboard) : trous reliés par rangées de 5 et rails d'alimentation ===== */
+const BBN=400,BBP=(()=>{const a=[];for(let h=0;h<2;h++)for(let c=0;c<30;c++)for(let r=0;r<5;r++)a.push([c*10,(h?100:30)+r*10]);[0,10,160,170].forEach(y=>{for(let j=0;j<25;j++)a.push([10+j*10,y])});return a})();
+const bbGrp=i=>i<300?(i/5|0):60+(((i-300)/25)|0);
+const bbG=()=>comps.some(c=>c.t==='bb')?10:20;
+function bbU(par,fd){comps.forEach(c=>{if(c.t!=='bb')return;const f={};for(let i=0;i<BBN;i++){const g=bbGrp(i);if(f[g]===undefined)f[g]=key(c,i);else{const a=fd(f[g]),b=fd(key(c,i));if(a!==b)par[a]=b}}})}
+function bbSync(){const B=comps.filter(c=>c.t==='bb');if(!B.length&&!wires.some(w=>w[2]==='p'))return;wires=wires.filter(w=>w[2]!=='p');if(!B.length)return;const H=[];B.forEach(b=>{for(let i=0;i<BBN;i++){const p=BBP[i];H.push([key(b,i),b.x+p[0],b.y+p[1]])}});comps.forEach(c=>{if(c.t==='bb')return;for(let i=0;i<NPn(c);i++){const q=tp(c,i);let best=null,bd=4.5;for(const h of H){const d=Math.hypot(h[1]-q[0],h[2]-q[1]);if(d<bd){bd=d;best=h[0]}}if(best)wires.push([key(c,i),best,'p'])}})}
+function bbBody(c){let h=`<g transform="translate(${c.x} ${c.y})"><rect x="-14" y="-14" width="318" height="198" rx="7" fill="#f3efe4" stroke="#b9b29c" stroke-width="1.5"/><rect x="-14" y="79" width="318" height="12" fill="#d9d3c0"/><rect data-c="${c.id}" x="-14" y="-14" width="318" height="198" fill="transparent"/><g pointer-events="none" font-family="sans-serif" font-size="5.5" fill="#6b665a" text-anchor="middle"><path d="M6 -6H254" stroke="#d33" stroke-width="1"/><path d="M6 16H254" stroke="#36c" stroke-width="1"/><path d="M6 156H254" stroke="#d33" stroke-width="1"/><path d="M6 178H254" stroke="#36c" stroke-width="1"/><text x="-7" y="2" fill="#d33">+</text><text x="-7" y="12" fill="#36c">−</text><text x="-7" y="162" fill="#d33">+</text><text x="-7" y="172" fill="#36c">−</text>`;for(let i=0;i<30;i++)if(i===0||(i+1)%5===0)h+=`<text x="${i*10}" y="24">${i+1}</text>`;'ABCDE'.split('').forEach((l,r)=>h+=`<text x="-7" y="${32+r*10}">${l}</text>`);'FGHIJ'.split('').forEach((l,r)=>h+=`<text x="-7" y="${102+r*10}">${l}</text>`);return h+'</g></g>'}
+function bbHoles(c){const U=new Set();wires.forEach(w=>{U.add(w[0]);U.add(w[1])});let h=`<g transform="translate(${c.x} ${c.y})">`;for(let i=0;i<BBN;i++){const p=BBP[i],k=key(c,i),on=U.has(k);h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${on?3:2.3}" fill="${pend===k?'#ffe27a':ma===k?'#e00000':mb===k?'#111':on?'#f5b400':'#4a4a4a'}"/><circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="transparent" data-t="${k}"/>`}return h+'</g>'}
+function bbAllC(){return comps}
+function bbUI(){const e=document.getElementById('beB');if(!e)return;const o=comps.some(c=>c.t==='bb');e.textContent=o?'🔲 Retirer la plaque à essai':'🔲 Plaque à essai';e.setAttribute('aria-pressed',o?'true':'false')}
+function bbToggle(){const b=comps.find(c=>c.t==='bb');if(b){comps=comps.filter(c=>c!==b);wires=wires.filter(w=>w[2]!=='p'&&!w.some(k=>k.split('.')[0]==b.id));sel=selW=pend=null}else{comps.unshift({id:uid++,t:'bb',x:30,y:40,np:BBN,R:0,E:0,closed:false,on:false,burn:false,ang:0,V:0,I:0,vf:0,max:1});sel=selW=pend=null}upd()}
+const pl=(c,i)=>{if(c.t==='bb')return BBP[i];if(c.pp)return c.pp[i];const n=c.np||2;if(n<3)return[i?80:0,0];const r=Math.ceil(n/2);return i<r?[0,20*i]:[80,20*(i-r)]};
 const tp=(c,i)=>{const p=plr(c,i);return[c.x+p[0],c.y+p[1]]};
-const NPn=c=>c.np||2,HT=c=>Math.max(...[...Array(NPn(c)).keys()].map(i=>pl(c,i)[1]));
+const NPn=c=>c.np||2,HT=c=>c.t==='bb'?170:Math.max(...[...Array(NPn(c)).keys()].map(i=>pl(c,i)[1]));
 const rotP=(c,x,y)=>{const r=((c.rot||0)%4+4)%4;if(!r)return[x,y];const cx=40,cy=HT(c)/2,dx=x-cx,dy=y-cy;return r===1?[cx-dy,cy+dx]:r===2?[cx-dx,cy-dy]:[cx+dy,cy-dx]};
 const plr=(c,i)=>{const p=pl(c,i);return rotP(c,p[0],p[1])};
-const cl=(c,x,y)=>{if(!((c.rot||0)%4))return[Math.max(10,Math.min(BW-90,x)),Math.max(30,Math.min(BH-30-HT(c),y))];
+const cl=(c,x,y)=>{if(c.t==='bb')return[Math.max(10,Math.min(BW-300,x)),Math.max(30,Math.min(BH-182,y))];if(!((c.rot||0)%4))return[Math.max(10,Math.min(BW-90,x)),Math.max(30,Math.min(BH-30-HT(c),y))];
   const ps=[...Array(NPn(c)).keys()].map(i=>plr(c,i)),x0=Math.min(...ps.map(p=>p[0])),x1=Math.max(...ps.map(p=>p[0])),y0=Math.min(...ps.map(p=>p[1])),y1=Math.max(...ps.map(p=>p[1]));
   return[Math.max(14-x0,Math.min(BW-14-x1,x)),Math.max(34-y0,Math.min(BH-14-y1,y))]};
 const fmtI=i=>Math.abs(i)<1?(Math.abs(i)*1000).toFixed(1)+' mA':Math.abs(i).toFixed(2)+' A';
@@ -580,7 +591,7 @@ function solve1(){
   VOLT={};AMI=null;AMF=false;comps.forEach(c=>{c.V=0;c.I=0});
   if(!bats.length||!SIMON){comps.forEach(c=>{c.on=false;c.st=0;if(c.f){c.sx=[];c.s='';c.lab='';c.glow='';if(c.f!=='ee')c.m={}}});return}
   const par={},fd=k=>{while(par[k]!==undefined&&par[k]!==k)k=par[k];return k};
-  wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});
+  wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});bbU(par,fd);
   /* masse / neutre reliés : un seul nœud, pris comme référence 0 V */
   const gz=comps.filter(c=>c.t==='gnd'&&wires.some(w=>w[0]===key(c,0)||w[1]===key(c,0)));
   gz.slice(1).forEach(c=>{const a=fd(key(gz[0],0)),b=fd(key(c,0));if(a!==b)par[a]=b});
@@ -588,6 +599,7 @@ function solve1(){
   comps.forEach(c=>{c.N=[...Array(NPn(c)).keys()].map(i=>nd(key(c,i)));c.A=c.N[0];c.B=c.N.length>1?c.N[1]:c.N[0]});
   const b0=bats[0],gnd=gz.length?gz[0].N[0]:(b0.src?b0.N[b0.gp]:b0.B);
   const el=c=>{
+    if(c.t==='bb')return[0,0];
     if(c.f)return[1e-9,0];
     if(c.t==='bat'){const g=1/(c.Ri||1);return[g,-g*(c.E===undefined?9:c.E)*tolF(c,'E')]}
     if(c.t==='res')return[c.burn?1e-9:1/rAct(c),0];
@@ -708,7 +720,7 @@ function flowI2(){/* courant dans chaque fil (A, de w[0] vers w[1]) : composants
   const wired=new Set();wires.forEach(w=>{wired.add(w[0]);wired.add(w[1])});
   Object.keys(byKey).forEach(k=>{const o=byKey[k],c=o.c;if(!wired.has(k)){o.v=0;return}if(!c.f&&NPn(c)===2&&isFinite(c.I))o.v=(o.i===0?c.I:-c.I)});
   const par={};const fd=k=>{par[k]=par[k]||k;while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k};
-  wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});
+  wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});bbU(par,fd);
   const nets={};wired.forEach(k=>{if(byKey[k]){const r=fd(k);(nets[r]=nets[r]||[]).push(k)}});
   const devs={};Object.keys(byKey).forEach(k=>{const id=byKey[k].c.id;(devs[id]=devs[id]||[]).push(k)});
   for(let it=0;it<12;it++){let ch=false;
@@ -727,12 +739,14 @@ function flowI2(){/* courant dans chaque fil (A, de w[0] vers w[1]) : composants
 function draw(){
   let h=`<defs>${GR}<pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern></defs><rect width="${BW}" height="${BH}" fill="url(#g)"/>`;
   const T=Object.fromEntries(comps.flatMap(c=>[...Array(NPn(c)).keys()].map(i=>[key(c,i),tp(c,i)])));
-  wires.forEach((w,i)=>{const d=path(T[w[0]],T[w[1]]);
+  comps.forEach(c=>{if(c.t==='bb')h+=bbBody(c)});
+  wires.forEach((w,i)=>{if(w[2]==='p')return;const d=path(T[w[0]],T[w[1]]);
     h+=`<path d="${d}" fill="none" stroke="${selW===i?'#ffe27a':'#ff9d3c'}" stroke-width="${selW===i?5:3.5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="16" data-w="${i}"/>`});
   if(SIMON&&FL.mode!=='off'){const fi=tsFlow();wires.forEach((w,i)=>{const I=fi[i],a=Math.abs(I);if(!(a>5e-5))return;const d=path(T[w[0]],T[w[1]]),sp=10+50*Math.min(1,Math.log10(1+a*1000)/2),sg=I>0?1:-1;
       if(FL.mode==='conv'||FL.mode==='both')h+=`<path class="fw" data-s="${sp*sg}" data-p="18" d="${d}" fill="none" stroke="#ff2d2d" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 17.9" pointer-events="none"/>`;
       if(FL.mode==='elec'||FL.mode==='both')h+=`<path class="fw" data-s="${-sp*sg}" data-p="12" d="${d}" fill="none" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 11.9" pointer-events="none"/>`})}
   comps.forEach(c=>{
+    if(c.t==='bb'){h+=bbHoles(c);return}
     h+=`<g transform="translate(${c.x} ${c.y})"><g${c.rot?` transform="rotate(${(c.rot%4)*90} 40 ${HT(c)/2})"`:''}><rect x="14" y="-24" width="52" height="${48+HT(c)}" fill="transparent" data-c="${c.id}"/>${(sel===c.id||MS.has(c.id))?'<rect x="-8" y="-30" width="96" height="'+(66+HT(c))+'" rx="8" fill="none" stroke="#ffe27a" stroke-dasharray="4 3"/>':''}<g pointer-events="none">${sym(c)}</g></g><g pointer-events="none">${ovl(c)}</g>`;
     [...Array(NPn(c)).keys()].forEach(i=>{const k=key(c,i),q=plr(c,i);h+=`<circle cx="${q[0]}" cy="${q[1]}" r="5.5" fill="${pend===k?'#ffe27a':ma===k?'#e00000':mb===k?'#111':(osyCol(k)||'#d4a24a')}" stroke="#2b2b2b"/><circle cx="${q[0]}" cy="${q[1]}" r="${NPn(c)>2?10:15}" fill="transparent" data-t="${k}"/>${SIMON&&FL.volt&&VOLT[k]!==undefined?`<text x="${q[0]}" y="${q[1]-9}" text-anchor="middle" font-size="9" font-weight="700" fill="#9ee7ff" stroke="#0b1428" stroke-width="3" paint-order="stroke" pointer-events="none">${VOLT[k].toFixed(1)} V</text>`:''}`});
     h+='</g>';
@@ -756,7 +770,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bpS(false)}
 function dmm(){
   const ok=ma&&mb,cid=k=>+k.split('.')[0],ix=k=>+k.split('.')[1],C=k=>comps.find(c=>c.id===cid(k));
   const par={},fd=k=>{while(par[k]!==undefined&&par[k]!==k)k=par[k];return k};
-  wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});
+  wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});bbU(par,fd);
   const dv=ok?(VOLT[ma]||0)-(VOLT[mb]||0):0,cs=ok?C(ma):null,same=ok&&cs&&C(mb)===cs&&ix(ma)!==ix(mb);
   const rs=()=>{if(!ok)return Infinity;if(fd(ma)===fd(mb))return 0;if(!same)return Infinity;if(cs.t==='res')return rAct(cs);if(cs.t==='sw')return cs.closed?0:Infinity;if(cs.t==='fus')return cs.burn?Infinity:0;return Infinity};
   const fo=x=>x===Infinity?'OL':x>=1000?(x/1000).toFixed(2):x.toFixed(1);
@@ -2103,7 +2117,7 @@ const CALC=[
 ['Période et fréquence',['Fréquence (Hz)'],f=>`T = 1 / f = ${fmtT(1/f)}`]];
 function calcUI(){const k=CALC[+$('cf').value];['c1','c2','c3'].forEach((id,i)=>{const e=$(id);e.parentElement.hidden=i>=k[1].length;e.parentElement.firstChild.textContent=(k[1][i]||'')+' ';e.value=''});$('cr').textContent=''}
 function calcGo(){const k=CALC[+$('cf').value],v=['c1','c2','c3'].slice(0,k[1].length).map(id=>parseFloat($(id).value));const need=k[1].filter(t=>!/facultatif/.test(t)).length;if(v.slice(0,need).some(isNaN)){$('cr').textContent='';return}$('cr').textContent=k[2](...v.map(x=>isNaN(x)?0:x))}
-function upd(){solve();draw();panel();analyze();wvDraw();tsUI();try{osyDraw()}catch(e){}try{if(!SCH.hide&&$('rsch'))realSch(+$('real').value,false)}catch(e){}}
+function upd(){try{bbSync();bbUI()}catch(e){}solve();draw();panel();analyze();wvDraw();tsUI();try{osyDraw()}catch(e){}try{if(!SCH.hide&&$('rsch'))realSch(+$('real').value,false)}catch(e){}}
 const parseOhm=t=>{t=String(t).trim().replace(/\s/g,'').replace(/Ω|ohms?/gi,'').replace(',','.');const m=t.match(/^(\d*\.?\d+)([kKmM]?)$/);if(!m)return NaN;let x=parseFloat(m[1]);const u=m[2];if(u==='k'||u==='K')x*=1e3;else if(u==='M')x*=1e6;else if(u==='m')x*=1e-3;return x};
 function setRi(v){const c=comps.find(x=>x.id===sel),x=parseOhm(v);if(!c||!(x>0))return;c.R=x;solve();draw();analyze();wvDraw();const d=document.getElementById('pd');if(d)d.innerHTML=detail(c)}
 function setR(v){const c=comps.find(x=>x.id===sel);if(!c)return;const x=parseOhm(v);if(x>0)c.R=x;upd()}
@@ -2150,7 +2164,7 @@ svg.addEventListener('pointerdown',e=>{
 });
 svg.addEventListener('pointermove',e=>{
   if(!drag)return;
-  const p=pos(e),[x,y]=cl(drag.c,Math.round((p.x-drag.dx)/20)*20,Math.round((p.y-drag.dy)/20)*20);
+  const p=pos(e),[x,y]=cl(drag.c,Math.round((p.x-drag.dx)/bbG())*bbG(),Math.round((p.y-drag.dy)/bbG())*bbG());
   if(x!==drag.c.x||y!==drag.c.y){drag.c.x=x;drag.c.y=y;drag.moved=true;draw();schSync()}
 });
 svg.addEventListener('pointerup',()=>{const d=drag;drag=null;if(d&&!d.moved&&(d.c.t==='sw'||d.c.f==='inv'||d.c.f==='rot')){if(d.c.f==='rot')d.c.pos=((d.c.pos||0)+1)%3;else d.c.closed=!d.c.closed;upd()}else if(d&&d.moved)upd()});
@@ -5790,7 +5804,7 @@ function conv(s){
   return s;
 }
 const PIDX={2:2,3:3,4:4,5:5,6:6,7:8,8:9,9:10,10:11,11:12,12:13,13:14,14:7,15:15,16:16,17:17,18:18,19:19},PWM=[3,5,6,9,10,11];
-function netOf(k){const par={},fd=x=>{while(par[x]!==undefined&&par[x]!==x)x=par[x];return x};wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});return fd(k)}
+function netOf(k){const par={},fd=x=>{while(par[x]!==undefined&&par[x]!==x)x=par[x];return x};wires.forEach(w=>{const a=fd(w[0]),b=fd(w[1]);if(a!==b)par[a]=b});bbU(par,fd);return fd(k)}
 function build(src){
   vt=0;lr=performance.now();sin='';resetUI();window.laStart&&laStart();
   const t0=performance.now(),bd=()=>comps.find(c=>c.f==='brd'),lab=p=>p>=14?'A'+(p-14):'D'+p;
@@ -6876,6 +6890,7 @@ function tri(g,s0,s1,s2,d0,d1,d2){
   g.setTransform(A,C,B,Dd,tx,ty);g.drawImage(IMG,0,0);g.restore();
 }
 function render(c,hq){
+  const CALL=bbAllC(),comps=CALL.filter(c=>c.t!=='bb');
   const g=c.getContext('2d'),Wc=c.width,Hc=c.height;g.setTransform(1,0,0,1,0,0);
   const bg=g.createLinearGradient(0,0,0,Hc);bg.addColorStop(0,'#f3f7fc');bg.addColorStop(1,'#c9d5e4');g.fillStyle=bg;g.fillRect(0,0,Wc,Hc);
   if(!D||!IMG)return;
@@ -6897,7 +6912,7 @@ function render(c,hq){
     sides(plt,-T,0,['#14442f','#0f3624','#0d2e20','#12402b']);
     if(!under)tex(plt,0,N,N);
     else{poly(plt.map(q=>P(q[0],q[1],-T)),'#1b5e41');g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();
-      try{const KB={};comps.forEach(c=>{for(let i=0;i<NPn(c);i++)KB[key(c,i)]=tp(c,i)});
+      try{const KB={};CALL.forEach(c=>{for(let i=0;i<NPn(c);i++)KB[key(c,i)]=tp(c,i)});
         wires.forEach(w=>{const A=KB[w[0]],B=KB[w[1]];if(!A||!B)return;const my=(A[1]+B[1])/2,
           pp=(A[1]===B[1]?[A,B]:[A,[A[0],my],[B[0],my],B]).map(q=>P(q[0],q[1],-T));
           g.lineCap=g.lineJoin='round';const lw=Math.max(3,6*k);
@@ -7094,7 +7109,7 @@ function render(c,hq){
   let FI=null;try{if(SIMON&&FL.mode!=='off')FI=flowI2()}catch(e){}
   const tm=performance.now()/1000;
   let flowAll=[];try{if(SIMON)flowAll=flowI2()}catch(e){}
-  try{const KT={};comps.forEach(c=>{for(let i=0;i<NPn(c);i++)KT[key(c,i)]=tp(c,i)});
+  try{const KT={};CALL.forEach(c=>{for(let i=0;i<NPn(c);i++)KT[key(c,i)]=tp(c,i)});
     wires.forEach((w,wi)=>{const A=KT[w[0]],B=KT[w[1]];if(!A||!B)return;
       const L=Math.hypot(A[0]-B[0],A[1]-B[1]),hm=16+(wi%5)*3+Math.min(26,L*.12),n=16,pts=[];
       for(let j=0;j<=n;j++){const t=j/n;pts.push(P(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,2+(hm-2)*Math.sin(Math.PI*t)))}
