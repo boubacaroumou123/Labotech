@@ -1881,6 +1881,7 @@ function mpWcsv(){const d=mpD,q=x=>'"'+String(x).replace(/"/g,'""')+'"',l=['sema
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+l],{type:'text/csv;charset=utf-8'}));a.download='defi-'+d.w+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function mpWsave(){const d=mpD,rec={wk:d.w,nom:(mpW.nom||'').trim()||'Anonyme',sc:d.sc,sec:d.sec,h:d.hints,w:d.wrong,mont:REAL[d.i].n};mpWsaveLocal(rec);mpWrk(rec)}
 /* schémas de câblage et d'implantation d'un montage, calculés depuis ses composants et liaisons */
+const mpPrev={};let mpChg=null;
 function mpCabImp(r,board){try{
   if(board){
     const u={},find=k=>{while(u[k]!==undefined&&u[k]!==k)k=u[k];return k};
@@ -1893,7 +1894,8 @@ function mpCabImp(r,board){try{
   const cs=board?r.v.map(c=>Object.assign({},c,{_k:c.t})):r.c.map((a,i)=>Object.assign({id:i+1},SIM[a[0]],a[3]||{},{x:a[1],y:a[2],_k:a[0]}));
   const P={res:'R',cap:'C',cer:'C',elc:'C',bat:'G',vs:'G',gnd:'M',led:'D',diode:'D',sw:'S',btn:'S',push:'S',lamp:'H',bulb:'H'},n={};
   const rep=cs.map(c=>{const p=P[c.t]||'X';n[p]=(n[p]||0)+1;return p+n[p]});
-  const nom=c=>mesc(c.n||(SIM[c._k]?nm(c._k):(NAMES[c._k]||c._k)));
+  const nom=c=>mesc((c.n||(SIM[c._k]?nm(c._k):(NAMES[c._k]||c._k)))+val(c));
+  const val=c=>c.t==='res'&&c.R!==undefined?' '+fmtR(c.R):['cap','cer','elc'].includes(c.t)&&c.C!==undefined?' '+fmtC(c.C):(c.t==='bat'||c.t==='vs')&&c.E!==undefined?' '+c.E+' V':'';
   const br=(i,j)=>rep[i]+' : '+mesc(cs[i].pn&&cs[i].pn[j]?cs[i].pn[j]:String(+j+1));
   const td='style="border:1px solid var(--line);padding:2px 6px"',row=a=>'<tr>'+a.map(x=>`<td ${td}>${x}</td>`).join('')+'</tr>';
   const tab=(h,rows)=>`<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12px;width:100%">${row(h.map(x=>'<b>'+x+'</b>'))}${rows.map(row).join('')}</table></div>`;
@@ -1903,10 +1905,32 @@ function mpCabImp(r,board){try{
     return q.map(v=>`<path d="M${v[0]} ${v[1]}L${mx} ${my}" stroke="#1d2b26" stroke-width="1.5"/>`).join('')+`<rect x="${mx-bw/2}" y="${my-bh/2}" width="${bw}" height="${bh}" rx="4" fill="#fff" stroke="#1d2b26" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2b26">${rep[i]}</text>`
       +q.map(v=>`<circle cx="${v[0]}" cy="${v[1]}" r="3" fill="#1d2b26"/>`).join('')}).join('');
   const h2='font-weight:700;margin:8px 0 2px';
+  let calc='';
+  if(board){
+    const f=x=>x.toFixed(2).replace('.',',');
+    const L=cs.map((c,i)=>{if(c.t==='gnd'||NPn(c)!==2)return null;const U=Math.abs(c.V||0),I=Math.abs(c.I||0);
+      if(I<=5e-5)return [rep[i],nom(c),`U = ${f(U)} V. Aucun courant ne le traverse.`];
+      const t=[`U = ${f(U)} V`];
+      t.push(c.t==='res'?`I = U ÷ R = ${f(U)} V ÷ ${fmtR(U/I)} = ${fmtI(I)}`:`I = ${fmtI(I)}`);
+      t.push(`P = U × I = ${f(U)} V × ${fmtI(I)} = ${f(U*I*1000)} mW`);
+      return [rep[i],nom(c),t.join('<br>')]}).filter(x=>x);
+    calc=`<div style="${h2}">Calculs</div>`+(SIMON?tab(['Repère','Composant','Calcul'],L):'<div class="m">Lance la simulation pour voir les calculs.</div>');
+    if(SIMON){
+      const on=[],off=[];
+      cs.forEach((c,i)=>{
+        const I=Math.abs(c.I||0),v=val(c),o=mpPrev[c.id],nc=nom(c)+' ('+rep[i]+')';
+        if(o&&o.v!==v)mpChg={id:c.id,t:`Tu as changé ${rep[i]} de${o.v} à${v} : son courant passe de ${fmtI(o.I)} à ${fmtI(I)}, donc il ${I>o.I*1.01?'augmente':I<o.I*0.99?'diminue':'ne change presque pas'}.`};
+        mpPrev[c.id]={v,I};
+        if(c.t==='gnd')return;
+        if(c.burn)off.push(nc+' : grillé');else if(I>5e-5)on.push(nc+' : '+fmtI(I));else off.push(nc);
+      });
+      calc+=`<div style="${h2}">Fonctionnement de votre montage</div><p style="margin:2px 0;font-size:13px">${on.length?'Parcourus par un courant : '+on.join(' ; ')+'.':'Aucun courant ne circule : vérifie que le circuit est fermé et alimenté.'}${off.length?' Sans courant : '+off.join(' ; ')+'.':''}${mpChg&&cs.some(c=>c.id===mpChg.id)?' <b>'+mpChg.t+'</b>':''}</p>`;
+    }
+  }
   return `<div style="${h2}">Schéma de câblage (bornes et numéros de fils)</div>`+tab(['Fil','De','Vers','Explication'],r.w.map((v,k)=>{const A=cs[v[0]],B=cs[v[2]],m=A.t==='gnd'?v[2]:B.t==='gnd'?v[0]:null,j=A.t==='gnd'?v[3]:v[1];
       return [k+1,br(v[0],v[1]),br(v[2],v[3]),m!==null?`La borne ${br(m,j)} (${nom(cs[m])}) est reliée à la masse (0 V).`:`Relier « ${nom(A)} » (${rep[v[0]]}) à « ${nom(B)} » (${rep[v[2]]}).`]}))
     +`<div style="${h2}">Schéma d’implantation</div><svg viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Schéma d’implantation" style="width:100%;max-height:420px;background:#e6f2e6;border-radius:8px">${imp}</svg>`
-    +tab(['Repère','Composant'],cs.map((c,i)=>[rep[i],nom(c)]));
+    +tab(['Repère','Composant'],cs.map((c,i)=>[rep[i],nom(c)]))+calc;
 }catch(e){return ''}}
 function mpView(){
   const i=mpS.i,r=REAL[i],N=REAL.length;let sv='';
