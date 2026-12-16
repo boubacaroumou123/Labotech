@@ -261,7 +261,9 @@ html.locked #vox{display:none}
 .voxon{outline:3px solid #f5b400;outline-offset:2px;border-radius:4px}
 body.voxtouch :is(li,p,.m,.sub,td,th,h3,label,summary){cursor:help}
 </style>
-<style>#bwo:not(.fs) #bzc{display:none!important}#mz{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}#mz[hidden]{display:none!important}#mz b{font-size:13px;width:100%}#mz button{text-align:center!important;font-weight:700}</style></head>
+<style>#bwo:not(.fs) #bzc{display:none!important}#mz{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}#mz[hidden]{display:none!important}#mz b{font-size:13px;width:100%}#mz button{text-align:center!important;font-weight:700}</style><style>@media (min-width:800px){#wbar:not(.cote){left:50%!important;right:auto!important;transform:translateX(-50%);width:min(760px,92vw);box-sizing:border-box;max-height:85vh!important;font-size:17px!important}#wbar:not(.cote) svg{display:block;max-height:42vh}}</style>
+<style>#wbar.cote{position:static!important;max-height:none!important;margin-bottom:10px;box-sizing:border-box;font-size:14px!important}</style>
+</head>
 <body>
 <style>
 #topact{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}
@@ -596,11 +598,16 @@ function vxStart(){GU=null;CMP=null;ERR=false;EAU=false;['gbar','cbar','xbar','w
 function vxMark(){const c=VX&&VX.S[VX.k].c;if(!c||!comps.includes(c))return '';const p=[...Array(NPn(c)).keys()].map(i=>tp(c,i)),X=p.map(q=>q[0]),Y=p.map(q=>q[1]);
   return `<rect x="${Math.min(...X)-10}" y="${Math.min(...Y)-18}" width="${Math.max(...X)-Math.min(...X)+20}" height="${Math.max(...Y)-Math.min(...Y)+36}" rx="10" fill="#ffe27a" fill-opacity=".3" stroke="#ff00c8" stroke-width="3"><animate attributeName="stroke-opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></rect>`}
 /* ===== Analogie de l'eau ===== */
-let EAU=false,EAUK='';
+let EAU=false,EAUK='',EAUS=false;
+/* sur grand écran, le tableau eau se range à côté de la plaque, comme le multimètre */
+function eauPlace(){if(EAUS!==EAU){EAUS=EAU;fitBoard()}const b=$('wbar');if(!b)return;
+  if($('bw').classList.contains('side')){if(b.parentNode!==$('sd'))$('sd').prepend(b);b.classList.add('cote')}
+  else{if(b.parentNode!==document.body)document.body.appendChild(b);b.classList.remove('cote')}}
+addEventListener('resize',()=>setTimeout(eauPlace,300));
 function eauToggle(){EAU=!EAU;EAUK='';if(EAU){GU=null;CMP=null;ERR=false;['gbar','cbar','xbar'].forEach(i=>{const e=$(i);if(e)e.remove()});if(!SIMON)simT()}upd();eauShow();if(EAU)svg.scrollIntoView({block:'start'})}
-function eauShow(){let b=document.getElementById('wbar');if(!EAU){if(b)b.remove();return}
+function eauShow(){let b=document.getElementById('wbar');if(!EAU){if(b)b.remove();eauPlace();return}
   const S=comps.find(c=>c.t==='bat'),r=comps.find(c=>c.t==='res'),a=Object.values(VOLT).filter(Number.isFinite),U=SIMON&&a.length?Math.max(...a)-Math.min(...a):0,I=SIMON&&S?Math.abs(S.I||0):0,on=I>1e-5,R=r?r.R:0;
-  const k=[U.toFixed(1),I.toFixed(4),R].join();if(b&&k===EAUK)return;EAUK=k;
+  const k=[U.toFixed(1),I.toFixed(4),R].join();if(b&&k===EAUK){eauPlace();return}EAUK=k;
   if(!b){b=document.createElement('div');b.id='wbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(60px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow:auto;z-index:9995;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:10px;font-size:13px';document.body.appendChild(b)}
   const w=R?Math.max(3,Math.min(16,14-7*Math.log10(Math.max(1,R/100)))):16,dur=on?Math.max(.15,Math.min(3,.008/I)).toFixed(2):0;
   const move=on?`<animate attributeName="stroke-dashoffset" from="24" to="0" dur="${dur}s" repeatCount="indefinite"/>`:'';
@@ -617,7 +624,7 @@ function eauShow(){let b=document.getElementById('wbar');if(!EAU){if(b)b.remove(
   <p><b>Loi d’Ohm : I = U ÷ R.</b> Exemple : 9 V et 450 Ω donnent 0,02 A, soit 20 mA. Avec 900 Ω, on n’a plus que 10 mA.</p>
   <p><b>Circuit ouvert</b> : comme une vanne fermée, plus rien ne circule. Limite de l’image : un tuyau coupé fuit, un fil coupé ne laisse pas couler d’électrons.</p>
   <p>❓ Avec une pile de 4,5 V au lieu de 9 V, et la même résistance, que devient le débit ?</p>
-  <details><summary style="cursor:pointer">Voir la réponse</summary>Il est divisé par deux.</details></details><button type="button" style="width:100%" onclick="eauToggle()">Fermer</button>`}
+  <details><summary style="cursor:pointer">Voir la réponse</summary>Il est divisé par deux.</details></details><button type="button" style="width:100%" onclick="eauToggle()">Fermer</button>`;eauPlace()}
 /* ===== Erreurs expliquées à l'endroit du problème ===== */
 let ERR=false,ERL=[];
 function errFind(){const L=[],P={},fd=k=>{while(P[k]&&P[k]!==k)k=P[k];return k},un=(a,b)=>{a=fd(a);b=fd(b);if(a!==b)P[a]=b};
@@ -2345,7 +2352,7 @@ function smT(){SM=!SM;try{localStorage.setItem('electrolab:sm',SM?'1':'0')}catch
 function fitBoard(){
   if($('mont').hidden)return;
   const gap=12,sc=+getComputedStyle(document.documentElement).getPropertyValue('--s')||1,bw=$('bw'),sd=$('sd'),rs=$('rsch');
-  let w=360,h=380,wide=FSB||matchMedia('(min-width:900px)').matches,side=wide&&(SD||SM||SO);
+  let w=360,h=380,wide=FSB||matchMedia('(min-width:900px)').matches,side=wide&&(SD||SM||SO||EAU);
   const bzw=$('bzw'),bz=$('bz');bw.style.width='';bw.style.marginLeft='';svg.style.width='';svg.style.height='';sd.style.height='';bzw.style.width='';bzw.style.height='';bz.style.maxHeight='';
   bw.classList.toggle('side',side);bw.classList.toggle('sm',side&&SM);
   if(side&&SO){const ow=$('osyw');if(ow.parentNode!==sd)sd.prepend(ow);ow.hidden=false}else if($('osyw').parentNode===sd)osyHome();
