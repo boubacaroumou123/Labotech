@@ -6104,6 +6104,12 @@ const AR=[
  mk('Domotique : lampe sur relais (basse tension)','relais · NPN · diode · 1 kΩ · ampoule 5 V','Le relais ferme son contact et allume l’ampoule 5 V. En vrai, une lampe 230 V se câble hors plaque, avec différentiel : voir la fiche du relais.','Domotique : lampe sur relais',[['rel',190,20,{}],['dio',190,60,{}],['res',190,100,{R:1000}],['npn',190,150,{}],['bulb',190,200,{}]],[[0,0,1,0],[1,1,4,1],[2,0,1,1],[2,1,0,0],[0,10,3,0],[3,1,4,0],[4,2,0,1],[0,0,1,2],[1,3,5,0],[5,1,0,1]],['VCC → C1 du relais et COM','C2 → collecteur (C) du NPN','diode en parallèle sur la bobine, trait vers VCC','D9 → 1 kΩ → base (B) ; émetteur (E) → GND','NO → ampoule → GND'],[],[],''),
  mk('Domotique : vanne d’arrosage (électrovanne)','électrovanne · NPN · diode · 1 kΩ','Chaque cycle, D9 ouvre la vanne 2 secondes puis la ferme.','Domotique : vanne d’arrosage',[['vanne',190,20,{}],['dio',190,60,{}],['res',190,100,{R:1000}],['npn',190,150,{}]],[[0,0,1,0],[1,1,4,1],[2,0,1,1],[2,1,0,0],[0,10,3,0],[3,1,4,0],[4,2,0,1]],['VCC → électrovanne ; électrovanne → collecteur (C) du NPN','diode en parallèle sur la vanne, trait vers VCC','D9 → 1 kΩ → base (B)','émetteur (E) → GND'],[],[],'')
 
+
+,{n:'Arduino : Couveuse (DHT22 + chauffage 12 V)',reg:0,mat:'Carte Arduino Uno · DHT22 · relais · NPN · diode · 1 kΩ · chauffage 12 V 40 W · ventilateur 12 V · alimentation 12 V · source USB 5 V',
+ c:[['uno',20,20,{ext:1}],['dht',190,20,{}],['rel',190,80,{}],['dio',190,140,{}],['res',190,190,{R:1000}],['npn',190,240,{}],['l12',270,320,{n:'Chauffage 12 V (40 W)',Rb:3.6,Pn:40,out:true}],['fan',150,320,{n:'Ventilateur 12 V',Rm:60}],['lab',20,320,{E:12,Ri:0.05,n:'Alimentation 12 V'}],['usb',10,230,{}]],
+ w:[[0,0,1,0],[0,4,1,1],[0,1,1,2],[0,0,2,0],[2,1,5,1],[3,0,2,1],[3,1,0,0],[0,8,4,0],[4,1,5,0],[5,2,0,1],[8,0,2,2],[2,3,6,0],[6,1,8,1],[8,0,7,0],[7,1,8,1],[9,0,0,0],[9,1,0,1]],
+ cab:['Source USB 5 V : + → VCC de la carte, − → GND','VCC → VCC du DHT22 ; D4 → DATA ; GND → GND','VCC → bobine C1 du relais ; C2 → collecteur (C) du NPN','diode en parallèle sur la bobine, trait vers VCC','D7 → 1 kΩ → base (B) ; émetteur (E) → GND','+12 V → COM du relais ; NO → chauffage → − 12 V','ventilateur entre + 12 V et − 12 V'],
+ goal:'Couveuse pour œufs de poule : chauffage sous 37,4 °C, arrêt au-dessus de 37,7 °C. Ouvre l’onglet Arduino, choisis l’exemple « Couveuse (œufs de poule) » puis ▶ Exécuter, et change la température du DHT22.'}
 ];
 /* ===== Masse (montages en continu, générateurs, Arduino) ou neutre (secteur) : ajoutée et reliée à chaque montage ===== */
 function realRef(){
@@ -6247,6 +6253,31 @@ const EXPL={
   window.realGo=function(w,f){rg.apply(this,arguments);if(!f)show()};
 })();
 try{REAL.push(...AR,...APM);APM.forEach(m=>{if(m.pan)PAN[REAL.indexOf(m)]=m.pan});realRef();realInit()}catch(e){}
+Object.assign(EX,{"Couveuse (œufs de poule)":`// DHT22 sur D4, relais du chauffage sur D7 (via transistor)
+int chauffage = 7;
+
+void setup() {
+  pinMode(chauffage, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  float t = readTemperature(4);
+  float h = readHumidity(4);
+
+  if (t > 0 && t < 80) {
+    if (t < 37.4) digitalWrite(chauffage, HIGH);
+    if (t > 37.7) digitalWrite(chauffage, LOW);
+  } else {
+    digitalWrite(chauffage, LOW);  // erreur capteur : on coupe
+  }
+
+  Serial.print("T=");
+  Serial.print(t);
+  Serial.print(" C  H=");
+  Serial.println(h);
+  delay(1000);
+}`});Object.assign(EXM,{"Couveuse (œufs de poule)":"Couveuse (DHT22 + chauffage 12 V)"});
 window.arShow=function(){const s=g('arex');if(s.options.length)return;
   Object.keys(EX).forEach((n,i)=>s.add(new Option(n,n)));
   s.onchange=()=>{g('arsrc').value=EX[s.value];g('arm').textContent='Montage : onglet Montage › Réalisations d’appareils › « Arduino : '+EXM[s.value]+' » › Montage prêt.';arStop()};s.onchange()};
@@ -6531,7 +6562,8 @@ const AR={
 'Domotique : thermostat (DHT22 + chauffage)':['Le DHT22 mesure la température. Le programme compare avec la consigne : en dessous, il met le chauffage en marche ; au-dessus, il l’arrête. Pour éviter d’allumer et d’éteindre sans arrêt autour de la consigne, on prévoit une petite marge (hystérésis).',['DHT22 : mesure de température.','Sortie chauffage : commande de puissance.','LED : indique que le chauffage est actif.'],'Régulation « tout ou rien » avec hystérésis, comme un thermostat d’ambiance.'],
 'Domotique : détecteur de gaz (alarme)':['Le capteur de gaz délivre une tension qui augmente avec la concentration de gaz. L’Arduino la lit sur A0. Au-dessus du seuil de danger, le programme déclenche l’alarme sonore et lumineuse.',['Capteur de gaz : sortie analogique.','Buzzer : alarme sonore.','LED : alarme visuelle.'],'Le capteur a besoin d’un temps de préchauffage avant de donner une mesure fiable.'],
 'Domotique : lampe sur relais (basse tension)':['Une broche Arduino ne peut pas commander une lampe directement. Le transistor alimente la bobine du relais, dont le contact commande la lampe. Le relais isole électriquement la commande de la puissance. La diode de roue libre protège le transistor quand la bobine est coupée.',['Broche : signal de commande.','Transistor : alimente la bobine.','Relais : interrupteur isolé.','Diode : protège contre la surtension de la bobine.'],'La partie 230 V ne se câble jamais sur la plaque de montage : ici la lampe est en basse tension.'],
-'Domotique : vanne d’arrosage (électrovanne)':['L’électrovanne contient une bobine qui ouvre la vanne quand elle est alimentée. Comme un relais, c’est une charge inductive : un transistor la commande, une diode de roue libre protège le transistor. Le programme ouvre la vanne pour une durée donnée.',['Broche : signal de commande.','Transistor : commute le courant de la bobine.','Diode : absorbe la surtension à la coupure.','Électrovanne : ouvre ou ferme l’eau.'],'Toute bobine (moteur, relais, électrovanne) demande une diode de roue libre.']
+'Domotique : vanne d’arrosage (électrovanne)':['L’électrovanne contient une bobine qui ouvre la vanne quand elle est alimentée. Comme un relais, c’est une charge inductive : un transistor la commande, une diode de roue libre protège le transistor. Le programme ouvre la vanne pour une durée donnée.',['Broche : signal de commande.','Transistor : commute le courant de la bobine.','Diode : absorbe la surtension à la coupure.','Électrovanne : ouvre ou ferme l’eau.'],'Toute bobine (moteur, relais, électrovanne) demande une diode de roue libre.'],
+'Couveuse (DHT22 + chauffage 12 V)':['Le DHT22 mesure la température et l’humidité. Sous 37,4 °C l’Arduino colle le relais et le chauffage 12 V s’allume ; au-dessus de 37,7 °C il le coupe. Le ventilateur tourne en permanence pour répartir la chaleur.',['DHT22 : mesure température et humidité.','Transistor et diode : commandent la bobine du relais sans abîmer la broche.','Relais : sépare le circuit 12 V de la carte.','Ventilateur : homogénéise l’air.'],'En vrai : ajoute un fusible et un thermostat de sécurité (≈ 40 °C) en série avec le chauffage. Humidité 45 à 55 % jusqu’au jour 18, puis 65 %. Retourne les œufs 3 fois par jour jusqu’au jour 18.']
 };
 Object.keys(AR).forEach(k=>{const v=AR[k];A('Arduino : '+k,v[0],v[1],v[2])});
 
