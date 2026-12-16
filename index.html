@@ -583,17 +583,58 @@ function bbHoles(c){const U=new Set();wires.forEach(w=>{U.add(w[0]);U.add(w[1])}
 function bbAllC(){return comps}
 /* ===== Explication à voix haute ===== */
 let VX=null;
-function vxSteps(){const v=c=>[...Array(NPn(c)).keys()].reduce((a,i)=>a+(VOLT[key(c,i)]||0),0)/NPn(c);
-  const P=comps.filter(c=>!['bb','bat','vs','gnd'].includes(c.t)&&Math.abs(c.I||0)>1e-5).sort((a,b)=>v(b)-v(a)),S=comps.find(c=>c.t==='bat');
-  if(!S||!P.length)return[{t:'Le courant ne circule pas. Vérifie que le circuit est fermé et que l’interrupteur est allumé.'}];
-  return[{c:S,t:'Le courant part de la borne plus de la pile. La pile le pousse, comme une pompe pousse l’eau.'},
-    ...P.map(c=>({c,t:`Il traverse : ${gName(c)}. Courant : ${fmtI(Math.abs(c.I))}. Tension à ses bornes : ${Math.abs(c.V||0).toFixed(1)} volts.`+(c.t==='res'?' La résistance freine le courant.':['led','ledg','bulb'].includes(c.t)?' Elle transforme l’énergie en lumière.':'')})),
-    {c:S,t:'Enfin, il revient à la borne moins de la pile. La boucle est fermée.'}]}
-function vxStop(){VX=null;try{speechSynthesis.cancel()}catch(e){}const b=$('vbar');if(b)b.remove();draw()}
-function vxSay(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(VX.S[VX.k].t.replace('mA','milliampères'));u.lang='fr-FR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const VXR={bat:'La pile est la source d’énergie. Elle pousse le courant de sa borne plus vers sa borne moins, comme une pompe pousse l’eau.',
+vs:'C’est une source de tension : il fournit au montage une tension ou un signal.',
+res:'La résistance freine le courant. Elle protège les autres composants et fixe la valeur du courant. Loi d’Ohm : U = R × I.',
+led:'La LED est une diode qui émet de la lumière. Elle ne laisse passer le courant que dans un sens et doit être protégée par une résistance.',
+ledg:'La LED verte émet de la lumière quand le courant la traverse dans le bon sens. Il faut une résistance pour la protéger.',
+dio:'La diode laisse passer le courant dans un seul sens, de l’anode vers la cathode. Elle bloque le sens inverse.',
+zen:'Ce composant limite la tension : au-delà de son seuil, il conduit et protège le reste du montage.',
+cap:'Le condensateur stocke des charges électriques puis les restitue. Il filtre ou temporise. En continu établi, il bloque le courant.',
+ind:'La bobine stocke de l’énergie dans un champ magnétique et s’oppose aux variations du courant.',
+qz:'Le quartz vibre à une fréquence très précise et sert d’horloge aux circuits.',
+sw:'L’interrupteur ouvre ou ferme le circuit. Fermé, le courant passe. Ouvert, il est coupé.',
+fus:'Le fusible protège le circuit : si le courant est trop fort, il fond et coupe.',
+bulb:'La lampe transforme l’énergie électrique en lumière et en chaleur.',
+buz:'Il transforme le signal électrique en son.',
+mot:'Le moteur transforme l’énergie électrique en mouvement de rotation.',
+phd:'La photodiode laisse passer un courant qui dépend de la lumière reçue.'};
+const VXF={diac:'Le diac reste bloqué jusqu’à son seuil de tension, puis conduit dans les deux sens. Il sert souvent à déclencher un triac.',
+rot:'Le commutateur rotatif choisit un circuit parmi trois positions.',uln:'L’ULN2003 permet à de faibles signaux de commander des charges plus fortes : moteurs, relais.',
+nul:'Le LM386 amplifie un signal audio pour alimenter un haut-parleur.'};
+function vxName(c){let n=c.n||NAMES[c.t]||'Composant';if(c.t==='res'&&!c.f)n+=' de '+fmtR(c.R);if(c.t==='cap'&&c.C)n+=' de '+fmtC(c.C);if(c.t==='bat'&&c.E!==undefined)n+=' de '+c.E+' V';return n}
+function vxSteps(){
+  const L=comps.filter(c=>c.t!=='bb'&&c.t!=='gnd');
+  if(!L.length)return[{t:'La plaque est vide. Pose des composants ou ouvre un montage, puis appuie sur Écouter.'}];
+  L.sort((a,b)=>(isSrc(b)?1:0)-(isSrc(a)?1:0)||a.x-b.x||a.y-b.y);
+  const par={},fd=k=>par[k]===undefined||par[k]===k?(par[k]=k):(par[k]=fd(par[k])),join=(a,b)=>{const x=fd(a),y=fd(b);if(x!==y)par[x]=y};
+  wires.forEach(w=>join(w[0],w[1]));bbU(par,fd);
+  const G=comps.filter(c=>c.t==='gnd');G.slice(1).forEach(g=>join(key(g,0),key(G[0],0)));
+  const tot={},seen={},nom={};L.forEach(c=>{const n=vxName(c);tot[n]=(tot[n]||0)+1});
+  L.forEach(c=>{const n=vxName(c);seen[n]=(seen[n]||0)+1;nom[c.id]=tot[n]>1?n+' numéro '+seen[n]:n});
+  const pin=(c,i)=>c.pn&&c.pn[i]?'broche '+c.pn[i]:c.t==='bat'?(i?'borne moins':'borne plus'):'borne '+(i+1);
+  const links=c=>{const out=[];for(let i=0;i<NPn(c);i++){const r=fd(key(c,i)),to=[];
+      L.forEach(d=>{for(let j=0;j<NPn(d);j++)if((d!==c||j!==i)&&fd(key(d,j))===r)to.push(nom[d.id]+', '+pin(d,j))});
+      if(G.some(g=>fd(key(g,0))===r))to.push('la masse');
+      out.push(pin(c,i)+(to.length?' reliée à : '+to.join(' ; '):' non reliée'))}
+    return'Branchements. '+out.join('. ')+'.'};
+  const state=c=>{if(!SIMON)return'Simulation arrêtée.';if(c.burn)return'Attention : ce composant est grillé.';
+    if(c.t==='sw'&&c.closed!==undefined)return c.closed?'Il est fermé.':'Il est ouvert.';
+    if(REG)return'Le régime est variable : observe les courbes pour ses tensions et courants.';
+    if(NPn(c)>2)return'';const I=Math.abs(c.I||0),V=Math.abs(c.V||0);
+    return I>1e-5?`En ce moment : tension ${V.toFixed(2)} V, courant ${fmtI(I)}.`:`En ce moment : aucun courant notable, tension ${V.toFixed(2)} V.`};
+  const count=Object.entries(tot).map(([n,q])=>q+' fois '+n).join(', ');
+  return[{t:`Ce montage contient ${L.length} composant(s) : ${count}. Voyons-les un par un.`},
+    ...L.map(c=>({c,t:[nom[c.id]+'.',c.doc||(c.f?DOC[c.f]||VXF[c.f]:VXR[c.t])||VXR[c.t]||'Ce module réalise la fonction indiquée par son nom. Repère bien ses broches.',links(c),state(c)].filter(Boolean).join(' ')})),
+    {t:'Fin de l’explication. '+(!SIMON?'Lance la simulation pour voir le montage fonctionner.':L.some(c=>Math.abs(c.I||0)>1e-5)||REG?'Le montage est alimenté.':'Aucun courant ne circule : vérifie que la boucle est fermée et que les interrupteurs sont fermés.')}]}
+let VXA=false;
+function vxStop(){VX=null;VXA=false;try{speechSynthesis.cancel()}catch(e){}const b=$('vbar');if(b)b.remove();draw()}
+function vxSay(){try{speechSynthesis.cancel();const k=VX.k,t=VX.S[k].t,L=window.__vox?window.__vox.chunks(t):[t];
+  L.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='fr-FR';u.rate=.9;
+    if(i===L.length-1)u.onend=()=>{if(VXA&&VX&&VX.k===k){if(k<VX.S.length-1)vxGo(k+1);else VXA=false}};speechSynthesis.speak(u)})}catch(e){}}
 function vxGo(k){if(!VX)return;VX.k=Math.max(0,Math.min(VX.S.length-1,k));let b=$('vbar');
   if(!b){b=document.createElement('div');b.id='vbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:9994;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:10px';document.body.appendChild(b)}
-  b.innerHTML=`<div>${VX.k+1} sur ${VX.S.length}</div><div style="margin:4px 0 8px">${VX.S[VX.k].t}</div><div style="display:flex;gap:8px"><button type="button" style="flex:1" onclick="vxGo(VX.k-1)">◀</button><button type="button" style="flex:2" onclick="vxSay()">🔊 Répéter</button><button type="button" style="flex:1" onclick="vxGo(VX.k+1)">▶</button><button type="button" onclick="vxStop()">✕</button></div>`;draw();vxSay()}
+  b.innerHTML=`<div>${VX.k+1} sur ${VX.S.length}</div><div style="margin:4px 0 8px;max-height:28vh;overflow:auto">${VX.S[VX.k].t}</div><div style="display:flex;gap:8px"><button type="button" style="flex:1" onclick="vxGo(VX.k-1)">◀</button><button type="button" style="flex:2" onclick="vxSay()">🔊 Répéter</button><button type="button" style="flex:1" onclick="vxGo(VX.k+1)">▶</button><button type="button" onclick="vxStop()">✕</button></div><button type="button" style="width:100%;margin-top:8px" onclick="VXA=true;vxGo(0)">▶ Tout écouter à la suite</button>`;draw();vxSay()}
 function vxStart(){GU=null;CMP=null;ERR=false;EAU=false;['gbar','cbar','xbar','wbar'].forEach(i=>{const e=$(i);if(e)e.remove()});if(!SIMON)simT();upd();VX={S:vxSteps(),k:0};vxGo(0);svg.scrollIntoView({block:'start'})}
 function vxMark(){const c=VX&&VX.S[VX.k].c;if(!c||!comps.includes(c))return '';const p=[...Array(NPn(c)).keys()].map(i=>tp(c,i)),X=p.map(q=>q[0]),Y=p.map(q=>q[1]);
   return `<rect x="${Math.min(...X)-10}" y="${Math.min(...Y)-18}" width="${Math.max(...X)-Math.min(...X)+20}" height="${Math.max(...Y)-Math.min(...Y)+36}" rx="10" fill="#ffe27a" fill-opacity=".3" stroke="#ff00c8" stroke-width="3"><animate attributeName="stroke-opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></rect>`}
