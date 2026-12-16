@@ -1903,7 +1903,8 @@ function mpCabImp(r,board){try{
     return q.map(v=>`<path d="M${v[0]} ${v[1]}L${mx} ${my}" stroke="#1d2b26" stroke-width="1.5"/>`).join('')+`<rect x="${mx-bw/2}" y="${my-bh/2}" width="${bw}" height="${bh}" rx="4" fill="#fff" stroke="#1d2b26" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2b26">${rep[i]}</text>`
       +q.map(v=>`<circle cx="${v[0]}" cy="${v[1]}" r="3" fill="#1d2b26"/>`).join('')}).join('');
   const h2='font-weight:700;margin:8px 0 2px';
-  return `<div style="${h2}">Schéma de câblage (bornes et numéros de fils)</div>`+tab(['Fil','De','Vers'],r.w.map((v,k)=>[k+1,br(v[0],v[1]),br(v[2],v[3])]))
+  return `<div style="${h2}">Schéma de câblage (bornes et numéros de fils)</div>`+tab(['Fil','De','Vers','Explication'],r.w.map((v,k)=>{const A=cs[v[0]],B=cs[v[2]],m=A.t==='gnd'?v[2]:B.t==='gnd'?v[0]:null,j=A.t==='gnd'?v[3]:v[1];
+      return [k+1,br(v[0],v[1]),br(v[2],v[3]),m!==null?`La borne ${br(m,j)} (${nom(cs[m])}) est reliée à la masse (0 V).`:`Relier « ${nom(A)} » (${rep[v[0]]}) à « ${nom(B)} » (${rep[v[2]]}).`]}))
     +`<div style="${h2}">Schéma d’implantation</div><svg viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Schéma d’implantation" style="width:100%;max-height:420px;background:#e6f2e6;border-radius:8px">${imp}</svg>`
     +tab(['Repère','Composant'],cs.map((c,i)=>[rep[i],nom(c)]));
 }catch(e){return ''}}
