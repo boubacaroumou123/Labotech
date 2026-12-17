@@ -1894,7 +1894,7 @@ function mpCabImp(r,board){try{
   const cs=board?r.v.map(c=>Object.assign({},c,{_k:c.t})):r.c.map((a,i)=>Object.assign({id:i+1},SIM[a[0]],a[3]||{},{x:a[1],y:a[2],_k:a[0]}));
   const P={res:'R',cap:'C',cer:'C',elc:'C',bat:'G',vs:'G',gnd:'M',led:'D',diode:'D',sw:'S',btn:'S',push:'S',lamp:'H',bulb:'H'},n={};
   const rep=cs.map(c=>{const p=P[c.t]||'X';n[p]=(n[p]||0)+1;return p+n[p]});
-  const nom=c=>mesc((c.n||(SIM[c._k]?nm(c._k):(NAMES[c._k]||c._k)))+val(c));
+  const nom=c=>{const t=String(c.n||(SIM[c._k]?nm(c._k):(NAMES[c._k]||c._k))),v=val(c);return mesc(t.replace(/,/g,'.').includes(v.trim().replace(/,/g,'.'))?t:t+v)};
   const val=c=>c.t==='res'&&c.R!==undefined?' '+fmtR(c.R):['cap','cer','elc'].includes(c.t)&&c.C!==undefined?' '+fmtC(c.C):(c.t==='bat'||c.t==='vs')&&c.E!==undefined?' '+c.E+' V':'';
   const br=(i,j)=>rep[i]+' : '+mesc(cs[i].pn&&cs[i].pn[j]?cs[i].pn[j]:String(+j+1));
   const td='style="border:1px solid var(--line);padding:2px 6px"',row=a=>'<tr>'+a.map(x=>`<td ${td}>${x}</td>`).join('')+'</tr>';
@@ -1905,6 +1905,16 @@ function mpCabImp(r,board){try{
     return q.map(v=>`<path d="M${v[0]} ${v[1]}L${mx} ${my}" stroke="#1d2b26" stroke-width="1.5"/>`).join('')+`<rect x="${mx-bw/2}" y="${my-bh/2}" width="${bw}" height="${bh}" rx="4" fill="#fff" stroke="#1d2b26" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2b26">${rep[i]}</text>`
       +q.map(v=>`<circle cx="${v[0]}" cy="${v[1]}" r="3" fill="#1d2b26"/>`).join('')}).join('');
   const h2='font-weight:700;margin:8px 0 2px';
+  let syn='';
+  if(board){
+    const G=[['Alimentation',c=>/^(bat|vs|ac|gen|sol|usb)/.test(c.t)],['Commande / capteurs',c=>/^(sw|btn|push|pot|ldr|ntc|reed|mic)/.test(c.t)||/photo|thermist|bouton|interrup|potentio|capteur|micro\b/i.test(nom(c))],
+      ['Traitement',c=>/^(npn|pnp|nmos|pmos|mos|scr|triac|diac|ic|ne555|opa|reg|relay|rel)/.test(c.t)||/transistor|thyristor|triac|555|régulateur|relais|ampli|porte|bascule|compteur/i.test(nom(c))],
+      ['Sortie',c=>/^(led|lamp|bulb|mot|buz|spk|hp|seg)/.test(c.t)||/lampe|led|moteur|buzzer|haut-parleur|afficheur/i.test(nom(c))]];
+    const got=G.map(g=>[]);
+    cs.forEach((c,i)=>{for(const k of [0,3,1,2])if(G[k][1](c)){got[k].push(rep[i]);break}});
+    const B=G.map((g,k)=>[g[0],got[k]]).filter(x=>x[1].length);
+    if(B.length>1)syn=`<div style="${h2}">Schéma synoptique</div><div role="img" aria-label="Schéma synoptique" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px">${B.map(([t,l])=>`<div style="border:2px solid #2470a6;border-radius:8px;padding:6px 8px;text-align:center;font-size:12px;background:#d7eaf7;color:#1d2b26"><b>${t}</b><br>${l.join(', ')}</div>`).join('<span style="font-size:18px">→</span>')}</div>`;
+  }
   let calc='';
   if(board){
     const f=x=>x.toFixed(2).replace('.',',');
@@ -1927,7 +1937,7 @@ function mpCabImp(r,board){try{
       calc+=`<div style="${h2}">Fonctionnement de votre montage</div><p style="margin:2px 0;font-size:13px">${on.length?'Parcourus par un courant : '+on.join(' ; ')+'.':'Aucun courant ne circule : vérifie que le circuit est fermé et alimenté.'}${off.length?' Sans courant : '+off.join(' ; ')+'.':''}${mpChg&&cs.some(c=>c.id===mpChg.id)?' <b>'+mpChg.t+'</b>':''}</p>`;
     }
   }
-  return `<div style="${h2}">Schéma de câblage (bornes et numéros de fils)</div>`+tab(['Fil','De','Vers','Explication'],r.w.map((v,k)=>{const A=cs[v[0]],B=cs[v[2]],m=A.t==='gnd'?v[2]:B.t==='gnd'?v[0]:null,j=A.t==='gnd'?v[3]:v[1];
+  return syn+`<div style="${h2}">Schéma de câblage (bornes et numéros de fils)</div>`+tab(['Fil','De','Vers','Explication'],r.w.map((v,k)=>{const A=cs[v[0]],B=cs[v[2]],m=A.t==='gnd'?v[2]:B.t==='gnd'?v[0]:null,j=A.t==='gnd'?v[3]:v[1];
       return [k+1,br(v[0],v[1]),br(v[2],v[3]),m!==null?`La borne ${br(m,j)} (${nom(cs[m])}) est reliée à la masse (0 V).`:`Relier « ${nom(A)} » (${rep[v[0]]}) à « ${nom(B)} » (${rep[v[2]]}).`]}))
     +`<div style="${h2}">Schéma d’implantation</div><svg viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Schéma d’implantation" style="width:100%;max-height:420px;background:#e6f2e6;border-radius:8px">${imp}</svg>`
     +tab(['Repère','Composant'],cs.map((c,i)=>[rep[i],nom(c)]))+calc;
@@ -12473,6 +12483,27 @@ let d=null;
 head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=win.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
 head.addEventListener('pointermove',e=>{if(!d)return;win.style.right='auto';win.style.left=Math.max(0,Math.min(innerWidth-120,e.clientX-d.x))+'px';win.style.top=Math.max(0,Math.min(innerHeight-50,e.clientY-d.y))+'px'});
 head.addEventListener('pointerup',()=>{d=null});head.addEventListener('pointercancel',()=>{d=null});
+})();
+</script>
+<style>
+#projbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;justify-content:flex-end;padding:6px 0}
+#projbar button{font-size:15px;padding:8px 12px}
+#les:not(:fullscreen) #projbar .pz{display:none}
+#les:fullscreen{overflow:auto;background:#fff;color:#111;padding:0 2vw 40px;--pz:1.6}
+#les:fullscreen>*:not(#projbar){zoom:var(--pz);max-width:calc(94vw / var(--pz));margin-left:auto;margin-right:auto}
+#les:fullscreen img{max-width:100%;width:100%;height:auto}
+</style>
+<script>
+/* mode projection des leçons (Module 11 et Module 26) */
+(function(){const old=window.leShow;if(!old)return;let z=1.6;
+window.leShow=function(){const res=old.apply(this,arguments),l=document.getElementById('les');
+  if(!document.getElementById('projbar')){const b=document.createElement('div');b.id='projbar';
+    b.innerHTML='<button type="button" class="pz" data-z="-0.2">A−</button><button type="button" class="pz" data-z="0.2">A+</button><button type="button" id="projbtn">🖥️ Projeter</button>';
+    b.onclick=e=>{const t=e.target;if(t.dataset.z){z=Math.min(3,Math.max(1,z+ +t.dataset.z));l.style.setProperty('--pz',z)}
+      else if(t.id==='projbtn'){if(document.fullscreenElement)document.exitFullscreen();else if(l.requestFullscreen)l.requestFullscreen()}};
+    l.prepend(b)}
+  return res};
+document.addEventListener('fullscreenchange',()=>{const t=document.getElementById('projbtn');if(t)t.textContent=document.fullscreenElement?'✕ Quitter':'🖥️ Projeter'});
 })();
 </script>
 </body>
