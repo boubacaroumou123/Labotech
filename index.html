@@ -12506,5 +12506,59 @@ window.leShow=function(){const res=old.apply(this,arguments),l=document.getEleme
 document.addEventListener('fullscreenchange',()=>{const t=document.getElementById('projbtn');if(t)t.textContent=document.fullscreenElement?'✕ Quitter':'🖥️ Projeter'});
 })();
 </script>
+<style>
+#mso{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--ink);overflow:auto;padding:12px;font:15px/1.4 system-ui,sans-serif}
+#mso[hidden]{display:none}#mso .w{max-width:620px;margin:auto;padding-bottom:70px}
+#mso button,#mso select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#mso .r{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}#mso .r>*{flex:1}
+#mso svg{width:100%;background:var(--panel);border-radius:10px}
+#mso i{font-style:normal;text-align:center;padding:8px 2px;border:2px solid var(--line);border-radius:8px;font-size:12px;background:var(--panel)}
+#mso i.on{background:#f28c00;border-color:#f28c00;color:#000}#mso i.ko{background:#e00000;border-color:#e00000;color:#fff}
+#mso input{width:100%}
+</style>
+<div id="mso" hidden><div class="w">
+<div class="r"><b>Modélisation et simulation : portail coulissant</b><button id="msx" style="flex:0">Fermer</button></div>
+<svg viewBox="0 0 320 120">
+<path d="M0 100H320" stroke="#888" stroke-width="3"/><rect x="150" y="30" width="10" height="70" fill="#667"/><rect x="284" y="30" width="10" height="70" fill="#667"/>
+<g id="msg"><rect x="160" y="42" width="124" height="54" fill="none" stroke="#0a3a9a" stroke-width="5"/><path d="M185 42v54M210 42v54M235 42v54M260 42v54" stroke="#0a3a9a" stroke-width="4"/></g>
+<circle id="msl" cx="289" cy="22" r="8" fill="#999"/><path id="msb" d="M155 80H289" stroke="#e00000" stroke-dasharray="4"/>
+<rect id="mso2" x="212" y="66" width="24" height="34" fill="#964b00" visibility="hidden"/>
+</svg>
+<p id="mst" aria-live="polite"></p>
+<div class="r"><button id="msc">Télécommande</button><button id="msh" aria-pressed="false">Poser un obstacle</button></div>
+<b>Chaîne d’information</b><div class="r"><i id="c0">Acquérir<br>capteurs</i><i id="c1">Traiter<br>automate</i><i id="c2">Communiquer<br>ordres, feu</i></div>
+<b>Chaîne d’énergie</b><div class="r"><i id="c3">Alimenter<br>secteur</i><i id="c4">Distribuer<br>relais</i><i id="c5">Convertir<br>moteur</i><i id="c6">Transmettre<br>pignon</i></div>
+<div class="r"><label for="msp">Panne à diagnostiquer</label><select id="msp"><option value="-1">Aucune</option><option value="0">Récepteur radio</option><option value="1">Automate</option><option value="3">Coupure secteur</option><option value="4">Relais</option><option value="5">Moteur</option><option value="6">Pignon-crémaillère</option></select></div>
+<h3>Écarts avec le cahier des charges</h3>
+<p>Exigences : ouverture complète, en moins de 6 s.</p>
+<label>Position du capteur fin de course : <b id="msfv"></b><input id="msf" type="range" min="50" max="100" value="75"></label>
+<label>Vitesse du moteur (résistance ajustable) : <b id="msvv"></b><input id="msv" type="range" min="8" max="25" value="11"></label>
+<p id="msr"></p>
+</div></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),box=$('mso');let p=0,d=0,obs=false,last=0,msg='Portail fermé. Appuie sur la télécommande.';
+function draw(){const f=+$('msf').value,v=+$('msv').value,k=+$('msp').value,t=f/v;
+$('msg').setAttribute('transform','translate('+(-p*1.24)+' 0)');
+$('msl').setAttribute('fill',d&&Math.floor(Date.now()/300)%2?'#f28c00':'#999');
+$('mso2').setAttribute('visibility',obs?'visible':'hidden');$('msb').setAttribute('stroke',obs?'#f28c00':'#e00000');
+for(let n=0;n<7;n++){const c=$('c'+n);c.className=n===k?'ko':(d&&(k<0||n<k))||(obs&&n===0)?'on':''}
+$('mst').textContent=msg;$('msfv').textContent=f+' % de la largeur';$('msvv').textContent=v+' % par seconde';
+$('msr').innerHTML=(f<100?'❌':'✅')+' Ouverture : '+f+' %<br>'+(t<6?'✅':'❌')+' Durée : '+t.toFixed(1)+' s'+(f===100&&t<6?'<br><b>Conforme au cahier des charges.</b>':'')}
+function step(now){const s=Math.min((now-last)/1000,.1);last=now;const k=+$('msp').value,f=+$('msf').value;
+if(d&&k<0){p+=d*+$('msv').value*s;
+if(d>0&&p>=f){p=f;d=0;msg='Fin de course atteinte : le moteur s’arrête.'}
+if(d<0&&p<=0){p=0;d=0;msg='Portail fermé.'}}
+draw();if(!box.hidden)requestAnimationFrame(step)}
+$('msc').onclick=()=>{const k=+$('msp').value;
+if(k>=0){d=0;msg='Le portail ne bouge pas. Suis les blocs : où le flux s’arrête-t-il ?';if(k>0)d=p>0?-1:1;return}
+d=d?-d:(p>0?-1:1);if(d<0&&obs){d=0;msg='Photocellule coupée : fermeture interdite.';return}
+msg=d>0?'Ouverture en cours.':'Fermeture en cours.'};
+$('msh').onclick=e=>{obs=!obs;e.target.textContent=obs?'Retirer l’obstacle':'Poser un obstacle';e.target.setAttribute('aria-pressed',obs);
+if(obs&&d<0){d=1;msg='Obstacle détecté : le portail se rouvre.'}};
+$('msp').onchange=()=>{d=0;msg='Appuie sur la télécommande et observe les blocs.'};
+$('msx').onclick=()=>box.hidden=true;
+const t=$('t21');if(t){const b=document.createElement('button');b.type='button';b.textContent='Modélisation';
+b.onclick=()=>{box.hidden=false;last=performance.now();requestAnimationFrame(step)};t.after(b)}})();
+</script>
 </body>
 </html>
