@@ -1274,7 +1274,7 @@ const MTT=[['Passifs',[['Résistance','Ω','valeur du code couleur ± tolérance
 const mtTbl=()=>`<details class="an mx" style="margin-top:8px"><summary><b>Tous les composants du catalogue : quelle mesure ?</b></summary>`+MTT.map(([g,rs])=>`<div style="margin:10px 0 2px"><b>${g}</b></div>`+rs.map(([n,f,a,k])=>{const i=k?MTE.findIndex(x=>x.n.startsWith(k)):-1;return`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:5px 0"><div style="flex:1 1 200px"><b>${mesc(n)}</b><div class="m" style="margin:2px 0"><b>${f}</b> · ${mesc(a)}</div></div>${i>=0?`<button onclick="mtG(${i});$('mtr').scrollIntoView()" style="padding:5px 10px">Essayer</button>`:''}</div>`}).join('')).join('')+`</details>`;
 let mtI=0,mtFn=1,mtR=null,mtB=null,mtTm=null;const mtS={};
 function mtF(i){mtFn=i;mtShow()}
-function mtG(i){mtI=i;mtR=mtB=null;mtShow()}
+function mtG(i){mtDemoStop();mtI=i;mtR=mtB=null;mtShow()}
 function mtP(p){const S=mtS[mtI];if(!mtR)mtR=p;else if(!mtB&&p!==mtR){mtB=p;S.t0=Date.now()}else{mtR=p;mtB=null}mtShow()}
 function mtT(k,v){const S=mtS[mtI];S[k]=v;if(k==='lien'&&v)S.fuse=0;mtShow()}
 function mtX(a){const S=mtS[mtI];if(a==='sw'){[mtR,mtB]=[mtB,mtR]}else if(a==='rs'){mtR=mtB=null}else if(a==='fu'){S.fuse=0}mtShow()}
@@ -1285,6 +1285,35 @@ const AN=[['OFF','',0],['V⎓10','V',10],['V⎓50','V',50],['V⎓250','V',250],[
 const mtNum=(t,u)=>/^-?[\d.]+$/.test(t)?parseFloat(t)*({mV:1e-3,V:1,mA:1e-3,A:1,'Ω':1,'kΩ':1e3,'MΩ':1e6}[u]||1):NaN;
 function mtA(i){mtAf=i;mtZ=0;mtShow()}
 function mtM(v){mtAn=v;mtShow()}
+/* ===== Démo animée : les cordons se posent tout seuls sur le composant, puis le ✓ / ✗ apparaît ===== */
+var mtDT=null;
+function mtDemoStop(){clearTimeout(mtDT);mtDT=null;var b=document.getElementById('mtdb');if(b)b.remove()}
+function mtDemo(){
+ mtDemoStop();mtAn=0;
+ const e=MTE[mtI],S0=mtS[mtI],fn=e.good[0],ids=e.P.map(q=>q[0]);
+ const nm=id=>{const q=e.P.find(z=>z[0]===id);return q&&q[1]?q[1]:id};
+ let pr=[];
+ ids.forEach(a=>ids.forEach(b=>{if(a===b)return;let r;try{r=e.r(fn,a,b,Object.assign({},S0))}catch(x){r=0}
+  if(r&&!r[5]&&r[0]!=='---'&&r[0]!=='FUSE')pr.push([a,b,r[0],r[1]||''])}));
+ pr=pr.filter(x=>x[2]!=='OL').slice(0,2).concat(pr.filter(x=>x[2]==='OL').slice(0,2));
+ if(!pr.length)pr=[[ids[0],ids[1],'','']];
+ const bn=document.createElement('div');bn.id='mtdb';bn.setAttribute('role','status');
+ bn.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#10241c;color:#fff;border:2px solid #f2b632;border-radius:12px;padding:10px 12px;font:600 15px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px #0008;max-width:640px;margin:auto';
+ bn.innerHTML='<span id="mtdt" style="flex:1"></span><button id="mtds" style="background:#f2b632;color:#1b1500;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer">Arrêter</button>';
+ document.body.appendChild(bn);
+ const say=t=>{const x=document.getElementById('mtdt');if(x)x.textContent=t};
+ document.getElementById('mtds').onclick=()=>{mtDemoStop();mtX('rs')};
+ const st=[];
+ st.push([1500,()=>{mtX('rs');mtF(0);const m=document.getElementById('mtr');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});say('Démo : '+e.n+'. Les sondes sont retirées, le multimètre est éteint.')}]);
+ st.push([1800,()=>{mtF(fn);say('1. Tourne le cadran sur '+DMN[fn]+' '+DML[fn]+'.')}]);
+ pr.forEach(([a,b,v,u],k)=>{
+  st.push([1500,()=>{mtX('rs');mtP(a);say('2. Pose la sonde rouge sur '+nm(a)+'.')}]);
+  st.push([2600,()=>{mtP(b);say('3. Pose la sonde noire sur '+nm(b)+(v?' : l’écran affiche '+(v==='OL'?'OL (sens bloqué)':v+(u?' '+u:''))+'.':'.'))}]);
+ });
+ st.push([3200,()=>say('Si le test est correct, un ✓ vert apparaît sur l’écran. Un ✗ rouge signale un composant défectueux. À toi de jouer !')]);
+ let i=0;const run=()=>{if(i>=st.length){mtDemoStop();return}const[d,f]=st[i++];f();mtDT=setTimeout(run,d)};
+ run();
+}
 function mtZf(){mtZ=1;mtShow()}
 function anSvg(pos,sel,R,B){
   const a=AN[sel],cx=110,cy=138,P=(p,r)=>{const t=(-50+p*100)*Math.PI/180;return[(cx+r*Math.sin(t)).toFixed(1),(cy-r*Math.cos(t)).toFixed(1)]},lin=a[1]&&a[1]!=='R';let s='';
@@ -1321,7 +1350,7 @@ function mtShow(){
   const mtr=`<div style="position:relative;width:min(100%,calc(270px*var(--s)));flex:0 0 auto">${dmSvg(mtFn,m||'',u||'',t||'',!!bp,mtR,mtB,'mtF')}${ckH}</div>`;
   clearInterval(mtTm);if(e.cap&&(mtAn?AN[mtAf][1]==='R':mtFn===4)&&both)mtTm=setInterval(()=>{$('mtr').hidden?clearInterval(mtTm):mtShow()},500);
   $('mtr').innerHTML=`<p class="sub">Apprends à mesurer chaque composant : choisis-le, tourne le cadran, puis touche les points du composant pour poser la sonde rouge puis la noire.</p><div class="acts" style="margin-bottom:6px"><button class="${mtAn?'':'p'}" onclick="mtM(0)">Multimètre numérique</button><button class="${mtAn?'p':''}" onclick="mtM(1)">Multimètre analogique</button></div><select onchange="mtG(+this.value)" style="width:100%;margin-bottom:6px">${mtOpts()}</select>`
-  +mcard(mesc(e.n),`<div class="m">${mesc(e.d)}</div>${board}${tg}<div class="acts"><button onclick="mtX('rs')">Retirer les sondes</button><button onclick="mtX('sw')">Inverser les sondes</button>${S.fuse?'<button class="p" onclick="mtX(\'fu\')">Remplacer le fusible</button>':''}</div>`)
+  +mcard(mesc(e.n),`<div class="m">${mesc(e.d)}</div>${board}${tg}<div class="acts"><button class="p" onclick="mtDemo()">▶ Démo animée</button><button onclick="mtX('rs')">Retirer les sondes</button><button onclick="mtX('sw')">Inverser les sondes</button>${S.fuse?'<button class="p" onclick="mtX(\'fu\')">Remplacer le fusible</button>':''}</div>`)
   +(mtAn?mtAnH(e,S,both,good):''+mcard('Multimètre',`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${mtr}<div style="flex:1 1 220px"><b>${MTE[mtI].n}</b><div class="m" style="margin:4px 0">Fonction : ${DMN[mtFn]} ${DML[mtFn]}.<br>Sonde rouge (${mtFn===7?'10A':'VΩ'}) : ${mtR?'sur '+mtR:'à poser'} · noire (COM) : ${mtB?'sur '+mtB:'à poser'}.</div>${!both&&mtFn?'<div class="m">Touche deux points du composant.</div>':''}${nt?`<div class="${wn||ckKo?'ko':'ok'}">${ckOn?(ckKo?'✗ ':'✓ ')+'':''}${mesc(nt)}</div>`:''}${bad?`<div class="ko" style="margin-top:4px">Fonction peu adaptée ici : utilise ${good}.</div>`:''}<div class="acts">${DML.map((s,i)=>`<button class="${i===mtFn?'p':''}" onclick="mtF(${i})" style="flex:1 1 45%;text-align:left;padding:6px 8px">${DMN[i]} ${s}</button>`).join('')}</div></div></div>`)
   +mcard('Comment mesurer',`<p style="margin:2px 0"><b>Fonction conseillée :</b> ${good}</p><ol style="margin:4px 0;padding-left:22px">${e.how.map(s=>`<li style="margin:4px 0">${mesc(s)}</li>`).join('')}</ol>`))+mtTbl()
 }
