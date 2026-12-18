@@ -516,7 +516,7 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <input id="s3t" type="range" min="200" max="450" step="5" value="350" style="width:100%">
 <div style="margin-top:6px">Chauffe de la pastille : <b id="s3pt">25</b> °C</div><div class="mt"><i id="s3hb"></i></div>
 <div>Quantité d’étain</div><div class="mt"><i id="s3tb"></i></div>
-<div class="acts"><button id="s3i1" type="button" style="flex:1 1 40%">🔥 Poser le fer</button><button id="s3i2" type="button" class="hd" style="flex:1 1 40%;-webkit-user-select:none;user-select:none;touch-action:none">🧵 Étain (maintenir)</button></div>
+<div class="acts"><button id="s3fp" type="button" style="flex:1 1 100%">🔌 Fer allumé · 350 °C</button><button id="s3i1" type="button" style="flex:1 1 40%">🔥 Poser le fer</button><button id="s3i2" type="button" class="hd" style="flex:1 1 40%;-webkit-user-select:none;user-select:none;touch-action:none">🧵 Étain (maintenir)</button></div>
 </div>
 <div id="s3sum" style="margin-top:6px"></div>
 <div id="s3r"></div>
@@ -12991,7 +12991,7 @@ function nz(v){const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l
 function cr(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
 function mk(){
  G={ins:CMP.map(()=>0),insT:CMP.map(()=>0),pads:[],sel:-1,iron:0,ironOn:false,feed:false,test:null,
-    yaw:-0.35,pitch:0.95,tp:null,ty:null,auto:false,selC:-1,zoom:1.0,T:350,msg:'',glow:0,tested:false,place:null,hov:null,wires:[],wm:false,wa:null,sim:{on:false,acc:9,t:0,v:null,gl:{},led:{},hv:{},rows:[],msgs:[],alerts:[],err:'',html:'',sig:''}};
+    yaw:-0.35,pitch:0.95,tp:null,ty:null,auto:false,selC:-1,zoom:1.0,T:350,pw:true,Tt:350,ix:hx(COLS-1)+7,iz:hz(ROWS-1)+5,dg:false,msg:'',glow:0,tested:false,place:null,hov:null,wires:[],wm:false,wa:null,sim:{on:false,acc:9,t:0,v:null,gl:{},led:{},hv:{},rows:[],msgs:[],alerts:[],err:'',html:'',sig:''}};
  CMP.forEach((c,ci)=>c.pins.forEach((p,pi)=>G.pads.push({ci,pi,c:p[0],r:p[1],Tp:25,h:0,tin:0,res:null,Tm:350})));
 }
 /* ---------- géométrie ---------- */
@@ -13377,14 +13377,15 @@ function component(c,ci){
  }else gen(c,o,ps,cx,cz,legV);
 }
 function iron(){
- const sp=G.sel>=0?G.pads[G.sel]:null;if(!sp||G.iron<0.01)return;
- const x=hx(sp.c),z=hz(sp.r),away=(1-G.iron)*16;
+ const sp=G.sel>=0?G.pads[G.sel]:null;
+ const x=G.ix,z=G.iz,away=G.dg?3:(1-G.iron)*16;
  const d=nz([0.85,-0.45,0.25]),T0=[x,-HB-0.45,z];
  const q=l=>[T0[0]+d[0]*(l+away),T0[1]+d[1]*(l+away),T0[2]+d[2]*(l+away)];
- tube(q(0),q(12),0.55,1.9,12,[150,156,162],{hl:.8});
- tube(q(12),q(18),2.3,2.3,12,[190,120,40],{hl:.3});
+ const h=Math.max(0,Math.min(1,(G.Tt-100)/300));
+ tube(q(0),q(12),0.55,1.9,12,[150+105*h,156-80*h,162-130*h],{hl:.8});
+ tube(q(12),q(18),2.3,2.3,12,G.pw?[60,200,90]:[95,95,100],{hl:.3});
  tube(q(18),q(36),2.6,2.6,12,[40,40,46],{hl:.3});
- if(G.feed&&sp.Tp>=217&&sp.tin<100){
+ if(sp&&G.feed&&sp.Tp>=217&&sp.tin<100){
   const a=[x-0.5,-HB-0.5,z+0.1],b=[x-14,-HB-9,z-9];
   tube(a,b,0.45,0.45,8,[215,220,225],{hl:.9});
  }
@@ -13507,29 +13508,69 @@ const MSG={
  m:'Pas assez d’étain : le joint est fragile. Ajoute de l’étain jusqu’à former un petit cône.',
  b:'Pastille brûlée : trop chaud ou trop longtemps. Baisse la température ou chauffe moins.'
 };
-let ironT=0;
+let ironT=0,ironMsg='';
+/* ---------- déplacer la panne au doigt ---------- */
+const IRD=nz([0.85,-0.45,0.25]);
+function unP(sx,sy,y){/* inverse de P() pour un point du plan horizontal d'ordonnée y */
+ const cy=Math.cos(G.yaw),sy_=Math.sin(G.yaw),cp=Math.cos(G.pitch),sp=Math.sin(G.pitch),f=FOC*G.zoom;
+ const u=(sx-360)/f,v=(250-sy)/f,den=sp-v*cp;if(Math.abs(den)<1e-4)return null;
+ const Z=(v*(DIST-y*sp)-y*cp)/den,d=-y*sp+Z*cp+DIST,X=u*d;
+ return[X*cy-Z*sy_,X*sy_+Z*cy];
+}
+function cvPt(e){const cv=$('s3c'),r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+function ironHit(e){
+ if(G.place||G.wm||!allIns()||G.pitch>=0.05||G.tp!==null)return false;
+ const[mx,my]=cvPt(e),away=(1-G.iron)*16;let best=1e9;
+ [0,10,22,34].forEach(l=>{const q=P(G.ix+IRD[0]*(l+away),-HB-0.45+IRD[1]*(l+away),G.iz+IRD[2]*(l+away));best=Math.min(best,Math.hypot(q[0]-mx,q[1]-my))});
+ return best<Math.max(30,3.2*P(0,0,0)[3]);
+}
+function startIron(e){
+ if(G.ironOn){const b=$('s3i1');if(b.onclick)b.onclick()}
+ G.ironOn=false;G.feed=false;G.dg=true;moveIron(e);
+}
+function moveIron(e){
+ const[mx,my]=cvPt(e),away=3,r=unP(mx,my-46,-HB-0.45+IRD[1]*away);if(!r)return;
+ const x=Math.max(-BW,Math.min(BW,r[0]-IRD[0]*away)),z=Math.max(-BD,Math.min(BD,r[1]-IRD[2]*away));
+ G.ix=x;G.iz=z;
+ let bi=-1,bd=1.7;G.pads.forEach((p,i)=>{if(p.res!==null)return;const dd=Math.hypot(hx(p.c)-x,hz(p.r)-z);if(dd<bd){bd=dd;bi=i}});
+ if(bi!==G.sel){G.sel=bi;G.msg=bi>=0?'Pastille '+CMP[G.pads[bi].ci].id+'-'+(G.pads[bi].pi+1)+' : relâche pour poser la panne.':'';refresh()}
+}
+function dropIron(){
+ G.dg=false;const p=G.sel>=0?G.pads[G.sel]:null;
+ if(p&&p.res===null){G.ironOn=true;G.iron=0.81;G.feed=false;G.msg='Panne posée sur '+CMP[p.ci].id+'-'+(p.pi+1)+'. Attends que la pastille chauffe, maintiens « Étain », puis soulève la panne (touche-la et glisse-la).'}
+ else{G.sel=-1;G.ironOn=false;G.msg='Glisse la panne jusqu’à une pastille : elle s’aimante, puis relâche.'}
+ refresh();
+}
+
 function step(dt){
  const sp=G.sel>=0?G.pads[G.sel]:null;
  G.iron+=((G.ironOn?1:0)-G.iron)*Math.min(1,dt*9);
+ G.Tt+=((G.pw?G.T:25)-G.Tt)*(1-Math.exp(-dt/(G.pw?2.5:30)));
+ if(!G.dg&&sp){const k=Math.min(1,dt*14);G.ix+=(hx(sp.c)-G.ix)*k;G.iz+=(hz(sp.r)-G.iz)*k}
  if(G.tp!==null){const d=G.tp-G.pitch;if(Math.abs(d)<.01){G.pitch=G.tp;G.tp=null;refresh()}else G.pitch+=d*Math.min(1,dt*4.5)}
  if(G.ty!==null){const d=G.ty-G.yaw;if(Math.abs(d)<.01){G.yaw=G.ty;G.ty=null}else G.yaw+=d*Math.min(1,dt*4.5)}
  if(G.auto&&!drag&&G.tp===null&&G.ty===null)G.yaw+=dt*0.7;
  G.glow+=((G.test&&G.test.ok?1:0)-G.glow)*Math.min(1,dt*4);
  G.pads.forEach(p=>{
   if(p.res!==null)return;
-  const touch=p===sp&&G.ironOn&&G.iron>.7&&G.T>=150;
+  const touch=p===sp&&G.ironOn&&G.iron>.7&&G.Tt>=150;
   if(touch){
-   p.Tm=G.T;
-   p.Tp+=(G.T*0.92-p.Tp)*(1-Math.exp(-dt/1.2));
-   if(p.Tp>=217)p.h+=dt*Math.max(0,Math.min(1.5,(G.T-180)/170));
+   p.Tm=G.Tt;
+   p.Tp+=(G.Tt*0.92-p.Tp)*(1-Math.exp(-dt/1.2));
+   if(p.Tp>=217)p.h+=dt*Math.max(0,Math.min(1.5,(G.Tt-180)/170));
    if(G.feed&&p.Tp>=217)p.tin=Math.min(100,p.tin+25*dt);
-   if(G.T>410||p.h>HEATOK(p)){p.res='b';G.ironOn=false;G.feed=false;G.msg=MSG.b;sumUpdate();refresh()}
+   if(G.Tt>410||p.h>HEATOK(p)){p.res='b';G.ironOn=false;G.feed=false;G.msg=MSG.b;sumUpdate();refresh()}
   }else p.Tp=Math.max(25,p.Tp-60*dt);
  });
+ if(sp&&G.ironOn&&G.iron>.7&&sp.res===null&&G.Tt<150){
+  const m=G.pw?'La panne chauffe encore ('+Math.round(G.Tt)+' °C) : attends au moins 150 °C.':'Le fer est éteint : appuie sur « 🔌 Fer » pour l’allumer et attends que la panne chauffe.';
+  const el=$('s3m');if(el&&el.textContent!==m){el.textContent=m;ironMsg=m}
+ }
  simStep(dt);
  meters();
 }
 function meters(){
+ const fp=$('s3fp');if(fp){const t='🔌 Fer '+(G.pw?'allumé':'éteint')+' · '+Math.round(G.Tt)+' °C';if(fp.textContent!==t)fp.textContent=t;const c=G.pw?'p':'';if(fp.className!==c)fp.className=c}
  const sp=G.sel>=0?G.pads[G.sel]:null;if(!sp)return;
  const m=HEATOK(sp);
  $('s3hb').style.width=Math.min(100,sp.h/m*100)+'%';
@@ -13563,8 +13604,8 @@ function refresh(){
   else if(!CMP.length)m='La carte est vide : choisis un composant plus bas (« Ajouter un composant »), puis touche un trou de la carte.';
   else if(!ai)m='Étape 1 : insère les composants du côté composants.';
   else if(!below)m='Étape 2 : retourne la carte pour voir le côté cuivre.';
-  else if(!sp||sp.res!==null)m=allDone()?'Tous les joints sont faits : teste la carte, puis tourne-la et touche un composant.':'Étape 3 : touche une pastille pour la souder.';
-  else m='Pastille '+CMP[sp.ci].id+'-'+(sp.pi+1)+' : pose le fer, attends que la pastille chauffe, ajoute l’étain, puis retire le fer.';
+  else if(!sp||sp.res!==null)m=allDone()?'Tous les joints sont faits : teste la carte, puis tourne-la et touche un composant.':'Étape 3 : touche la panne du fer et fais-la glisser sur une pastille (ou touche la pastille).';
+  else m='Pastille '+CMP[sp.ci].id+'-'+(sp.pi+1)+' : pose le fer (ou glisse la panne dessus), attends que la pastille chauffe, ajoute l’étain, puis retire le fer.';
  }
  if(G.place&&!G.msg)m='📍 Touche le trou où poser la patte 1 du composant (vue de dessus). Les ronds verts montrent où il se posera.';
  $('s3m').textContent=m;sumUpdate();simUI();
@@ -13579,13 +13620,14 @@ window.s3Toggle=function(){
 function init(){
  loadDef();mk();buildIns();buildUI();
  $('s3a').onclick=()=>CMP.forEach((c,i)=>ins(i));
- $('s3f').onclick=()=>{G.tp=G.pitch>0?-0.95:0.95;G.msg='';G.sel=-1;G.selC=-1;G.ironOn=false;G.feed=false;showInfo();refresh()};
+ $('s3f').onclick=()=>{G.tp=G.pitch>0?-0.95:0.95;G.msg=G.pitch>0?'Carte retournée : touche la panne du fer et fais-la glisser sur une pastille, puis relâche.':'';G.sel=-1;G.selC=-1;G.ironOn=false;G.feed=false;showInfo();refresh()};
  $('s3v0').onclick=()=>{G.tp=0.95;G.ty=-0.35;G.auto=false;refresh()};
  $('s3v1').onclick=()=>{G.tp=-0.95;G.ty=-0.35;G.auto=false;refresh()};
  $('s3v2').onclick=()=>{G.tp=0.18;G.ty=-0.35;G.auto=false;refresh()};
  $('s3v3').onclick=()=>{G.auto=!G.auto;G.tp=G.pitch<0.05?0.5:G.tp;refresh()};
  $('s3z').oninput=e=>{G.zoom=+e.target.value};
  $('s3t').oninput=e=>{G.T=+e.target.value;$('s3tv').textContent=G.T};
+ $('s3fp').onclick=()=>{G.pw=!G.pw;G.msg=G.pw?'Fer allumé : la panne chauffe jusqu’à '+G.T+' °C.':'Fer éteint : la panne refroidit lentement, elle reste chaude un moment.';refresh()};
  $('s3i1').onclick=()=>{const p=G.pads[G.sel];if(!p||p.res!==null)return;G.ironOn=!G.ironOn;G.msg='';
   if(!G.ironOn){G.feed=false;if(p.tin>0){fin(p);G.msg=MSG[p.res]}else{G.msg='Aucun étain déposé : pas de soudure. Recommence.';p.h=0}refresh()}
   else refresh()};
@@ -13596,11 +13638,11 @@ function init(){
  $('s3te').onclick=test;
  $('s3n').onclick=()=>{mk();$('s3r').innerHTML='';$('s3ci').innerHTML='';$('s3t').value=350;$('s3tv').textContent=350;G.T=350;$('s3z').value=1.0;refresh()};
  const cv=$('s3c');
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,mv:0,sx:e.clientX,sy:e.clientY}};
- cv.onpointermove=e=>{hover(e);if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,mv:0,sx:e.clientX,sy:e.clientY};if(ironHit(e)){drag.iron=true;startIron(e)}};
+ cv.onpointermove=e=>{hover(e);if(!drag)return;if(drag.iron){moveIron(e);return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
   if(drag.mv>6){G.yaw+=dx*0.008;G.pitch=Math.max(-1.45,Math.min(1.45,G.pitch+dy*0.008));G.tp=null}};
- cv.onpointerup=e=>{if(drag&&drag.mv<=6)pick(e);drag=null;refresh()};
- cv.onpointercancel=()=>{drag=null};
+ cv.onpointerup=e=>{if(drag&&drag.iron)dropIron();else if(drag&&drag.mv<=6)pick(e);drag=null;refresh()};
+ cv.onpointercancel=()=>{if(drag&&drag.iron)dropIron();drag=null};
  simInit();
  refresh();
 }
