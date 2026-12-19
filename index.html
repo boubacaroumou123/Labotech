@@ -14072,5 +14072,163 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 requestAnimationFrame(loop);
 })();
 </script>
+<script id="simjs">
+/* Onglet Simulateur : analogie de l’eau, curseurs « et si ? », électrons visibles */
+(function(){
+const $=i=>document.getElementById(i),prev=window.tab,stu=$('stu'),bt=$('tStu');
+if(typeof prev!=='function'||!stu||!bt)return;
+const b=document.createElement('button');b.id='tSim';b.textContent='Simulateur';bt.after(b);
+const sec=document.createElement('div');sec.id='sim';sec.hidden=true;stu.after(sec);
+sec.innerHTML='<style>#sim{padding:10px;max-width:760px;margin:auto;color:var(--ink)}#sim .r{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}#sim .sb{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}#sim .sb.on{background:var(--acc);color:#fff;border-color:var(--acc)}#sim canvas{width:100%;aspect-ratio:9/5;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:block}#sim label{display:block;font-size:14px;margin:6px 0}#sim input[type=range]{width:100%}#smU{border:2px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0}#smU p{margin:6px 0}#sim .n{font-size:14px;color:var(--mute);margin:6px 0}</style><h2 style="margin:4px 0">Simulateur : comprendre le circuit</h2><div class="r" id="smK"></div><div class="r" id="smV"></div><canvas id="smC"></canvas><div class="n" id="smR"></div><canvas id="smG"></canvas><div id="smU" hidden></div><div id="smS"></div><div class="r" id="smA"></div><div class="n" id="smT"></div>';
+const DPR=Math.min(3,window.devicePixelRatio||1),cv=$('smC'),gv=$('smG');
+[cv,gv].forEach(c=>{c.width=360*DPR;c.height=200*DPR});
+const cx=cv.getContext('2d'),gx=gv.getContext('2d'),N=360;
+const PI={RC:[[[50,85],[50,45],[310,45],[310,85]],[[310,115],[310,155],[50,155],[50,115]]],RL:[[[50,85],[50,45],[310,45],[310,155],[50,155],[50,115]]],RLC:[[[50,85],[50,45],[310,45],[310,155],[230,155]],[[170,155],[50,155],[50,115]]]};
+const DEF={TR:{R:50,C:1e-4,L:.1,al:90},PD:{R:1000,C:1e-4,L:.1},RD:{R:1000,C:1e-4,L:.1},RC:{R:1000,C:1e-4,L:.1},RL:{R:10,C:1e-4,L:.1},RLC:{R:20,C:1e-4,L:.1}};
+PI.RD=[[[50,85],[50,45],[140,45]],[[220,45],[235,45]],[[235,45],[310,45],[310,155],[235,155]],[[235,45],[235,90]],[[235,110],[235,155]],[[235,155],[50,155],[50,115]]];['d','d','r','c','c','d'].forEach((k,j)=>PI.RD[j].k=k);
+PI.PD=[[[50,85],[50,45],[84,45],[84,100],[116,100]],[[150,66],[150,45],[235,45]],PI.RD[2],PI.RD[3],PI.RD[4],[[235,155],[150,155],[150,134]],[[184,100],[214,100],[214,175],[50,175],[50,115]]];['a','d','r','c','c','d','a'].forEach((k,j)=>PI.PD[j].k=k);
+PI.TR=[[[50,85],[50,45],[140,45]],[[220,45],[310,45],[310,85]],[[310,115],[310,155],[50,155],[50,115]]];
+const SL=[['E','Tension E',1,12,0,'V'],['R','Résistance R',1,1e5,1,'Ω'],['C','Capacité C',1e-6,1e-3,1,'F'],['L','Inductance L',1e-3,1,1,'H'],['al','Angle d’amorçage α',5,170,0,'°']];
+const USE={TR:'E R al',PD:'ERC',RD:'ERC',RC:'ERC',RL:'ERL',RLC:'ERCL'};
+const S={k:'RC',E:6,view:'e',el:true,v:0,i:0,t:0,Es:0,Tw:1,Vs:6,Is:.006,ph:{d:0,r:0,c:0,a:0},ir:0,ic:0,ia:0,al:90,on:false,wa:0,pause:false,g:null,U:new Float32Array(N),I:new Float32Array(N),Q:new Float32Array(N),...DEF.RC};
+const fm=(x,u)=>{if(!isFinite(x))return'–';const a=Math.abs(x);if(!a)return'0 '+u;for(const[q,s]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']])if(a>=q*.9995)return(x/q).toPrecision(3).replace('.',',')+' '+s+u;return x.toExponential(1)+' '+u};
+const mk=(p,t,f)=>{const e=document.createElement('button');e.className='sb';e.type='button';e.textContent=t;e.onclick=f;$(p).appendChild(e);return e};
+function tau(){return S.k==='RC'?S.R*S.C:S.L/S.R}
+function rlc(){const Rc=2*Math.sqrt(S.L/S.C),T0=2*Math.PI*Math.sqrt(S.L*S.C);return{Rc,T0,al:S.R/(2*S.L),w0:1/Math.sqrt(S.L*S.C)}}
+function rst(){S.v=S.i=S.t=0;S.U.fill(NaN);S.I.fill(NaN);S.Q.fill(NaN)}
+function auto(){let T;if(S.k==='RD'||S.k==='PD'){T=.08;S.Is=Math.max(.002,S.E/S.R+S.C*S.E*314)}else if(S.k==='TR'){T=.08;S.Is=S.E/S.R}else if(S.k==='RLC'){const q=rlc(),s=q.al<q.w0?q.al:q.al-Math.sqrt(q.al*q.al-q.w0*q.w0);T=2*Math.max(4*q.T0,Math.min(6/s,40*q.T0));S.Is=S.E/Math.max(S.R,Math.sqrt(S.L/S.C))}else{T=10*tau();S.Is=S.E/S.R}S.Tw=T;S.Vs=S.E;rst()}
+function step(h){const Es=S.k==='RD'||S.k==='PD'||S.k==='TR'?S.E*Math.sin(2*Math.PI*50*S.t):(S.t%S.Tw)<S.Tw/2?S.E:0;S.Es=Es;
+ if(S.k==='RD'||S.k==='PD'){const u=S.k==='PD'?Math.abs(Es)-1.4:Es-.7;if(u>S.v){const d=u-S.v;S.v=u;S.i=S.C*d/h+S.v/S.R}else{S.v-=S.v*Math.min(1,h/(S.R*S.C));S.i=0}S.ir=S.v/S.R;S.ic=S.i-S.ir}
+ else if(S.k==='TR'){const on=(2*Math.PI*50*S.t)%Math.PI>=S.al*Math.PI/180;S.on=on;S.v=on?Es:0;S.i=S.v/S.R}
+ else if(S.k==='RC'){S.i=(Es-S.v)/S.R;S.v+=S.i*h}
+ else if(S.k==='RL'){S.i+=(Es-S.R*S.i)/S.L*h;S.v=Es-S.R*S.i}
+ else{S.i+=(Es-S.R*S.i-S.v)/S.L*h;S.v+=S.i*h}
+ if(S.k!=='RD'&&S.k!=='PD')S.ir=S.ic=S.i;S.ia=S.k==='PD'?S.i*Math.sign(Es):S.i;S.t+=h;const k=Math.floor((S.t%S.Tw)/S.Tw*N)%N;S.U[k]=S.v;S.I[k]=S.i;S.Q[k]=Es}
+/* ---- commandes ---- */
+const kb={};['RC','RL','RLC','RD','PD','TR'].forEach(k=>kb[k]=mk('smK',k==='TR'?'TRIAC (variateur)':k==='RD'?'Redressement':k==='PD'?'Pont de diodes':'Circuit '+k,()=>setK(k)));
+const vb={e:mk('smV','⚡ Vue électrique',()=>{S.view='e';ui()}),w:mk('smV','💧 Vue eau',()=>{S.view='w';ui()})};
+const eb=mk('smV','',()=>{S.el=!S.el;ui()});
+const sl={};
+SL.forEach(d=>{const l=document.createElement('label');l.innerHTML=d[1]+' : <b></b><input type="range" min="0" max="1000">';$('smS').appendChild(l);const inp=l.querySelector('input'),bb=l.querySelector('b');
+ const to=v=>d[4]?d[2]*Math.pow(d[3]/d[2],v/1000):d[2]+(d[3]-d[2])*v/1000,from=p=>d[4]?Math.log(p/d[2])/Math.log(d[3]/d[2])*1000:(p-d[2])/(d[3]-d[2])*1000;
+ inp.oninput=()=>{S[d[0]]=to(+inp.value);bb.textContent=fm(S[d[0]],d[5])};
+ sl[d[0]]={l,inp,bb,from,d}});
+function sync(){SL.forEach(d=>{const s=sl[d[0]];s.inp.value=s.from(S[d[0]]);s.bb.textContent=fm(S[d[0]],d[5]);s.l.hidden=!USE[S.k].includes(d[0])})}
+const pb=mk('smA','⏸ Pause',()=>{S.pause=!S.pause;pb.textContent=S.pause?'▶ Reprendre':'⏸ Pause'});
+mk('smA','⟲ Départ',rst);mk('smA','Échelle auto',auto);
+mk('smA','Figer la courbe',()=>{S.g={U:S.U.slice(),I:S.I.slice()}});mk('smA','Effacer le gris',()=>{S.g=null});
+function ui(){for(const k in kb)kb[k].className='sb'+(k===S.k?' on':'');vb.e.className='sb'+(S.view==='e'?' on':'');vb.w.className='sb'+(S.view==='w'?' on':'');
+ eb.textContent=S.el?'Sens affiché : électrons (réel)':'Sens affiché : courant conventionnel';eb.hidden=S.view==='w';
+ $('smT').textContent={RC:`Bleu : tension aux bornes du condensateur. Orange : courant. À t = τ = R·C, le condensateur atteint 63 % de E. Eau : un tuyau étroit (R grand) ou une grande membrane (C grand) ralentit le remplissage. Les électrons ne traversent jamais le condensateur.`,RL:`Bleu : tension aux bornes de la bobine. Orange : courant. La bobine freine toute variation du courant, comme une roue lourde qu’il faut lancer. À t = τ = L/R, i atteint 63 % de E/R.`,TR:`Le TRIAC reste bloqué au début de chaque alternance, puis s’amorce à l’angle α : la lampe ne reçoit que la fin de la sinusoïde. Plus α est grand, plus la lampe est faible. Eau : la vanne s’ouvre en retard à chaque alternance.`,PD:`Double alternance : le pont de 4 diodes laisse passer les deux alternances dans le même sens, avec 2 diodes en série (chute de 1,4 V). Côté source, les points changent de sens à chaque alternance ; côté charge, ils vont toujours dans le même sens. L’ondulation est à 100 Hz : le condensateur a moins de temps pour se décharger qu’en demi-onde.`,RD:`Demi-onde : la diode ne conduit que si la tension de la source dépasse celle du condensateur + 0,7 V. Orange : courant de la diode (impulsions courtes). Un grand C ou un grand R donne une tension plus lisse. Les points vont à des vitesses différentes dans la charge et dans la branche C : le courant se partage. Eau : le clapet laisse passer l’eau dans un seul sens.`,RLC:`Le réservoir (C) et la roue (L) s’échangent de l’énergie : le circuit oscille. Plus R est grand, plus l’oscillation s’amortit vite ; au-dessus de R critique = 2√(L/C), il n’y a plus d’oscillation.`}[S.k]}
+
+/* ---- mode guidé : pas à pas avec questions (la bonne réponse est en position 0 ici, puis mélangée à l’affichage) ---- */
+const GU={
+RC:[{t:`Le condensateur est vide (u_C = 0) et la source passe à E.`,q:`Au tout début, quel est le courant ?`,o:[`Maximal : E/R`,`Nul`,`Égal à E × R`],h:`Un condensateur vide se comporte comme un fil : toute la tension est aux bornes de R.`},
+ {t:`Regarde la courbe bleue : elle monte vite, puis ralentit.`,q:`Quand u_C atteint 63 % de E, le temps écoulé vaut…`,o:[`τ = R·C`,`2·R·C`,`R / C`],h:`Regarde le repère τ sur le graphique.`},
+ {t:`La courbe est figée en gris. R vient d’être multiplié par 10 (10 kΩ).`,q:`Que devient la charge du condensateur ?`,o:[`10 fois plus lente`,`10 fois plus rapide`,`Inchangée`],h:`τ = R·C est multiplié par 10. Compare avec la courbe grise.`,set:{R:1e4},keep:1,fz:1},
+ {t:`Après plusieurs τ, le condensateur est chargé.`,q:`En régime établi, le courant dans le circuit est…`,o:[`Nul`,`Maximal`,`Égal à E/R`],h:`Un condensateur chargé se comporte comme un interrupteur ouvert.`,set:{R:1e3}}],
+RL:[{t:`La source passe à E : la bobine reçoit la tension d’un coup.`,q:`À cet instant, le courant dans la bobine est…`,o:[`Nul`,`E/R`,`Infini`],h:`La bobine s’oppose à toute variation brusque du courant.`},
+ {t:`Le courant (orange) monte progressivement.`,q:`À t = τ = L/R, le courant atteint environ…`,o:[`63 % de E/R`,`37 % de E/R`,`100 % de E/R`],h:`C’est la même loi que pour le condensateur : 63 % à τ.`},
+ {t:`La courbe est figée en gris. L vient d’être multiplié par 3.`,q:`La montée du courant est maintenant…`,o:[`3 fois plus lente`,`3 fois plus rapide`,`Inchangée`],h:`τ = L/R augmente avec L.`,set:{L:.3},keep:1,fz:1},
+ {t:`Après plusieurs τ, le courant est stable.`,q:`En régime établi, la bobine se comporte comme…`,o:[`Un fil (court-circuit)`,`Un interrupteur ouvert`,`Une résistance infinie`],h:`u_L tombe à 0 V : il n’y a plus de variation de courant.`,set:{L:.1}}],
+TR:[{t:`Le TRIAC joue le rôle d’un interrupteur commandé par sa gâchette.`,q:`Quand le TRIAC conduit-il ?`,o:[`Après l’angle α, jusqu’au passage à zéro`,`Pendant toute l’alternance`,`Seulement avant l’angle α`],h:`Regarde où la courbe bleue démarre.`},
+ {t:`α vient de passer à 150° : le TRIAC s’amorce très tard.`,q:`La lampe est…`,o:[`Plus faible`,`Plus forte`,`Inchangée`],h:`Il ne reste qu’un petit bout de la sinusoïde.`,set:{al:150}},
+ {t:`α vient de passer à 30° : le TRIAC s’amorce très tôt.`,q:`La lampe est…`,o:[`Presque à pleine puissance`,`Presque éteinte`,`Éteinte`],h:`Presque toute l’alternance arrive à la lampe.`,set:{al:30}},
+ {t:`La tension du secteur est alternative.`,q:`Pourquoi utiliser un TRIAC plutôt qu’une seule diode ?`,o:[`Il conduit dans les deux sens`,`Il chauffe moins`,`Il amplifie la tension`],h:`Regarde les deux alternances : positive et négative.`}],
+RLC:[{t:`Ce circuit contient contient un réservoir (C) et une roue lourde (L).`,q:`Qu’est-ce qui permet au circuit d’osciller ?`,o:[`L et C s’échangent de l’énergie`,`R produit de l’énergie`,`La source change de signe`],h:`Pense au réservoir qui se vide dans la roue, puis l’inverse.`},
+ {t:`Ici R = 20 Ω, inférieur à la R critique affichée sous le schéma.`,q:`Le régime est…`,o:[`Pseudo-périodique (oscille)`,`Apériodique`,`Critique`],h:`Compare R avec la R critique.`},
+ {t:`R vient de passer à 200 Ω, supérieur à la R critique.`,q:`La tension aux bornes de C…`,o:[`Monte sans osciller`,`Oscille plus fort`,`Reste à zéro`],h:`Au-dessus de la R critique, l’amortissement est trop fort pour osciller.`,set:{R:200}},
+ {t:`R vient de passer à 5 Ω.`,q:`Les oscillations…`,o:[`Durent longtemps`,`Disparaissent aussitôt`,`Ont une période beaucoup plus grande`],h:`R dissipe l’énergie : moins de R, moins de pertes.`,set:{R:5}}],
+RD:[{t:`Une seule diode laisse passer le courant dans un sens.`,q:`Quand la diode conduit-elle ?`,o:[`Quand la source dépasse u_C + 0,7 V`,`À chaque alternance`,`Quand la source est négative`],h:`Regarde le moment où la diode devient verte.`},
+ {t:`Entre deux impulsions, la diode est bloquée.`,q:`Qui alimente la charge à ce moment ?`,o:[`Le condensateur`,`La source`,`La diode`],h:`Regarde les points de la branche C : ils changent de sens.`},
+ {t:`C vient de passer à 1000 µF.`,q:`L’ondulation de la tension…`,o:[`Diminue`,`Augmente`,`Reste identique`],h:`La décharge R·C est plus longue que 20 ms.`,set:{C:1e-3}},
+ {t:`R vient de passer à 100 Ω (charge plus lourde).`,q:`L’ondulation…`,o:[`Augmente`,`Diminue`,`Reste identique`],h:`Le condensateur se vide plus vite.`,set:{R:100}}],
+PD:[{t:`Observe les diodes qui passent au vert.`,q:`Combien de diodes conduisent à chaque alternance ?`,o:[`2, en série`,`1`,`4`],h:`Le courant traverse une diode en montant et une autre en descendant.`},
+ {t:`Compare avec le redressement demi-onde.`,q:`La fréquence de l’ondulation est…`,o:[`Doublée (100 Hz)`,`Identique (50 Hz)`,`Divisée par 2`],h:`Il y a deux bosses par période du secteur.`},
+ {t:`Deux diodes sont en série dans le trajet du courant.`,q:`La chute de tension du pont est de…`,o:[`1,4 V`,`0,7 V`,`2,8 V`],h:`2 × 0,7 V.`},
+ {t:`Regarde les points côté source et côté charge.`,q:`Côté charge, le courant…`,o:[`Va toujours dans le même sens`,`Change de sens à chaque alternance`,`Est nul`],h:`C’est le rôle du pont : redresser les deux alternances.`}]};
+const gu={on:false,n:0,sc:0,t:0},P=$('smU');
+const gb=mk('smV','🎓 Mode guidé',()=>{gu.on=!gu.on;gb.className='sb'+(gu.on?' on':'');gu.on?setK(S.k):gGo()});
+function gGo(){P.hidden=!gu.on;if(!gu.on)return;const L=GU[S.k],st=L[gu.n];
+ if(!st){P.innerHTML=`<b>Terminé !</b><p>Score : ${gu.sc} / ${L.length} réponses justes du premier coup.</p><div class="r" id="smN"></div>`;mk('smN','Recommencer',()=>setK(S.k));return}
+ if(!gu.ap){gu.ap=1;if(st.fz)S.g={U:S.U.slice(),I:S.I.slice()};if(st.set){Object.assign(S,st.set);sync();if(!st.keep)auto()}}
+ P.innerHTML=`<b>Étape ${gu.n+1} / ${L.length}</b><p>${st.t}</p><p><b>${st.q}</b></p><div class="r" id="smO"></div><div class="n" id="smF"></div><div class="r" id="smN"></div>`;gu.t=0;
+ st.o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5).forEach(a=>{const e=mk('smO',a[0],()=>{if(a[1]===0){if(!gu.t)gu.sc++;$('smF').textContent='✅ Bravo !';[...$('smO').children].forEach(c=>c.disabled=true);e.className='sb on';mk('smN',gu.n+1<L.length?'Suivant ➜':'Voir le score',()=>{gu.n++;gu.ap=0;gGo()})}else{gu.t++;e.disabled=true;$('smF').textContent='❌ Pas tout à fait. Indice : '+st.h}})})}
+function setK(k){S.k=k;Object.assign(S,DEF[k]);S.E=6;sync();ui();auto();gu.n=0;gu.sc=0;gu.ap=0;S.g=null;gGo()}
+/* ---- dessin du circuit ---- */
+const cl=(x,a,c)=>Math.max(a,Math.min(c,x));
+function at(pc,d){for(let j=0;j<pc.length-1;j++){const a=pc[j],c=pc[j+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(d<=L)return[a[0]+(c[0]-a[0])*d/L,a[1]+(c[1]-a[1])*d/L];d-=L}return pc[pc.length-1]}
+function len(pc){let s=0;for(let j=0;j<pc.length-1;j++)s+=Math.hypot(pc[j+1][0]-pc[j][0],pc[j+1][1]-pc[j][1]);return s}
+function tank(x,X,Y,r){x.save();x.translate(X,Y);x.rotate(r);x.fillStyle='#e8f3ff';x.strokeStyle='#7fb2e6';x.lineWidth=2;x.fillRect(-22,-22,44,44);x.strokeRect(-22,-22,44,44);x.strokeStyle='#2f6fed';x.lineWidth=3;x.beginPath();x.moveTo(-22,0);x.quadraticCurveTo(0,36*cl(S.v/S.Vs,-1.2,1.2),22,0);x.stroke();x.restore()}
+function wheel(x,X,Y){x.fillStyle='#f3e3c3';x.strokeStyle='#a07a2a';x.lineWidth=3;x.beginPath();x.arc(X,Y,16,0,7);x.fill();x.stroke();x.beginPath();for(let j=0;j<4;j++){const a=S.wa+j*Math.PI/2;x.moveTo(X,Y);x.lineTo(X+16*Math.cos(a),Y+16*Math.sin(a))}x.stroke()}
+function drawRD(x,w,ink,pn){const pd=S.k==='PD',on=S.i>0;
+ const dio=(a,b,c,d,hot)=>{const mx=(a+c)/2,my=(b+d)/2,L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,nx=-uy,ny=ux;x.strokeStyle=w?'#bcd9f7':'#7a8a99';x.lineWidth=w?16:3;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.fillStyle=hot?'#1a9a3a':w?'#8a96a3':ink;x.strokeStyle=x.fillStyle;x.lineWidth=2.5;x.beginPath();x.moveTo(mx-ux*7+nx*7,my-uy*7+ny*7);x.lineTo(mx-ux*7-nx*7,my-uy*7-ny*7);x.lineTo(mx+ux*8,my+uy*8);x.closePath();x.fill();x.beginPath();x.moveTo(mx+ux*8+nx*7,my+uy*8+ny*7);x.lineTo(mx+ux*8-nx*7,my+uy*8-ny*7);x.stroke()};
+ x.fillStyle=ink;
+ if(pd){const p=S.Es>0;dio(116,100,150,66,on&&p);dio(184,100,150,66,on&&!p);dio(150,134,116,100,on&&!p);dio(150,134,184,100,on&&p);x.fillStyle=ink;x.fillText('pont de 4 diodes',150,22);x.fillText('~',116,92);x.fillText('~',184,92);x.fillText('+',162,62);x.fillText('−',162,146);
+  if(!w){x.fillStyle=cs0();x.fillRect(206,151,16,8);x.strokeStyle='#7a8a99';x.lineWidth=3;x.beginPath();x.moveTo(214,150);x.lineTo(214,160);x.stroke();x.beginPath();x.arc(214,155,7,Math.PI,0);x.stroke()}}
+ else{dio(140,45,220,45,on);x.fillStyle=ink;x.fillText(w?'clapet (diode)':'diode',180,26)}
+ if(w){const f=Math.log(S.R)/Math.log(1e5),o=16*(1-.8*f);x.fillStyle='#8a96a3';x.fillRect(302,88,(16-o)/2,24);x.fillRect(310+o/2,88,(16-o)/2,24);tank(x,235,100,0)}
+ else{x.lineWidth=3;x.strokeStyle=ink;x.beginPath();x.moveTo(225,92);x.lineTo(245,92);x.moveTo(225,108);x.lineTo(245,108);x.stroke();x.lineWidth=2;x.fillStyle=pn;x.fillRect(304,85,12,30);x.strokeRect(304,85,12,30);const a=cl(S.v/S.Vs,0,1);x.fillStyle='rgba(224,0,0,'+a+')';x.fillRect(225,86,20,5);x.fillStyle='rgba(0,80,255,'+a+')';x.fillRect(225,109,20,5)}
+ x.fillStyle=ink;x.textAlign='left';x.fillText('R = '+fm(S.R,'Ω'),322,104);x.fillText('C = '+fm(S.C,'F'),243,68);x.textAlign='center'}
+const cs0=()=>getComputedStyle(document.documentElement).getPropertyValue('--panel')||'#fff';
+function drawTR(x,w,ink,pn){const on=S.on,a=S.al*Math.PI/180,pf=1-a/Math.PI+Math.sin(2*a)/(2*Math.PI),g=on?'#1a9a3a':w?'#8a96a3':ink;
+ x.fillStyle=w?'#dfe7ef':pn;x.strokeStyle=ink;x.lineWidth=2;x.fillRect(150,31,60,28);x.strokeRect(150,31,60,28);
+ x.fillStyle=g;x.beginPath();x.moveTo(160,35);x.lineTo(160,47);x.lineTo(178,41);x.fill();x.beginPath();x.moveTo(200,55);x.lineTo(200,43);x.lineTo(182,49);x.fill();
+ x.strokeStyle=g;x.lineWidth=2.5;x.beginPath();x.moveTo(180,59);x.lineTo(180,72);x.stroke();
+ x.fillStyle=ink;x.fillText(w?'vanne (TRIAC)':'TRIAC',180,24);x.fillText('gâchette : α = '+Math.round(S.al)+'°',180,86);
+ x.strokeStyle=ink;x.lineWidth=2.5;x.fillStyle='rgba(255,204,0,'+(.08+.92*pf*(on?1:.85))+')';x.beginPath();x.arc(310,100,18,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(297,87);x.lineTo(323,113);x.moveTo(323,87);x.lineTo(297,113);x.stroke();
+ x.fillStyle=ink;x.textAlign='right';x.fillText('Lampe R = '+fm(S.R,'Ω'),296,142);x.textAlign='center'}
+function drawC(){const x=cx,w=S.view==='w',cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',mu=cs.getPropertyValue('--mute')||'#666',pn=cs.getPropertyValue('--panel')||'#fff',P=PI[S.k];
+ x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,360,200);x.lineCap='round';x.lineJoin='round';x.font='12px sans-serif';x.textAlign='center';
+ x.strokeStyle=w?'#bcd9f7':'#7a8a99';x.lineWidth=w?16:3;P.forEach(pc=>{x.beginPath();pc.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()});
+ x.fillStyle=ink;
+ if(S.k==='TR')drawTR(x,w,ink,pn);else if(S.k==='RD'||S.k==='PD')drawRD(x,w,ink,pn);else{
+ /* R en haut */
+ if(w){const f=Math.log(S.R)/Math.log(1e5),o=16*(1-.8*f);x.fillStyle='#8a96a3';x.fillRect(150,37,60,(16-o)/2);x.fillRect(150,45+o/2,60,(16-o)/2)}else{x.fillStyle=pn;x.strokeStyle=ink;x.lineWidth=2;x.fillRect(140,39,80,12);x.strokeRect(140,39,80,12)}
+ x.fillStyle=ink;x.fillText('R = '+fm(S.R,'Ω'),180,30);}
+ /* source */
+ if((S.k==='RD'||S.k==='PD'||S.k==='TR')&&!w){x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(50,100,16,0,7);x.stroke();x.fillStyle=pn;x.fillRect(34,98,32,4);x.fillStyle=ink;x.font='18px sans-serif';x.fillText('~',50,106);x.font='12px sans-serif';x.fillText(fm(S.Es,'V'),50,134)}
+ else if(w){x.fillStyle='#e1efff';x.strokeStyle='#2f6fed';x.lineWidth=3;x.beginPath();x.arc(50,100,17,0,7);x.fill();x.stroke();x.fillStyle=ink;x.fillText('E',50,104);x.fillText(S.Es?'pompe '+fm(S.Es,'V'):'pompe arrêtée',50,134)}
+ else{x.strokeStyle=ink;x.lineWidth=3;if(S.Es){x.beginPath();x.moveTo(36,91);x.lineTo(64,91);x.moveTo(43,106);x.lineTo(57,106);x.stroke();x.fillStyle=ink;x.fillText('+',28,90);x.fillText(fm(S.Es,'V'),22,112)}else{x.beginPath();x.moveTo(50,85);x.lineTo(50,115);x.stroke();x.fillStyle=ink;x.fillText('0 V (fil)',22,102)}}
+ /* composant à droite */
+ if(S.k!=='RD'&&S.k!=='PD'&&S.k!=='TR'){const a=cl(S.v/S.Vs,-1,1);
+ if(S.k==='RC'){if(w)tank(x,310,100,0);else{x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(294,92);x.lineTo(326,92);x.moveTo(294,108);x.lineTo(326,108);x.stroke();x.fillStyle=a>0?'rgba(224,0,0,'+a+')':'rgba(0,80,255,'+-a+')';x.fillRect(294,86,32,5);x.fillStyle=a>0?'rgba(0,80,255,'+a+')':'rgba(224,0,0,'+-a+')';x.fillRect(294,109,32,5)}x.fillStyle=ink;x.textAlign='left';x.fillText('C = '+fm(S.C,'F'),332>300?318:318,70);x.textAlign='center'}
+ else{if(w)wheel(x,310,100);else{x.strokeStyle=ink;x.lineWidth=3;x.fillStyle=pn;for(let j=0;j<4;j++){x.beginPath();x.arc(310,86+j*9.5,5,-Math.PI/2,Math.PI/2);x.stroke()}}x.fillStyle=ink;x.textAlign='left';x.fillText('L = '+fm(S.L,'H'),322,104);x.textAlign='center'}
+ if(S.k==='RLC'){if(w)tank(x,200,155,Math.PI/2);else{x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(190,142);x.lineTo(190,168);x.moveTo(210,142);x.lineTo(210,168);x.stroke()}x.fillStyle=ink;x.fillText('C = '+fm(S.C,'F'),200,188)}
+}
+ /* particules */
+ const dir=w||!S.el?1:-1;x.lineWidth=1.5;
+ P.forEach(pc=>{const L=len(pc),o=((S.ph[pc.k||'d']%14)+14)%14;for(let d=o;d<=L;d+=14){const p=at(pc,d);x.beginPath();x.arc(p[0],p[1],w?3.4:3,0,7);x.fillStyle=w?'#2f8cff':S.el?'#ffcc33':'#e00000';x.fill();if(!w){x.strokeStyle='#7a5a00';x.stroke()}}});
+ x.fillStyle=mu;x.textAlign='left';x.fillText(w?'Gouttes d’eau = flux dans les tuyaux':S.el?'Points jaunes = électrons (vont du − vers le +)':'Points rouges = sens du courant conventionnel (du + vers le −)',6,14);x.textAlign='center'}
+/* ---- courbes ---- */
+function drawG(){const x=gx,cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',mu=cs.getPropertyValue('--mute')||'#666',ln=cs.getPropertyValue('--line')||'#ccc';
+ x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,360,200);x.font='11px sans-serif';
+ const lo=S.k==='RLC'||S.k==='RD'||S.k==='PD'||S.k==='TR'?-1.1:-.1,hi=S.k==='RLC'?2.1:1.1,X0=6,X1=354,Y0=20,Y1=182,yy=(v,s)=>Y1-((v/s-lo)/(hi-lo))*(Y1-Y0),k0=Math.floor((S.t%S.Tw)/S.Tw*N);
+ x.strokeStyle=ln;x.lineWidth=1;x.beginPath();x.moveTo(X0,yy(0,1));x.lineTo(X1,yy(0,1));x.stroke();
+ const cur=(A,s,col,dash,al,a0,a1)=>{x.save();x.beginPath();x.rect(X0,Y0-4,X1-X0,Y1-Y0+8);x.clip();x.strokeStyle=col;x.globalAlpha=al;x.lineWidth=2;x.setLineDash(dash);x.beginPath();let on=false;for(let k=a0;k<a1;k++){if(isNaN(A[k])){on=false;continue}const px=X0+k/(N-1)*(X1-X0);on?x.lineTo(px,yy(A[k],s)):x.moveTo(px,yy(A[k],s));on=true}x.stroke();x.restore()};
+ if(S.g){cur(S.g.U,S.Vs,'#888',[5,4],.9,0,N);cur(S.g.I,S.Is,'#888',[2,3],.9,0,N)}
+ cur(S.Q,S.Vs,mu,[3,4],.7,0,N);
+ [[S.U,S.Vs,'#2f6fed'],[S.I,S.Is,'#f28c00']].forEach(c=>{cur(c[0],c[1],c[2],[],.3,k0,N);cur(c[0],c[1],c[2],[],1,0,k0+1)});
+ const px=X0+k0/(N-1)*(X1-X0);x.strokeStyle=ink;x.globalAlpha=.4;x.beginPath();x.moveTo(px,Y0-4);x.lineTo(px,Y1);x.stroke();x.globalAlpha=1;
+ if(S.k==='RC'||S.k==='RL'){const t=tau();[t,S.Tw/2+t].forEach(q=>{if(q<S.Tw){const p=X0+q/S.Tw*(X1-X0);x.strokeStyle=mu;x.setLineDash([2,3]);x.beginPath();x.moveTo(p,Y0);x.lineTo(p,Y1);x.stroke();x.setLineDash([]);x.fillStyle=mu;x.textAlign='center';x.fillText('τ',p,Y0-6)}})}
+ x.textAlign='left';x.fillStyle='#2f6fed';x.fillText(S.k==='RL'?'● u_L':S.k==='TR'?'● u lampe':'● u_C',8,11);x.fillStyle='#f28c00';x.fillText('● i',50,11);x.fillStyle=mu;x.fillText('- - source E'+(S.g?'   - - courbe figée (gris)':''),74,11);
+ x.fillText('0',8,196);x.textAlign='right';x.fillText(fm(S.Tw,'s'),352,196);x.fillText('échelle : '+fm(S.Vs*hi,'V')+' · '+fm(S.Is*hi,'A'),352,11)}
+function rd(){let s;if(S.k==='TR'){const a=S.al*Math.PI/180,pf=1-a/Math.PI+Math.sin(2*a)/(2*Math.PI);s='Amorçage '+(S.al/180*10).toFixed(1).replace('.',',')+' ms après chaque passage à zéro · puissance de la lampe ≈ '+Math.round(pf*100)+' %'}else if(S.k==='RD'||S.k==='PD'){const p=S.k==='PD',U=S.E-(p?1.4:.7),dv=Math.min(U,U/((p?100:50)*S.R*S.C));s='Ondulation ≈ '+fm(dv,'V')+' · décharge R·C = '+fm(S.R*S.C,'s')+(p?' · ondulation à 100 Hz (10 ms)':' · période du secteur : 20 ms')}else if(S.k==='RLC'){const q=rlc();s='Régime '+(S.R<q.Rc*.98?'pseudo-périodique (oscille)':S.R>q.Rc*1.02?'apériodique':'critique')+' · R critique = '+fm(q.Rc,'Ω')+' · T₀ = '+fm(q.T0,'s')}else{const t=tau();s='τ = '+(S.k==='RC'?'R·C':'L/R')+' = '+fm(t,'s');if(t>S.Tw/4||t<S.Tw/200)s+=' ⚠ appuie sur « Échelle auto »'}
+ $('smR').textContent=s+' · '+(S.k==='RL'?'u_L':S.k==='TR'?'u lampe':'u_C')+' = '+fm(S.v,'V')+' · i = '+fm(S.i,'A')}
+let last=0,lr=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(!sec.hidden&&sec.offsetParent!==null){if(!S.pause){const d=dt*S.Tw/8,n=Math.max(1,Math.ceil(d/(S.Tw/20000))),h=d/n;for(let q=0;q<n;q++)step(h);const sg=S.view==='w'||!S.el?1:-1,F={d:S.i,r:S.ir,c:S.ic,a:S.ia};for(const q in F)S.ph[q]+=sg*cl(F[q]/S.Is,-1.5,1.5)*60*dt;S.wa+=cl(S.i/S.Is,-1.5,1.5)*5*dt}
+  drawC();drawG();if(ts-lr>150){lr=ts;rd()}}
+ requestAnimationFrame(loop)}
+window.tab=function(i){
+ if(i!==105){sec.hidden=true;b.className='';return prev.apply(this,arguments)}
+ prev.call(this,0);$('mont').hidden=true;$('t1').className='';
+ sec.hidden=false;b.className='p';$('tml').textContent=b.textContent;
+ try{tmC()}catch(e){}
+ const sw=$('stw');if(sw)sw.hidden=true;window.scrollTo(0,0)};
+b.onclick=()=>window.tab(105);
+setK('RC');requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
