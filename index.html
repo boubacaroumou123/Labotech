@@ -4527,6 +4527,31 @@ REAL.push(
 const SCW=['res','pot','ntc','ldr','var','cer','cvar','elc','ind','qz','dio','zen5','led','phd','bat','sw','btn','fus','bulb','mot','buz'];
 const SCA={torch:'bulb',l12:'bulb',hal:'bulb',lamp5:'bulb',sig:'bulb',desk:'bulb',tube:'bulb',uv:'bulb',oled:'bulb',neon:'bulb',seg:'led',lcd:'led',mat:'led',hum:'res',gas:'res',brk:'fus',hall:'sw',enc:'btn',key:'btn',bl:'mot',asy:'mot',syn:'mot',uni:'mot',gen:'mot'};
 let SCH={hide:false,v:true,open:true,model:false};
+/* symbole normalisé d'une porte logique dans le schéma (ET, OU, NON, NAND, NOR, XOR), avec rotation */
+function schGate(c,i,P,live,lab){
+  const S='stroke="#1d2b26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"',k=c.lf,nt=k==='not',nb=k==='nand'||k==='nor'||nt,orf=k==='or'||k==='nor'||k==='xor',
+    pu=P[i].map((q,j)=>{const u=pl(c,j);return[c.x+u[0],c.y+u[1]]}),ins=c.ins||[0],A=pu[ins[0]],B=pu[ins.length>1?ins[1]:ins[0]],Y=pu[c.o],V=pu[c.vp],G=pu[c.gp],
+    xo=c.x,gx=xo+16,yc=nt?A[1]:(A[1]+B[1])/2,h=nt?14:16,tip=nt?gx+36:orf?gx+46:gx+40,
+    body=nt?`M${gx} ${yc-h}V${yc+h}L${tip} ${yc}Z`:orf?`M${gx} ${yc-h}Q${gx+26} ${yc-h} ${tip} ${yc}Q${gx+26} ${yc+h} ${gx} ${yc+h}Q${gx+11} ${yc} ${gx} ${yc-h}Z`:`M${gx} ${yc-h}H${gx+24}A16 16 0 0 1 ${gx+24} ${yc+h}H${gx}Z`,
+    xi=k==='xor'?gx-2.7:orf?gx+3.4:gx,outx=nb?tip+7:tip,xm=Math.max(outx+3,xo+72),
+    rr=((c.rot||0)%4+4)%4,cx=c.x+40,cy=c.y+HT(c)/2,W=d=>`<path d="${d}" ${S} fill="none"/>`;
+  let g=W(`M${A[0]} ${A[1]}H${xi}`)+(nt?'':W(`M${B[0]} ${B[1]}H${xi}`))+W(`M${outx} ${yc}H${xm}V${Y[1]}H${Y[0]}`)+W(`M${V[0]} ${V[1]}H${V[0]+10}`)+W(`M${G[0]} ${G[1]}H${G[0]-10}`);
+  g+=`<path d="${body}" ${S} fill="#ffffff"/>`;
+  if(k==='xor')g+=W(`M${gx-6} ${yc-h}Q${gx+5} ${yc} ${gx-6} ${yc+h}`);
+  if(nb)g+=`<circle cx="${tip+3.5}" cy="${yc}" r="3.5" ${S} fill="#ffffff"/>`;
+  pu.forEach(q=>{g+=`<circle cx="${q[0]}" cy="${q[1]}" r="2.5" fill="#1d2b26"/>`});
+  let s=rr?`<g transform="rotate(${rr*90} ${cx} ${cy})">${g}</g>`:g;
+  /* textes : toujours droits, placés d'après les broches tournées */
+  const odd=rr%2===1,f=rr===2?-1:1,ym=Math.max(...P[i].map(q=>q[1])),xc=(Math.min(...P[i].map(q=>q[0]))+Math.max(...P[i].map(q=>q[0])))/2;
+  P[i].forEach((q,j)=>{const nm=c.pn&&c.pn[j]?c.pn[j]:'',dx=q[0]-cx,dy=q[1]-cy;let nx,ny,na,vx,vy,va;
+    if(!odd){const left=dx<0;nx=left?q[0]+3:q[0]-3;na=left?'start':'end';ny=q[1]+((j===c.o)===(f>0)?-4:10);vx=left?q[0]-4:q[0]+4;va=left?'end':'start';vy=q[1]-5}
+    else{const top=dy<0;nx=q[0]+3;na='start';ny=top?q[1]-4:q[1]+12;vx=q[0]+3;va='start';vy=top?q[1]-16-(j%2?12:0):q[1]+24+(j%2?12:0)}
+    if(nm)s+=`<text x="${nx}" y="${ny}" text-anchor="${na}" font-size="8" fill="#1d2b26">${mesc(nm)}</text>`;
+    if(live){const vv=VOLT[key(live[i],j)];if(vv!==undefined)s+=`<text x="${vx}" y="${vy}" text-anchor="${va}" font-size="9.5" font-weight="700" fill="#0b57d0">${vv.toFixed(2)} V</text>`}});
+  const ly=ym+(odd?56:22);
+  s+=`<text x="${xc}" y="${ly}" text-anchor="middle" font-size="10.5" fill="#1d2b26">${mesc(lab)}</text>`;
+  if(live&&Math.abs(live[i].I||0)>5e-5)s+=`<text x="${xc}" y="${ly+12}" text-anchor="middle" font-size="10" font-weight="700" fill="#d00000">I = ${fmtI(live[i].I)}</text>`;
+  return s}
 function schemaSvg(r,live,board){
   let cs,W;
   if(board){
@@ -4547,7 +4572,7 @@ function schemaSvg(r,live,board){
   const deg={};W.forEach(w=>{[kk(w[0],w[1]),kk(w[2],w[3])].forEach(k=>deg[k]=(deg[k]||0)+1)});
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   P.forEach(a=>a.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}));
-  x0-=30;y0-=40;x1+=30;y1+=50;
+  x0-=30;y0-=40;x1+=30;y1+=50;if(cs.some(c=>c.t==='dev'&&c.f==='lg'&&c.lf&&(c.rot||0)%2)){y0-=24;y1+=34}
   let wsv='',syms='',dots='';
   W.forEach(w=>{const a=P[w[0]][w[1]],b=P[w[2]][w[3]];
     wsv+=`<path d="${path(a,b)}" stroke="${colOf(kk(w[0],w[1]))}" stroke-width="2" fill="none" stroke-linejoin="round" opacity=".9"/>`});
@@ -4571,6 +4596,8 @@ function schemaSvg(r,live,board){
       if(live){const lc=live[i],V=lc.V||0,I=Math.abs(lc.I||0),sg=V>=0?1:-1,xa=sg>0?a[0]+22:a[0]+58,xb=sg>0?a[0]+58:a[0]+22,ya=a[1]-17;
         if(I>5e-5)syms+=`<path d="M${xa} ${ya}H${xb}M${xb+(sg>0?-6:6)} ${ya-4}L${xb} ${ya}L${xb+(sg>0?-6:6)} ${ya+4}" stroke="#d00000" stroke-width="2" fill="none"/>`;
         syms+=`<text x="${a[0]+40}" y="${a[1]+38}" text-anchor="middle" font-size="10" font-weight="700" fill="#0b57d0">U = ${Math.abs(V).toFixed(2)} V</text><text x="${a[0]+40}" y="${a[1]+49}" text-anchor="middle" font-size="10" font-weight="700" fill="#d00000">I = ${fmtI(I)}</text>`}
+    }else if(c.t==='dev'&&c.f==='lg'&&c.lf){
+      syms+=schGate(c,i,P,live,lab);
     }else{
       const ys=P[i].map(p=>p[1]),ya=Math.min(...ys)-10,yb=Math.max(...ys)+10,xo=c.x;
       syms+=`<rect x="${xo+16}" y="${ya}" width="48" height="${yb-ya}" rx="3" ${L} fill="#ffffff"/>`;
