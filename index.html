@@ -9806,7 +9806,12 @@ function exEnd(to){if(!X.on)return;X.on=0;clearInterval(X.tm);$('lxex').hidden=t
  if(to){const t=DF.f.length,r=DF.f.filter(dfOk).length;n=Math.round(8*r/t)/2;DF.on=false;clearInterval(DF.tm)}
  else n=Math.max(0,20-2*DF.h-8*DF.sol-Math.max(0,Math.floor((sec-600)/300)));
  me().ex.push({d:Date.now(),n:n,s:sec,h:DF.h,sol:DF.sol});award(Math.round(n*2),'Examen '+n+'/20',null);
- M('<h2>📝 Résultat de l’examen</h2><p style="font-size:26px"><b>'+n+' / 20</b></p><p>'+(to?'Temps écoulé ou abandon : note partielle.':'Panne réparée en '+Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s ('+DF.h+' indice(s)'+(DF.sol?', solution vue':'')+').')+'</p><button class="p" id="lxpg">Voir ma progression</button><button onclick="document.getElementById(\'lxm\').hidden=true">Fermer</button>');$('lxpg').onclick=prog}
+ if(to){try{realSch(+$('real').value,false)}catch(e){}}
+ const nm=(REAL[+$('real').value]||{}).n||'',tp=Math.max(0,Math.floor((sec-600)/300)),
+ cor='<h3>📋 Correction</h3><p>Montage : <b>'+esc(nm)+'</b></p>'+DF.f.map((f,k)=>'<div style="border:1px solid #8886;border-radius:8px;padding:6px 8px;margin:6px 0"><b>'+(DF.f.length>1?'Panne '+(k+1)+' : ':'Panne : ')+(dfOk(f)?'✅ réparée':'❌ non réparée')+'</b><br><b>Symptôme :</b> '+f.q+'<br><b>Comment la trouver :</b> '+f.h+'<br><b>Réparation :</b> '+f.s+'</div>').join('')
+ +(to?'':'<p class="m">Détail de la note : 20 − '+2*DF.h+' (indices) − '+8*DF.sol+' (solution vue) − '+tp+' (temps) = '+n+'.</p>')
+ +'<p class="m">Méthode : lance la simulation, compare chaque tension mesurée à la valeur attendue du schéma, puis avance du bloc qui fonctionne vers celui qui ne fonctionne plus.</p>';
+ M('<h2>📝 Résultat de l’examen</h2><p style="font-size:26px"><b>'+n+' / 20</b></p><p>'+(to?'Temps écoulé ou abandon : note partielle.':'Panne réparée en '+Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s ('+DF.h+' indice(s)'+(DF.sol?', solution vue':'')+').')+'</p>'+cor+'<button class="p" id="lxpg">Voir ma progression</button><button onclick="document.getElementById(\'lxm\').hidden=true">Fermer</button>');$('lxpg').onclick=prog}
 /* ---- Accroches sur l’application existante ---- */
 const W=(n,f)=>{const o=window[n];if(typeof o==='function')window[n]=function(){return f(o,this,arguments)}};
 W('tab',(o,t,a)=>{const r=o.apply(t,a);TI=+a[0]||0;return r});
@@ -15318,6 +15323,93 @@ window.tab=function(i){
  const sw=$('stw');if(sw)sw.hidden=true;window.scrollTo(0,0)};
 b.onclick=()=>window.tab(105);
 setK('RC');requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* Épreuve de sanction par compétences : modules 11 et 26 (génération + PDF) */
+(function(){
+const $=i=>document.getElementById(i),E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),
+ f=(v,d)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d}),
+ R=a=>a[Math.floor(Math.random()*a.length)],
+ sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function lessons(){try{window.leShow()}catch(e){}
+ const out=[];
+ document.querySelectorAll('#les details.gd').forEach(d=>{const sm=d.firstElementChild;if(!sm||sm.tagName!=='SUMMARY')return;
+  const m=sm.textContent.trim().match(/^(11|26)-(\d\d)\s+(.+?)\s*\(([^)]*)\)$/);if(!m)return;
+  const ex=[...d.children].find(p=>p.tagName==='P'&&/Exercice et réponse/.test(p.textContent));if(!ex)return;
+  const t=ex.textContent.replace(/^\s*Exercice et réponse\s*:\s*/,''),k=t.search(/\s*Réponse\s*:/);let q,an;
+  if(k>=8){q=t.slice(0,k).trim();an=t.slice(k).replace(/^\s*Réponse\s*:\s*/,'').trim()}
+  else{const j=t.indexOf(' : ');if(j<6)return;const r=t.slice(j+3),nm=[];let g,re=/(?:^|[\s;.:])([A-Za-zÉéΩωφη_’]{1,8}[A-Za-z0-9_’]{0,3})\s*[=≈]/g;while((g=re.exec(r))&&nm.length<4)if(nm.indexOf(g[1])<0)nm.push(g[1]);
+   q=t.slice(0,j).trim()+'. Calculez '+(nm.length?nm.join(', '):'les grandeurs demandées')+' en détaillant les calculs.';an=r.trim()}
+  const ut=d.parentElement&&d.parentElement.closest('details');
+  out.push({mod:m[1],code:m[1]+'-'+m[2],t:m[3],q:q,a:an,u:ut?ut.firstElementChild.textContent.replace(/\s*\(.*$/,''):''})});
+ return out}
+function pick(L,mod,n){const g={};L.filter(x=>x.mod===mod).forEach(x=>(g[x.u]=g[x.u]||[]).push(x));return sh(Object.keys(g)).slice(0,n).map(u=>R(g[u]))}
+function scen(){for(let i=0;i<300;i++){const U=R([9,12,15,18]),Vz=R([5.1,6.2,9.1]),Rs=R([100,150,220,330,470]),Rl=R([470,680,1000,2200]),Um=U*Math.SQRT2,Vc=Um-1.4,Ir=(Vc-Vz)/Rs,Il=Vz/Rl,Iz=Ir-Il,Pz=Vz*Iz;
+  if(Vc>Vz+2&&Iz>.005&&Pz<.8&&Ir<.12)return{U,Vz,Rs,Rl,Um,Vc,Ir,Il,Iz,Pz}}
+ return{U:12,Vz:5.1,Rs:220,Rl:1000,Um:16.97,Vc:15.57,Ir:.0476,Il:.0051,Iz:.0425,Pz:.2167}}
+const ln=n=>'<div class="ln"></div>'.repeat(n),rep=h=>'<div class="rep">'+h+'</div>',pts=n=>' <i>('+n+' pt'+(n>1?'s':'')+')</i>';
+const SAFE=[['Débrancher l’appareil et décharger les condensateurs de filtrage',1],['Faire un examen visuel : composants brûlés, soudures, fils',1],['Régler le multimètre sur le bon calibre avant de mesurer',1],['Mettre le montage sous lampe-série pour le premier essai',1],['Mesurer une résistance hors tension, jamais sous tension',1],['Remplacer le fusible par un calibre supérieur pour « être tranquille »',0],['Mesurer la résistance d’un composant alors que l’appareil est sous tension',0],['Relever les valeurs normales du schéma avant de mesurer',1]];
+function svg(){let s='<svg viewBox="0 0 600 70" style="width:100%;max-width:600px;display:block;margin:6px auto"><g font-size="11" text-anchor="middle">';
+ ['Transformateur','Pont de diodes','Condensateur C','Rs + Zener','Charge RL'].forEach((t,i)=>{const x=5+i*118;s+='<rect x="'+x+'" y="15" width="105" height="40" fill="none" stroke="#000"/><text x="'+(x+52)+'" y="39" fill="#000">'+t+'</text>'+(i<4?'<path d="M'+(x+105)+' 35H'+(x+118)+'" stroke="#000"/>':'')});
+ return s+'</g></svg>'}
+function build(cor,P){const c=P.sc,sf=x=>f(x),A=[];
+ const q=(n,h,a,l)=>'<div class="q"><b>'+n+'</b> '+h+(cor?rep('<b>Réponse :</b> '+a):ln(l||2))+'</div>';
+ let h='<div class="pg">'+(typeof lbLogo==='function'?lbLogo(24):'')
+ +'<h1>ÉPREUVE DE SANCTION – APPROCHE PAR COMPÉTENCES'+(cor?' – CORRIGÉ ET GRILLE':'')+'</h1>'
+ +'<table><tr><td>Modules</td><td>11 – Notions d’électricité et d’électronique (ELE-1105) · 26 – Systèmes électriques et électroniques (ELE-2605)</td></tr>'
+ +'<tr><td>Établissement</td><td>'+E(P.ecole)+'</td><td>Classe</td><td>'+E(P.classe)+'</td></tr><tr><td>Date</td><td>'+E(P.date)+'</td><td>Durée</td><td>'+E(P.dur)+' h</td></tr>'
+ +'<tr><td>Nom et prénom</td><td>'+(cor?'':'')+'</td><td>Note</td><td>… / 100</td></tr><tr><td>Formateur</td><td colspan="3">'+E(P.form)+'</td></tr></table>'
+ +'<h3>Compétence visée</h3><p>Exploiter les notions d’électricité et d’électronique (module 11) pour interpréter, mesurer, diagnostiquer et réparer un système électrique ou électronique en respectant les règles de sécurité (module 26).</p>'
+ +'<h3>Situation d’évaluation</h3><p>Vous êtes technicien(ne) à l’atelier. Un client apporte un bloc d’alimentation régulé : transformateur 230 V / <b>'+c.U+' V</b>, pont de 4 diodes, condensateur de filtrage C, résistance série <b>Rs = '+c.Rs+' Ω</b> et diode Zener <b>'+f(c.Vz,1)+' V (1 W)</b> en parallèle avec une charge <b>RL = '+c.Rl+' Ω</b>. La sortie ne délivre plus la tension prévue. Vous devez comprendre le montage, calculer ses valeurs normales, vérifier, diagnostiquer et réparer.</p>'+svg()
+ +'<p class="m"><b>Consignes :</b> aucun document ; calculatrice autorisée ; toute question de sécurité non respectée est pénalisée. Justifiez vos réponses et donnez les unités.</p>';
+ h+='<h3>Tâche 1 – Module 11 : connaissances (24 points)</h3>';
+ P.q11.forEach((x,i)=>{h+=q('1.'+(i+1),'<span class="m">['+x.code+' · '+E(x.t)+']</span> '+E(x.q)+pts(4),E(x.a),2)});
+ h+='<h3>Tâche 2 – Module 11 : calculs sur le bloc d’alimentation (20 points)</h3>';
+ h+=q('2.1','Calculez la tension maximale au secondaire : U<sub>max</sub> = U<sub>eff</sub> × √2.'+pts(4),'U<sub>max</sub> = '+c.U+' × 1,414 ≈ <b>'+sf(c.Um)+' V</b>.');
+ h+=q('2.2','Deux diodes du pont conduisent, chacune avec une chute de 0,7 V. Calculez la tension continue aux bornes de C.'+pts(4),'V<sub>C</sub> ≈ '+sf(c.Um)+' − 1,4 ≈ <b>'+sf(c.Vc)+' V</b>.');
+ h+=q('2.3','Calculez le courant dans la résistance série Rs : I = (V<sub>C</sub> − V<sub>Z</sub>) / Rs.'+pts(4),'I = ('+sf(c.Vc)+' − '+f(c.Vz,1)+') / '+c.Rs+' ≈ <b>'+f(c.Ir*1000,1)+' mA</b>.');
+ h+=q('2.4','Calculez le courant dans la charge RL, puis dans la diode Zener.'+pts(4),'I<sub>L</sub> = '+f(c.Vz,1)+' / '+c.Rl+' ≈ <b>'+f(c.Il*1000,1)+' mA</b> ; I<sub>Z</sub> = I − I<sub>L</sub> ≈ <b>'+f(c.Iz*1000,1)+' mA</b>.');
+ h+=q('2.5','Calculez la puissance dissipée par la Zener. La Zener de 1 W convient-elle ?'+pts(4),'P<sub>Z</sub> = V<sub>Z</sub> × I<sub>Z</sub> ≈ <b>'+f(c.Pz*1000,0)+' mW</b> &lt; 1 W : <b>oui, elle convient</b>.');
+ h+='<h3>Tâche 3 – Module 26 : planifier et appliquer les règles du métier (20 points)</h3>';
+ P.q26.forEach((x,i)=>{h+=q('3.'+(i+1),'<span class="m">['+x.code+' · '+E(x.t)+']</span> '+E(x.q)+pts(4),E(x.a),2)});
+ h+='<h3>Tâche 4 – Module 26 : contrôler, diagnostiquer et réparer (36 points)</h3>';
+ h+='<div class="q"><b>4.1 Sécurité et préparation</b>'+pts(6)+'<br>Cochez les actions à faire <u>avant</u> la mise sous tension (une mauvaise case retire 1 point).<ul class="ck">'+SAFE.map(x=>'<li>'+(cor?(x[1]?'☑ ':'☐ '):'☐ ')+E(x[0])+(cor&&!x[1]?' <i>(à ne pas faire)</i>':'')+'</li>').join('')+'</ul></div>';
+ const M=[['Secondaire du transformateur','V alternatif',c.U+' V'],['Aux bornes de C (après le pont)','V continu','≈ '+sf(c.Vc)+' V'],['Sortie : aux bornes de la Zener','V continu',f(c.Vz,1)+' V'],['Aux bornes de Rs','V continu','≈ '+sf(c.Vc-c.Vz)+' V']];
+ h+='<div class="q"><b>4.2 Mesures</b>'+pts(10)+'<br>Complétez le tableau (calibre, valeur attendue, valeur mesurée, conclusion).<table><tr><th>Point de mesure</th><th>Calibre</th><th>Valeur attendue</th><th>Valeur mesurée</th><th>Conclusion</th></tr>'+M.map(r=>'<tr><td>'+r[0]+'</td><td>'+(cor?r[1]:'')+'</td><td>'+(cor?r[2]:'')+'</td><td></td><td>'+(cor?'Normal si écart &lt; 10 %':'')+'</td></tr>').join('')+'</table></div>';
+ const D=[['Aucun voyant ; 230 V présents à la prise ; fusible bon ; <b>0 V au secondaire</b>.','Transformateur (primaire ou secondaire coupé), cordon ou interrupteur coupé.','Résistance des enroulements et continuité du cordon, hors tension.','Remplacer la pièce coupée (même tension et même puissance).'],
+  ['Secondaire correct ('+c.U+' V~) ; après le pont : <b>'+sf(c.Vc*.55)+' V</b> avec ronflement à 100 Hz ; sortie trop faible.','Condensateur de filtrage desséché ou ouvert (ou diodes du pont coupées).','Oscilloscope : ondulation à 100 Hz ; condensateur de remplacement en essai ; test des diodes.','Remplacer C (même capacité, tension ≥, polarité respectée).'],
+  ['Tension aux bornes de C correcte ('+sf(c.Vc)+' V) ; <b>sortie à 0 V</b>.','Zener en court-circuit (ou charge en court-circuit).','Résistance de la Zener hors tension : 0 Ω dans les deux sens ; isoler la charge.','Remplacer la Zener (même référence, sens respecté) après avoir cherché la cause.']];
+ h+='<div class="q"><b>4.3 Diagnostic</b>'+pts(12)+' (4 points par cas : cause probable, test de confirmation, remède)';
+ D.forEach((d,i)=>{h+='<p><b>Cas '+(i+1)+' :</b> '+d[0]+'</p>'+(cor?rep('<b>Cause :</b> '+d[1]+'<br><b>Test :</b> '+d[2]+'<br><b>Remède :</b> '+d[3]):ln(3))});h+='</div>';
+ h+='<div class="q"><b>4.4 Réparation et essai final</b>'+pts(8)+'<br>Décrivez la procédure de réparation et d’essai final.'+(cor?rep('2 pts : appareil débranché, condensateurs déchargés.<br>2 pts : pièce neuve de même caractéristique, polarité et sens respectés.<br>2 pts : première mise sous tension sous lampe-série ; sortie = '+f(c.Vz,1)+' V (±5 %), mesurée au multimètre.<br>2 pts : fiche d’intervention complétée (panne, cause, remède, mesures).'):ln(5))+'</div>';
+ const G=[['C1','Connaître les notions d’électricité et d’électronique','Tâche 1',24],['C2','Calculer avec méthode (formule, application, unité)','Tâche 2',20],['C3','Planifier et appliquer les règles du métier','Tâche 3',20],['C4','Respecter les règles de sécurité','4.1',6],['C5','Mesurer avec méthode et interpréter','4.2',10],['C6','Diagnostiquer la panne','4.3',12],['C7','Réparer et vérifier le fonctionnement','4.4',8]];
+ h+='<h3>Grille d’évaluation par critères</h3><table><tr><th>Critère</th><th>Indicateur de maîtrise</th><th>Question</th><th>Barème</th><th>Obtenu</th></tr>'+G.map(g=>'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td><td></td></tr>').join('')+'<tr><td colspan="3"><b>Total</b></td><td><b>100</b></td><td></td></tr></table>'
+ +'<p class="m">Seuil de maîtrise proposé : 60 / 100 et au moins 4 / 6 au critère C4 (sécurité). À adapter à la grille officielle du programme.</p>'
+ +'<p class="m">Décision : ☐ Compétence acquise &nbsp; ☐ À renforcer &nbsp; · Signature du formateur : ………………… &nbsp; · Version '+P.v+'</p></div>';
+ return h}
+const CSS='#epfx{position:fixed;inset:0;z-index:2000;background:#e9edf5;overflow:auto;padding:8px}#epfx .bar{max-width:800px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}#epfx .bar input{flex:1 1 140px;padding:8px;box-sizing:border-box}#epfx .bar button{flex:1 1 30%;padding:10px 6px}'
++'#epfx .pg{background:#fff;color:#000;max-width:800px;margin:0 auto;padding:16px 20px;font:13.5px/1.4 system-ui,Arial,sans-serif;box-sizing:border-box}#epfx .pg h1{font-size:17px;text-align:center;margin:6px 0;border-bottom:3px solid #1f5fbf;padding-bottom:4px}#epfx .pg h3{font-size:14.5px;margin:14px 0 4px;background:#e8eefc;padding:4px 6px;border-left:4px solid #1f5fbf}'
++'#epfx .pg table{border-collapse:collapse;width:100%;margin:4px 0}#epfx .pg td,#epfx .pg th{border:1px solid #333;padding:4px 6px;vertical-align:top}#epfx .pg .ln{border-bottom:1px solid #888;height:21px}#epfx .pg .q{margin:8px 0;break-inside:avoid}#epfx .pg .rep{background:#eaf7ee;border-left:4px solid #2fa35b;padding:4px 8px;margin:4px 0}#epfx .pg .m{color:#444;font-size:12px}#epfx .pg ul.ck{list-style:none;padding-left:4px;margin:4px 0}'
++'@media print{html body>*:not(#epfx){display:none!important}html body>#epfx{display:block!important;position:static;background:#fff;padding:0;overflow:visible}#epfx .bar{display:none!important}#epfx .pg{max-width:none;padding:0}#epfx .pg h3{break-after:avoid}}@page{size:A4 portrait;margin:10mm}';
+let S=null,COR=0;
+function render(){const o=$('epfx'),d=$('epd');if(!o||!S)return;S.ecole=$('epE').value;S.classe=$('epC').value;S.date=$('epD').value;S.form=$('epF').value;S.dur=$('epH').value||'3';d.innerHTML=build(COR,S);$('epT').textContent=COR?'📄 Voir l’épreuve (élève)':'✅ Voir le corrigé'}
+function gen(){const L=lessons();S=Object.assign(S||{ecole:'',classe:'',form:'',dur:'3',date:new Date().toLocaleDateString('fr-FR')},{sc:scen(),q11:pick(L,'11',6),q26:pick(L,'26',5),v:String(Math.floor(1000+Math.random()*9000))});
+ if(!S.q11.length||!S.q26.length){alert('Les leçons des modules 11 et 26 ne sont pas chargées. Ouvre l’onglet Leçons puis réessaie.');return}
+ render()}
+function open(){if(!$('epcss')){const st=document.createElement('style');st.id='epcss';st.textContent=CSS;document.head.appendChild(st)}
+ let o=$('epfx');if(!o){o=document.createElement('div');o.id='epfx';
+  o.innerHTML='<div class="bar"><input id="epE" placeholder="Établissement"><input id="epC" placeholder="Classe"><input id="epD" placeholder="Date"><input id="epF" placeholder="Formateur"><input id="epH" type="number" min="1" step="0.5" placeholder="Durée (h)" value="3"><button class="p" id="epP">🖨 Imprimer / PDF</button><button id="epT">✅ Voir le corrigé</button><button id="epN">🔄 Nouvelle version</button><button id="epX">Fermer</button></div><div id="epd"></div>';
+  document.body.appendChild(o);
+  o.querySelector('.bar').addEventListener('input',render);
+  $('epP').onclick=()=>{try{typeof lbPrintWhenReady==='function'?lbPrintWhenReady(()=>window.print()):window.print()}catch(e){alert('Impression indisponible ici.')}};
+  $('epT').onclick=()=>{COR^=1;render();o.scrollTop=0};$('epN').onclick=()=>{gen();o.scrollTop=0};$('epX').onclick=()=>{o.hidden=true}}
+ o.hidden=false;COR=0;S=null;gen();if(S){$('epD').value=S.date;o.scrollTop=0}}
+const old=window.leShow;
+window.leShow=function(){const r=old.apply(this,arguments),l=$('les');
+ if(l&&!$('epBtn')){const b=document.createElement('button');b.type='button';b.id='epBtn';b.className='p';b.style.cssText='width:100%;margin:8px 0';b.textContent='📄 Générer une épreuve par compétences (modules 11 et 26, PDF)';b.onclick=open;l.prepend(b)}
+ return r};
+window.__ep={scen,build,pick};
 })();
 </script>
 </body>
