@@ -14079,33 +14079,41 @@ const $=i=>document.getElementById(i),prev=window.tab,stu=$('stu'),bt=$('tStu');
 if(typeof prev!=='function'||!stu||!bt)return;
 const b=document.createElement('button');b.id='tSim';b.textContent='Simulateur';bt.after(b);
 const sec=document.createElement('div');sec.id='sim';sec.hidden=true;stu.after(sec);
-sec.innerHTML='<style>#sim{padding:10px;max-width:760px;margin:auto;color:var(--ink)}#sim .r{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}#sim .sb{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}#sim .sb.on{background:var(--acc);color:#fff;border-color:var(--acc)}#sim canvas{width:100%;aspect-ratio:9/5;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:block}#sim label{display:block;font-size:14px;margin:6px 0}#sim input[type=range]{width:100%}#smU{border:2px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0}#smU p{margin:6px 0}#sim .n{font-size:14px;color:var(--mute);margin:6px 0}</style><h2 style="margin:4px 0">Simulateur : comprendre le circuit</h2><div class="r" id="smK"></div><div class="r" id="smV"></div><canvas id="smC"></canvas><div class="n" id="smR"></div><canvas id="smG"></canvas><div id="smU" hidden></div><div id="smS"></div><div class="r" id="smA"></div><div class="n" id="smT"></div>';
-const DPR=Math.min(3,window.devicePixelRatio||1),cv=$('smC'),gv=$('smG');
-[cv,gv].forEach(c=>{c.width=360*DPR;c.height=200*DPR});
-const cx=cv.getContext('2d'),gx=gv.getContext('2d'),N=360;
+sec.innerHTML='<style>#sim{padding:10px;max-width:760px;margin:auto;color:var(--ink)}#sim .r{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}#sim .sb{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}#sim .sb.on{background:var(--acc);color:#fff;border-color:var(--acc)}#sim canvas{width:100%;aspect-ratio:9/5;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:block}#sim label{display:block;font-size:14px;margin:6px 0}#sim input[type=range]{width:100%}#smU{border:2px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0}#smU p{margin:6px 0}#sim .n{font-size:14px;color:var(--mute);margin:6px 0}</style><h2 style="margin:4px 0">Simulateur : comprendre le circuit</h2><div class="r" id="smK"></div><div class="r" id="smV"></div><canvas id="smC"></canvas><div class="n" id="smR"></div><div class="n" id="smE"></div><canvas id="smG"></canvas><canvas id="smP" hidden></canvas><div id="smU" hidden></div><div id="smD" hidden></div><div id="smB" hidden style="border:2px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0"></div><div id="smQ" hidden style="border:2px solid var(--acc);border-radius:10px;padding:10px;margin:8px 0"></div><div id="smS"></div><div class="r" id="smA"></div><div class="n" id="smT"></div>';
+let SC=1,lw=0;const DPR=Math.min(3,window.devicePixelRatio||1),cv=$('smC'),gv=$('smG'),pv=$('smP');
+[cv,gv,pv].forEach(c=>{c.width=360*DPR;c.height=200*DPR});SC=DPR;
+const cx=cv.getContext('2d'),gx=gv.getContext('2d'),px=pv.getContext('2d'),N=360;
 const PI={RC:[[[50,85],[50,45],[310,45],[310,85]],[[310,115],[310,155],[50,155],[50,115]]],RL:[[[50,85],[50,45],[310,45],[310,155],[50,155],[50,115]]],RLC:[[[50,85],[50,45],[310,45],[310,155],[230,155]],[[170,155],[50,155],[50,115]]]};
 const DEF={TR:{R:50,C:1e-4,L:.1,al:90},PD:{R:1000,C:1e-4,L:.1},RD:{R:1000,C:1e-4,L:.1},RC:{R:1000,C:1e-4,L:.1},RL:{R:10,C:1e-4,L:.1},RLC:{R:20,C:1e-4,L:.1}};
 PI.RD=[[[50,85],[50,45],[140,45]],[[220,45],[235,45]],[[235,45],[310,45],[310,155],[235,155]],[[235,45],[235,90]],[[235,110],[235,155]],[[235,155],[50,155],[50,115]]];['d','d','r','c','c','d'].forEach((k,j)=>PI.RD[j].k=k);
 PI.PD=[[[50,85],[50,45],[84,45],[84,100],[116,100]],[[150,66],[150,45],[235,45]],PI.RD[2],PI.RD[3],PI.RD[4],[[235,155],[150,155],[150,134]],[[184,100],[214,100],[214,175],[50,175],[50,115]]];['a','d','r','c','c','d','a'].forEach((k,j)=>PI.PD[j].k=k);
 PI.TR=[[[50,85],[50,45],[140,45]],[[220,45],[310,45],[310,85]],[[310,115],[310,155],[50,155],[50,115]]];
-const SL=[['E','Tension E',1,12,0,'V'],['R','Résistance R',1,1e5,1,'Ω'],['C','Capacité C',1e-6,1e-3,1,'F'],['L','Inductance L',1e-3,1,1,'H'],['al','Angle d’amorçage α',5,170,0,'°']];
-const USE={TR:'E R al',PD:'ERC',RD:'ERC',RC:'ERC',RL:'ERL',RLC:'ERCL'};
-const S={k:'RC',E:6,view:'e',el:true,v:0,i:0,t:0,Es:0,Tw:1,Vs:6,Is:.006,ph:{d:0,r:0,c:0,a:0},ir:0,ic:0,ia:0,al:90,on:false,wa:0,pause:false,g:null,U:new Float32Array(N),I:new Float32Array(N),Q:new Float32Array(N),...DEF.RC};
-const fm=(x,u)=>{if(!isFinite(x))return'–';const a=Math.abs(x);if(!a)return'0 '+u;for(const[q,s]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']])if(a>=q*.9995)return(x/q).toPrecision(3).replace('.',',')+' '+s+u;return x.toExponential(1)+' '+u};
+DEF.ZN={R:100,Rl:500,E:9};DEF.TS={R:1000,Rl:100,Ub:5,E:9};DEF.AC={R:100,C:2e-5,f:50,E:6};DEF.AL={R:100,L:.3,f:50,E:6};
+const SP=['RD','PD','TR','ZN','TS'],NM={TR:'TRIAC (variateur)',RD:'Redressement',PD:'Pont de diodes',ZN:'Alim. Zener',TS:'Transistor interrupteur',AC:'RC alternatif',AL:'RL alternatif'},LB={RL:'u_L',TR:'u lampe',ZN:'U sortie',TS:'U_CE',AL:'u_L'},LI={ZN:'I_Z',TS:'I_C'},SRC={ZN:'entrée',TS:'commande Ub'};
+PI.ZN=[[[50,85],[50,45],[235,45]],[[235,45],[310,45],[310,155],[235,155]],[[235,45],[235,90]],[[235,110],[235,155]],[[235,155],[50,155],[50,115]]];['a','r','c','c','a'].forEach((k,j)=>PI.ZN[j].k=k);
+PI.TS=[[[50,85],[50,45],[310,45],[310,85]],[[310,115],[310,155],[50,155],[50,115]],[[150,100],[290,100]]];PI.TS[2].k='c';PI.AC=PI.RC;PI.AL=PI.RL;
+const SL=[['E','Tension E',1,12,0,'V'],['R','Résistance R',1,1e5,1,'Ω'],['C','Capacité C',1e-6,1e-3,1,'F'],['L','Inductance L',1e-3,1,1,'H'],['al','Angle d’amorçage α',5,170,0,'°'],['Rl','Charge (Rch ou Rc)',10,1e5,1,'Ω'],['Ub','Tension de commande Ub',0,6,0,'V'],['f','Fréquence f',1,1e4,1,'Hz']];
+const USE={ZN:'E R Rl',TS:'E R Rl Ub',AC:'E R C f',AL:'E R L f',TR:'E R al',PD:'ERC',RD:'ERC',RC:'ERC',RL:'ERL',RLC:'ERCL'};
+const S={k:'RC',E:6,view:'e',el:true,v:0,i:0,t:0,Es:0,Tw:1,Vs:6,Is:.006,ph:{d:0,r:0,c:0,a:0},ir:0,ic:0,ia:0,al:90,on:false,Rl:500,Ub:5,f:50,mode:0,fx:'',hid:false,tR:1,tC:1,tL:1,tR0:1,tC0:1,tL0:1,real:false,lim:false,pm:0,hr:0,ht:0,ct:0,rb:false,cb:false,msg:'',pr:.25,off:false,fuse:false,wa:0,pause:false,g:null,U:new Float32Array(N),I:new Float32Array(N),Q:new Float32Array(N),...DEF.RC};
+const fm=(x,u)=>{if(S.hid&&(u==='Ω'||u==='F'||u==='H'))return'?';if(!isFinite(x))return'–';const a=Math.abs(x);if(!a)return'0 '+u;for(const[q,s]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']])if(a>=q*.9995)return(x/q).toPrecision(3).replace('.',',')+' '+s+u;return x.toExponential(1)+' '+u};
 const mk=(p,t,f)=>{const e=document.createElement('button');e.className='sb';e.type='button';e.textContent=t;e.onclick=f;$(p).appendChild(e);return e};
 function tau(){return S.k==='RC'?S.R*S.C:S.L/S.R}
 function rlc(){const Rc=2*Math.sqrt(S.L/S.C),T0=2*Math.PI*Math.sqrt(S.L*S.C);return{Rc,T0,al:S.R/(2*S.L),w0:1/Math.sqrt(S.L*S.C)}}
 function rst(){S.v=S.i=S.t=0;S.U.fill(NaN);S.I.fill(NaN);S.Q.fill(NaN)}
-function auto(){let T;if(S.k==='RD'||S.k==='PD'){T=.08;S.Is=Math.max(.002,S.E/S.R+S.C*S.E*314)}else if(S.k==='TR'){T=.08;S.Is=S.E/S.R}else if(S.k==='RLC'){const q=rlc(),s=q.al<q.w0?q.al:q.al-Math.sqrt(q.al*q.al-q.w0*q.w0);T=2*Math.max(4*q.T0,Math.min(6/s,40*q.T0));S.Is=S.E/Math.max(S.R,Math.sqrt(S.L/S.C))}else{T=10*tau();S.Is=S.E/S.R}S.Tw=T;S.Vs=S.E;rst()}
-function step(h){const Es=S.k==='RD'||S.k==='PD'||S.k==='TR'?S.E*Math.sin(2*Math.PI*50*S.t):(S.t%S.Tw)<S.Tw/2?S.E:0;S.Es=Es;
- if(S.k==='RD'||S.k==='PD'){const u=S.k==='PD'?Math.abs(Es)-1.4:Es-.7;if(u>S.v){const d=u-S.v;S.v=u;S.i=S.C*d/h+S.v/S.R}else{S.v-=S.v*Math.min(1,h/(S.R*S.C));S.i=0}S.ir=S.v/S.R;S.ic=S.i-S.ir}
- else if(S.k==='TR'){const on=(2*Math.PI*50*S.t)%Math.PI>=S.al*Math.PI/180;S.on=on;S.v=on?Es:0;S.i=S.v/S.R}
- else if(S.k==='RC'){S.i=(Es-S.v)/S.R;S.v+=S.i*h}
- else if(S.k==='RL'){S.i+=(Es-S.R*S.i)/S.L*h;S.v=Es-S.R*S.i}
- else{S.i+=(Es-S.R*S.i-S.v)/S.L*h;S.v+=S.i*h}
- if(S.k!=='RD'&&S.k!=='PD')S.ir=S.ic=S.i;S.ia=S.k==='PD'?S.i*Math.sign(Es):S.i;S.t+=h;const k=Math.floor((S.t%S.Tw)/S.Tw*N)%N;S.U[k]=S.v;S.I[k]=S.i;S.Q[k]=Es}
+function auto(){let T;if(S.k==='RD'||S.k==='PD'){T=.08;S.Is=Math.max(.002,S.E/S.R+S.C*S.E*314)}else if(S.k==='TR'){T=.08;S.Is=S.E/S.R}else if(S.k==='ZN'){T=1;S.Is=1.3*S.E/S.R}else if(S.k==='TS'){T=1;S.Is=S.E/S.Rl}else if(S.k==='AC'||S.k==='AL'){T=4/S.f;S.Is=S.E/zph()[0]}else if(S.k==='RLC'){const q=rlc(),s=q.al<q.w0?q.al:q.al-Math.sqrt(q.al*q.al-q.w0*q.w0);T=2*Math.max(4*q.T0,Math.min(6/s,40*q.T0));S.Is=S.E/Math.max(S.R,Math.sqrt(S.L/S.C))}else{T=10*tau();S.Is=S.E/S.R}S.Tw=T;S.Vs=S.k==='ZN'?1.3*S.E:S.E;rst()}
+function step(h){const Es0=S.k==='ZN'?S.E*(1+.3*Math.sin(4*Math.PI*S.t/S.Tw)):S.k==='TS'?((S.t%S.Tw)<S.Tw/2?S.Ub:0):S.k==='RD'||S.k==='PD'||S.k==='TR'?S.E*Math.sin(2*Math.PI*50*S.t):S.k==='AC'||S.k==='AL'?S.E*Math.sin(2*Math.PI*S.f*S.t):(S.t%S.Tw)<S.Tw/2?S.E:0,Es=S.off?0:Es0;S.Es=Es;
+ if(S.k==='RD'||S.k==='PD'){const u=S.k==='PD'?Math.abs(Es)-1.4:Es-.7;if(u>S.v){const d=u-S.v;S.v=u;S.i=(S.C*S.tC)*d/h+S.v/(S.R*S.tR)}else{S.v-=S.v*Math.min(1,h/((S.R*S.tR)*(S.C*S.tC)));S.i=0}S.ir=S.v/(S.R*S.tR);S.ic=S.i-S.ir}
+ else if(S.k==='ZN'){let V=Es*(S.Rl*S.tR)/((S.R*S.tR)+(S.Rl*S.tR)),iz=0;if(S.fx==='zs'){V=0;iz=Es/(S.R*S.tR)}else if(V>5.1&&S.fx!=='zo'){V=5.1;iz=(Es-5.1)/(S.R*S.tR)-5.1/(S.Rl*S.tR)}S.v=V;S.i=iz;S.ir=V/(S.Rl*S.tR);S.ic=iz;S.ia=(Es-V)/(S.R*S.tR)}
+ else if(S.k==='TS'){const Ib=S.fx==='to'?0:Es>.7?(Es-.7)/(S.R*S.tR):0,ics=(S.E-.2)/(S.Rl*S.tR),Ic=S.fx==='tc'?ics:Math.min(100*Ib,ics);S.i=Ic;S.v=S.E-Ic*(S.Rl*S.tR);S.ir=Ic;S.ic=Ib*20;S.ia=Ic;S.mode=Ic<=0?0:S.fx==='tc'||100*Ib>=ics?2:1}
+ else if(S.k==='AC'){const a=h/((S.R*S.tR)*(S.C*S.tC));S.v=(S.v+a*Es)/(1+a);S.i=(Es-S.v)/(S.R*S.tR)}
+ else if(S.k==='AL'){const a=h*(S.R*S.tR)/(S.L*S.tL);S.i=(S.i+h/(S.L*S.tL)*Es)/(1+a);S.v=Es-(S.R*S.tR)*S.i}
+ else if(S.k==='TR'){const on=S.fx==='tc'||(S.fx!=='td'&&(2*Math.PI*50*S.t)%Math.PI>=S.al*Math.PI/180);S.on=on;S.v=on?Es:0;S.i=S.v/(S.R*S.tR)}
+ else if(S.k==='RC'){const a=h/((S.R*S.tR)*(S.C*S.tC));S.v=(S.v+a*Es)/(1+a);S.i=(Es-S.v)/(S.R*S.tR)}
+ else if(S.k==='RL'){const a=h*(S.R*S.tR)/(S.L*S.tL);S.i=(S.i+h/(S.L*S.tL)*Es)/(1+a);S.v=Es-(S.R*S.tR)*S.i}
+ else{S.i=(S.i+h/(S.L*S.tL)*(Es-S.v))/(1+h*(S.R*S.tR)/(S.L*S.tL));S.v+=S.i*h}
+ if(!['RD','PD','TS','ZN'].includes(S.k))S.ir=S.ic=S.i;if(S.k==='PD')S.ia=S.i*Math.sign(Es);else if(S.k!=='ZN')S.ia=S.i;S.t+=h;const k=Math.floor((S.t%S.Tw)/S.Tw*N)%N;S.U[k]=S.v;S.I[k]=S.i;S.Q[k]=Es}
 /* ---- commandes ---- */
-const kb={};['RC','RL','RLC','RD','PD','TR'].forEach(k=>kb[k]=mk('smK',k==='TR'?'TRIAC (variateur)':k==='RD'?'Redressement':k==='PD'?'Pont de diodes':'Circuit '+k,()=>setK(k)));
+const kb={};['RC','RL','RLC','RD','PD','TR','ZN','TS','AC','AL'].forEach(k=>kb[k]=mk('smK',NM[k]||'Circuit '+k,()=>setK(k)));
 const vb={e:mk('smV','⚡ Vue électrique',()=>{S.view='e';ui()}),w:mk('smV','💧 Vue eau',()=>{S.view='w';ui()})};
 const eb=mk('smV','',()=>{S.el=!S.el;ui()});
 const sl={};
@@ -14117,9 +14125,9 @@ function sync(){SL.forEach(d=>{const s=sl[d[0]];s.inp.value=s.from(S[d[0]]);s.bb
 const pb=mk('smA','⏸ Pause',()=>{S.pause=!S.pause;pb.textContent=S.pause?'▶ Reprendre':'⏸ Pause'});
 mk('smA','⟲ Départ',rst);mk('smA','Échelle auto',auto);
 mk('smA','Figer la courbe',()=>{S.g={U:S.U.slice(),I:S.I.slice()}});mk('smA','Effacer le gris',()=>{S.g=null});
-function ui(){for(const k in kb)kb[k].className='sb'+(k===S.k?' on':'');vb.e.className='sb'+(S.view==='e'?' on':'');vb.w.className='sb'+(S.view==='w'?' on':'');
+function ui(){$('smP').hidden=!(S.k==='AC'||S.k==='AL');for(const k in kb)kb[k].className='sb'+(k===S.k?' on':'');vb.e.className='sb'+(S.view==='e'?' on':'');vb.w.className='sb'+(S.view==='w'?' on':'');
  eb.textContent=S.el?'Sens affiché : électrons (réel)':'Sens affiché : courant conventionnel';eb.hidden=S.view==='w';
- $('smT').textContent={RC:`Bleu : tension aux bornes du condensateur. Orange : courant. À t = τ = R·C, le condensateur atteint 63 % de E. Eau : un tuyau étroit (R grand) ou une grande membrane (C grand) ralentit le remplissage. Les électrons ne traversent jamais le condensateur.`,RL:`Bleu : tension aux bornes de la bobine. Orange : courant. La bobine freine toute variation du courant, comme une roue lourde qu’il faut lancer. À t = τ = L/R, i atteint 63 % de E/R.`,TR:`Le TRIAC reste bloqué au début de chaque alternance, puis s’amorce à l’angle α : la lampe ne reçoit que la fin de la sinusoïde. Plus α est grand, plus la lampe est faible. Eau : la vanne s’ouvre en retard à chaque alternance.`,PD:`Double alternance : le pont de 4 diodes laisse passer les deux alternances dans le même sens, avec 2 diodes en série (chute de 1,4 V). Côté source, les points changent de sens à chaque alternance ; côté charge, ils vont toujours dans le même sens. L’ondulation est à 100 Hz : le condensateur a moins de temps pour se décharger qu’en demi-onde.`,RD:`Demi-onde : la diode ne conduit que si la tension de la source dépasse celle du condensateur + 0,7 V. Orange : courant de la diode (impulsions courtes). Un grand C ou un grand R donne une tension plus lisse. Les points vont à des vitesses différentes dans la charge et dans la branche C : le courant se partage. Eau : le clapet laisse passer l’eau dans un seul sens.`,RLC:`Le réservoir (C) et la roue (L) s’échangent de l’énergie : le circuit oscille. Plus R est grand, plus l’oscillation s’amortit vite ; au-dessus de R critique = 2√(L/C), il n’y a plus d’oscillation.`}[S.k]}
+ $('smT').textContent={RC:`Bleu : tension aux bornes du condensateur. Orange : courant. À t = τ = R·C, le condensateur atteint 63 % de E. Eau : un tuyau étroit (R grand) ou une grande membrane (C grand) ralentit le remplissage. Les électrons ne traversent jamais le condensateur.`,RL:`Bleu : tension aux bornes de la bobine. Orange : courant. La bobine freine toute variation du courant, comme une roue lourde qu’il faut lancer. À t = τ = L/R, i atteint 63 % de E/R.`,ZN:`L’entrée varie de ±30 % (courbe grise). Quand la tension dépasse 5,1 V, la Zener conduit et absorbe le courant en trop : la sortie reste presque fixe. Rs limite le courant. Eau : une soupape qui s’ouvre quand la pression dépasse un seuil. Essaie de baisser Rch (charge lourde) : la régulation se perd.`,TS:`Une petite tension de commande Ub envoie un courant de base Ib. Le courant de collecteur vaut β·Ib (β = 100) mais il est limité par la lampe : dans ce cas le transistor est saturé et se comporte comme un interrupteur fermé. Sans Ib, il est bloqué (interrupteur ouvert). Entre les deux, il est en régime linéaire.`,AC:`En alternatif, le courant dans un condensateur est en avance sur la tension. Augmente la fréquence : le condensateur laisse mieux passer le courant (Z diminue). Le diagramme de Fresnel tourne : E = U_R + U_C, avec U_C en retard de 90° sur le courant.`,AL:`En alternatif, le courant dans une bobine est en retard sur la tension. Augmente la fréquence : la bobine freine davantage (Z augmente). Dans le diagramme de Fresnel, E = U_R + U_L, avec U_L en avance de 90° sur le courant.`,TR:`Le TRIAC reste bloqué au début de chaque alternance, puis s’amorce à l’angle α : la lampe ne reçoit que la fin de la sinusoïde. Plus α est grand, plus la lampe est faible. Eau : la vanne s’ouvre en retard à chaque alternance.`,PD:`Double alternance : le pont de 4 diodes laisse passer les deux alternances dans le même sens, avec 2 diodes en série (chute de 1,4 V). Côté source, les points changent de sens à chaque alternance ; côté charge, ils vont toujours dans le même sens. L’ondulation est à 100 Hz : le condensateur a moins de temps pour se décharger qu’en demi-onde.`,RD:`Demi-onde : la diode ne conduit que si la tension de la source dépasse celle du condensateur + 0,7 V. Orange : courant de la diode (impulsions courtes). Un grand C ou un grand R donne une tension plus lisse. Les points vont à des vitesses différentes dans la charge et dans la branche C : le courant se partage. Eau : le clapet laisse passer l’eau dans un seul sens.`,RLC:`Le réservoir (C) et la roue (L) s’échangent de l’énergie : le circuit oscille. Plus R est grand, plus l’oscillation s’amortit vite ; au-dessus de R critique = 2√(L/C), il n’y a plus d’oscillation.`}[S.k]}
 
 /* ---- mode guidé : pas à pas avec questions (la bonne réponse est en position 0 ici, puis mélangée à l’affichage) ---- */
 const GU={
@@ -14135,6 +14143,18 @@ TR:[{t:`Le TRIAC joue le rôle d’un interrupteur commandé par sa gâchette.`,
  {t:`α vient de passer à 150° : le TRIAC s’amorce très tard.`,q:`La lampe est…`,o:[`Plus faible`,`Plus forte`,`Inchangée`],h:`Il ne reste qu’un petit bout de la sinusoïde.`,set:{al:150}},
  {t:`α vient de passer à 30° : le TRIAC s’amorce très tôt.`,q:`La lampe est…`,o:[`Presque à pleine puissance`,`Presque éteinte`,`Éteinte`],h:`Presque toute l’alternance arrive à la lampe.`,set:{al:30}},
  {t:`La tension du secteur est alternative.`,q:`Pourquoi utiliser un TRIAC plutôt qu’une seule diode ?`,o:[`Il conduit dans les deux sens`,`Il chauffe moins`,`Il amplifie la tension`],h:`Regarde les deux alternances : positive et négative.`}],
+ZN:[{t:`L’entrée varie de ±30 % (courbe grise).`,q:`Pourquoi la tension de sortie reste-t-elle presque fixe ?`,o:[`La Zener absorbe le courant en trop`,`Rs produit de la tension`,`La charge change toute seule`],h:`Regarde le courant orange : il varie quand l’entrée varie.`},
+ {t:`Rch vient de passer à 50 Ω : la charge demande beaucoup de courant.`,q:`Que devient la régulation ?`,o:[`Elle se perd : la Zener ne conduit plus`,`Elle est meilleure`,`Rien ne change`],h:`Avec une charge lourde, la tension du nœud reste sous 5,1 V : la Zener est bloquée.`,set:{Rl:50}},
+ {t:`Rs vient de passer à 20 Ω (Rch = 500 Ω).`,q:`Le courant maximal dans la Zener…`,o:[`Augmente fortement`,`Diminue`,`Reste identique`],h:`Rs plus petite laisse passer plus de courant venant de la source.`,set:{R:20,Rl:500}}],
+TS:[{t:`Ub = 5 V est appliquée à la base (première moitié de la courbe).`,q:`Dans quel état est le transistor ?`,o:[`Saturé : interrupteur fermé`,`Bloqué : interrupteur ouvert`,`Linéaire : amplificateur`],h:`Le courant Ic est limité par la lampe, pas par le transistor.`},
+ {t:`Deuxième moitié de la courbe : Ub = 0 V.`,q:`Que valent Ib et Ic ?`,o:[`Nuls : transistor bloqué`,`Maximaux`,`Ib nul mais Ic maximal`],h:`Sans courant de base, aucun courant de collecteur.`},
+ {t:`Ub vient de passer à 1,2 V.`,q:`Le transistor est maintenant…`,o:[`En régime linéaire : Ic = β·Ib`,`Saturé`,`Bloqué`],h:`La lampe est à moitié allumée : Ic dépend de Ib.`,set:{Ub:1.2}}],
+AC:[{t:`Compare la courbe orange (courant) à la source grise.`,q:`Dans un condensateur, le courant est…`,o:[`En avance sur la tension`,`En retard sur la tension`,`En phase avec la tension`],h:`Le courant est maximal quand la tension passe par zéro en montant.`},
+ {t:`f vient de passer à 500 Hz.`,q:`Le courant…`,o:[`Augmente`,`Diminue`,`Reste identique`],h:`Z_C = 1/(C·ω) diminue quand f augmente.`,set:{f:500}},
+ {t:`f vient de passer à 5 Hz.`,q:`Le condensateur se comporte presque comme…`,o:[`Un interrupteur ouvert`,`Un fil`,`Une résistance de 100 Ω`],h:`À basse fréquence, 1/(C·ω) est très grand.`,set:{f:5}}],
+AL:[{t:`Compare la courbe orange (courant) à la source grise.`,q:`Dans une bobine, le courant est…`,o:[`En retard sur la tension`,`En avance sur la tension`,`En phase avec la tension`],h:`La bobine s’oppose aux variations du courant.`},
+ {t:`f vient de passer à 500 Hz.`,q:`Le courant…`,o:[`Diminue`,`Augmente`,`Reste identique`],h:`Z_L = L·ω augmente avec f.`,set:{f:500}},
+ {t:`f vient de passer à 5 Hz.`,q:`La bobine se comporte presque comme…`,o:[`Un fil`,`Un interrupteur ouvert`,`Une grosse résistance`],h:`À basse fréquence, L·ω est très petit.`,set:{f:5}}],
 RLC:[{t:`Ce circuit contient contient un réservoir (C) et une roue lourde (L).`,q:`Qu’est-ce qui permet au circuit d’osciller ?`,o:[`L et C s’échangent de l’énergie`,`R produit de l’énergie`,`La source change de signe`],h:`Pense au réservoir qui se vide dans la roue, puis l’inverse.`},
  {t:`Ici R = 20 Ω, inférieur à la R critique affichée sous le schéma.`,q:`Le régime est…`,o:[`Pseudo-périodique (oscille)`,`Apériodique`,`Critique`],h:`Compare R avec la R critique.`},
  {t:`R vient de passer à 200 Ω, supérieur à la R critique.`,q:`La tension aux bornes de C…`,o:[`Monte sans osciller`,`Oscille plus fort`,`Reste à zéro`],h:`Au-dessus de la R critique, l’amortissement est trop fort pour osciller.`,set:{R:200}},
@@ -14148,13 +14168,194 @@ PD:[{t:`Observe les diodes qui passent au vert.`,q:`Combien de diodes conduisent
  {t:`Deux diodes sont en série dans le trajet du courant.`,q:`La chute de tension du pont est de…`,o:[`1,4 V`,`0,7 V`,`2,8 V`],h:`2 × 0,7 V.`},
  {t:`Regarde les points côté source et côté charge.`,q:`Côté charge, le courant…`,o:[`Va toujours dans le même sens`,`Change de sens à chaque alternance`,`Est nul`],h:`C’est le rôle du pont : redresser les deux alternances.`}]};
 const gu={on:false,n:0,sc:0,t:0},P=$('smU');
-const gb=mk('smV','🎓 Mode guidé',()=>{gu.on=!gu.on;gb.className='sb'+(gu.on?' on':'');gu.on?setK(S.k):gGo()});
+const gb=mk('smV','🎓 Mode guidé',()=>{gu.on=!gu.on;if(gu.on){pr.on=false;fa.on=false;pb2.className='sb';pb3.className='sb'}gb.className='sb'+(gu.on?' on':'');gu.on?setK(S.k):gGo()});
 function gGo(){P.hidden=!gu.on;if(!gu.on)return;const L=GU[S.k],st=L[gu.n];
  if(!st){P.innerHTML=`<b>Terminé !</b><p>Score : ${gu.sc} / ${L.length} réponses justes du premier coup.</p><div class="r" id="smN"></div>`;mk('smN','Recommencer',()=>setK(S.k));return}
  if(!gu.ap){gu.ap=1;if(st.fz)S.g={U:S.U.slice(),I:S.I.slice()};if(st.set){Object.assign(S,st.set);sync();if(!st.keep)auto()}}
  P.innerHTML=`<b>Étape ${gu.n+1} / ${L.length}</b><p>${st.t}</p><p><b>${st.q}</b></p><div class="r" id="smO"></div><div class="n" id="smF"></div><div class="r" id="smN"></div>`;gu.t=0;
  st.o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5).forEach(a=>{const e=mk('smO',a[0],()=>{if(a[1]===0){if(!gu.t)gu.sc++;$('smF').textContent='✅ Bravo !';[...$('smO').children].forEach(c=>c.disabled=true);e.className='sb on';mk('smN',gu.n+1<L.length?'Suivant ➜':'Voir le score',()=>{gu.n++;gu.ap=0;gGo()})}else{gu.t++;e.disabled=true;$('smF').textContent='❌ Pas tout à fait. Indice : '+st.h}})})}
-function setK(k){S.k=k;Object.assign(S,DEF[k]);S.E=6;sync();ui();auto();gu.n=0;gu.sc=0;gu.ap=0;S.g=null;gGo()}
+
+/* ---- mode « prédis, puis vérifie » ---- */
+const PR={
+RC:[{t:`On double R (R × 2).`,q:`La charge du condensateur sera…`,o:[`2 fois plus lente`,`2 fois plus rapide`,`Inchangée`],why:`τ = R·C est doublé.`,set:s=>({R:s.R*2})},
+ {t:`On divise C par 2.`,q:`La charge du condensateur sera…`,o:[`2 fois plus rapide`,`2 fois plus lente`,`Inchangée`],why:`τ = R·C est divisé par 2.`,set:s=>({C:s.C/2})},
+ {t:`On double R et on divise C par 2.`,q:`La constante de temps τ sera…`,o:[`Inchangée`,`Doublée`,`Divisée par 2`],why:`Le produit R·C reste identique.`,set:s=>({R:s.R*2,C:s.C/2})}],
+RL:[{t:`On double L.`,q:`La montée du courant sera…`,o:[`2 fois plus lente`,`2 fois plus rapide`,`Inchangée`],why:`τ = L/R est doublé.`,set:s=>({L:s.L*2})},
+ {t:`On double R.`,q:`La montée du courant sera…`,o:[`Plus rapide, mais le courant final sera plus petit`,`2 fois plus lente`,`Inchangée`],why:`τ = L/R diminue et I final = E/R diminue.`,set:s=>({R:s.R*2})},
+ {t:`On remplace presque la bobine par un fil (L = 1 mH).`,q:`Le courant monte…`,o:[`Presque instantanément`,`Plus lentement`,`Pas du tout`],why:`τ = L/R devient très petit.`,set:()=>({L:1e-3})}],
+RLC:[{t:`On double R (20 → 40 Ω).`,q:`Les oscillations…`,o:[`S’amortissent plus vite`,`Durent plus longtemps`,`Ne changent pas`],why:`Plus R est grand, plus l’énergie est dissipée vite.`,set:s=>({R:s.R*2})},
+ {t:`On double C.`,q:`La période des oscillations…`,o:[`Augmente`,`Diminue`,`Reste identique`],why:`T₀ = 2π√(L·C) augmente.`,set:s=>({C:s.C*2})},
+ {t:`R passe à 200 Ω.`,q:`Le régime devient…`,o:[`Apériodique : plus d’oscillation`,`Pseudo-périodique`,`Critique`],why:`R dépasse la R critique = 2√(L/C) ≈ 63 Ω.`,set:()=>({R:200})}],
+RD:[{t:`On double C.`,q:`L’ondulation de la tension…`,o:[`Diminue`,`Augmente`,`Reste identique`],why:`Le condensateur se vide moins entre deux impulsions.`,set:s=>({C:s.C*2})},
+ {t:`On divise R par 2 (charge plus lourde).`,q:`L’ondulation…`,o:[`Augmente`,`Diminue`,`Reste identique`],why:`Le condensateur se vide plus vite.`,set:s=>({R:s.R/2})},
+ {t:`On remplace C par 1 µF.`,q:`La tension de sortie…`,o:[`Retombe à zéro entre les impulsions`,`Reste lisse`,`Devient négative`],why:`Un petit condensateur ne stocke presque rien.`,set:()=>({C:1e-6})}],
+PD:[{t:`On double C.`,q:`L’ondulation de la tension…`,o:[`Diminue`,`Augmente`,`Reste identique`],why:`Le condensateur se vide moins entre deux impulsions.`,set:s=>({C:s.C*2})},
+ {t:`On divise R par 2 (charge plus lourde).`,q:`L’ondulation…`,o:[`Augmente`,`Diminue`,`Reste identique`],why:`Le condensateur se vide plus vite.`,set:s=>({R:s.R/2})},
+ {t:`On remplace C par 1 µF.`,q:`La tension de sortie…`,o:[`Retombe presque à zéro à chaque alternance`,`Reste parfaitement lisse`,`Est nulle`],why:`Sans lissage, il reste la forme redressée.`,set:()=>({C:1e-6})}],
+TR:[{t:`α passe de 90° à 150°.`,q:`La lampe devient…`,o:[`Plus faible`,`Plus forte`,`Inchangée`],why:`Il ne reste qu’une petite fin de sinusoïde.`,set:()=>({al:150})},
+ {t:`α passe à 20°.`,q:`La lampe devient…`,o:[`Plus forte`,`Plus faible`,`Inchangée`],why:`Presque toute l’alternance arrive à la lampe.`,set:()=>({al:20})},
+ {t:`α passe à 170°.`,q:`La lampe est…`,o:[`Presque éteinte`,`À moitié allumée`,`À pleine puissance`],why:`Le TRIAC s’amorce juste avant la fin de l’alternance.`,set:()=>({al:170})}],
+ZN:[{t:`On baisse Rch de 500 à 50 Ω.`,q:`La sortie…`,o:[`Cesse d’être régulée`,`Devient mieux régulée`,`Ne change pas`],why:`La tension reste sous 5,1 V : la Zener se bloque.`,set:()=>({Rl:50})},
+ {t:`On augmente Rs de 100 à 400 Ω.`,q:`Le courant dans la Zener…`,o:[`Diminue`,`Augmente`,`Reste identique`],why:`Rs limite le courant pris à la source.`,set:()=>({R:400})},
+ {t:`On augmente Rch de 500 à 5000 Ω.`,q:`Le courant dans la Zener…`,o:[`Augmente`,`Diminue`,`Reste identique`],why:`La charge consomme moins : la Zener absorbe le reste.`,set:()=>({Rl:5000})}],
+TS:[{t:`Ub passe de 5 V à 1,2 V.`,q:`La lampe…`,o:[`S’allume à moitié (régime linéaire)`,`Reste à pleine puissance`,`S’éteint complètement`],why:`Ib est plus petit : Ic = β·Ib n’atteint plus le maximum.`,set:()=>({Ub:1.2})},
+ {t:`Ub passe à 0,5 V.`,q:`La lampe…`,o:[`Reste éteinte`,`S’allume à moitié`,`S’allume fortement`],why:`Sous 0,7 V, la jonction base-émetteur ne conduit pas.`,set:()=>({Ub:.5})},
+ {t:`On double Rb (1 kΩ → 2 kΩ), avec Ub = 5 V.`,q:`Le transistor…`,o:[`Reste saturé`,`Devient bloqué`,`Passe en régime linéaire`],why:`Ib reste assez grand pour que β·Ib dépasse le courant maximal de la lampe.`,set:s=>({R:s.R*2})}],
+AC:[{t:`On double la fréquence (50 → 100 Hz).`,q:`Le courant…`,o:[`Augmente`,`Diminue`,`Reste identique`],why:`Z_C = 1/(C·ω) diminue.`,set:s=>({f:s.f*2}),tw:1},
+ {t:`On divise C par 2.`,q:`Le courant…`,o:[`Diminue`,`Augmente`,`Reste identique`],why:`Z_C double.`,set:s=>({C:s.C/2})},
+ {t:`La fréquence passe à 5 Hz.`,q:`Le courant…`,o:[`Devient très petit`,`Augmente`,`Reste identique`],why:`Z_C devient très grand à basse fréquence.`,set:()=>({f:5}),tw:1}],
+AL:[{t:`On double la fréquence (50 → 100 Hz).`,q:`Le courant…`,o:[`Diminue`,`Augmente`,`Reste identique`],why:`Z_L = L·ω augmente.`,set:s=>({f:s.f*2}),tw:1},
+ {t:`On double L.`,q:`Le courant…`,o:[`Diminue`,`Augmente`,`Reste identique`],why:`Z_L double.`,set:s=>({L:s.L*2})},
+ {t:`La fréquence passe à 5 Hz.`,q:`Le courant…`,o:[`Augmente et se rapproche de E/R`,`Diminue`,`Reste identique`],why:`Z_L devient très petit : il ne reste que R.`,set:()=>({f:5}),tw:1}]};
+const pr={on:false,n:0,sc:0,ap:0};
+const pb2=mk('smV','🔮 Prédis puis vérifie',()=>{pr.on=!pr.on;pb2.className='sb'+(pr.on?' on':'');if(pr.on){gu.on=false;gb.className='sb';fa.on=false;pb3.className='sb';faGo()}pr.n=0;pr.sc=0;pr.ap=0;P.hidden=!pr.on;if(pr.on)prGo()});
+function prGo(){if(!pr.on)return;P.hidden=false;const L=PR[S.k],st=L[pr.n];
+ if(!st){P.innerHTML=`<b>Terminé !</b><p>Score : ${pr.sc} / ${L.length} prédictions justes.</p><div class="r" id="smN"></div>`;mk('smN','Recommencer',()=>{pr.n=0;pr.sc=0;pr.ap=0;prGo()});return}
+ if(!pr.ap){pr.ap=1;S.E=6;Object.assign(S,DEF[S.k]);S.fx='';S.g=null;sync();auto()}
+ P.innerHTML=`<b>🔮 Prédiction ${pr.n+1} / ${L.length}</b><p>${st.t}</p><p><b>${st.q}</b></p><div class="r" id="smO"></div><div class="n" id="smF"></div><div class="r" id="smN"></div>`;
+ st.o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5).forEach(a=>{const e=mk('smO',a[0],()=>{const ok=a[1]===0;if(ok)pr.sc++;[...$('smO').children].forEach(c=>{c.disabled=true});e.className='sb on';$('smF').textContent=(ok?'✅ Bien vu ! ':'❌ Pas tout à fait. Bonne réponse : '+st.o[0]+'. ')+st.why+' Regarde les courbes : le gris = avant, la couleur = après.';S.g={U:S.U.slice(),I:S.I.slice()};Object.assign(S,st.set(S));sync();if(st.tw){S.Tw=4/S.f;rst()}mk('smN',pr.n+1<L.length?'Suivant ➜':'Voir le score',()=>{pr.n++;pr.ap=0;prGo()})})})}
+/* ---- mode « panne cachée » ---- */
+const FA={
+RC:[{n:`La résistance R est coupée (circuit ouvert)`,set:{R:1e7},why:`Aucun courant ne circule : le condensateur ne se charge pas.`},{n:`Le condensateur est en court-circuit`,set:{C:10},why:`u_C reste à 0 V et le courant n’est limité que par R.`},{n:`Le condensateur est coupé (déconnecté)`,set:{C:1e-9},why:`Il ne stocke plus rien : la tension suit la source sans retard et le courant est nul.`}],
+RL:[{n:`Circuit ouvert (bobine ou résistance coupée)`,set:{R:1e7},why:`Aucun courant ne circule.`},{n:`La bobine est en court-circuit (plus d’inductance)`,set:{L:1e-5},why:`Le courant monte instantanément : il ne reste que R.`},{n:`La résistance est en court-circuit (R très petite)`,set:{R:.5},why:`Le courant devient beaucoup plus grand que prévu.`}],
+RLC:[{n:`Circuit ouvert (un fil est coupé)`,set:{R:1e7},why:`Aucun courant : plus rien ne circule.`},{n:`La résistance est en court-circuit (R ≈ 0)`,set:{R:.01},why:`Les oscillations ne s’amortissent presque plus.`},{n:`Le condensateur est en court-circuit`,set:{C:10},why:`Il n’y a plus de tension aux bornes de C et le circuit n’oscille plus.`}],
+RD:[{n:`Le condensateur est coupé (plus de lissage)`,set:{C:1e-9},why:`La sortie retombe à zéro entre les impulsions.`},{n:`La charge est coupée (circuit ouvert)`,set:{R:1e7},why:`Le condensateur ne se décharge plus : la tension reste au maximum.`},{n:`La charge est en court-circuit`,set:{R:1},why:`La tension de sortie s’effondre et le courant devient énorme.`}],
+PD:[{n:`Le condensateur est coupé (plus de lissage)`,set:{C:1e-9},why:`La sortie retombe à zéro à chaque alternance.`},{n:`La charge est coupée (circuit ouvert)`,set:{R:1e7},why:`Le condensateur ne se décharge plus : la tension reste au maximum.`},{n:`La charge est en court-circuit`,set:{R:1},why:`La tension de sortie s’effondre et le courant devient énorme.`}],
+TR:[{n:`La lampe est coupée`,set:{R:1e7},why:`Aucun courant ne circule, la lampe reste éteinte : toute la tension est à ses bornes.`},{n:`Le TRIAC est claqué (en court-circuit)`,fx:'tc',why:`Il conduit en permanence : la lampe reçoit toute la sinusoïde.`},{n:`Le TRIAC ne s’amorce jamais`,fx:'td',why:`Il reste bloqué : aucun courant dans la lampe.`}],
+ZN:[{n:`La Zener est coupée (déconnectée)`,fx:'zo',why:`Sans Zener, la sortie suit l’entrée : plus de régulation.`},{n:`La Zener est en court-circuit`,fx:'zs',why:`La sortie est à 0 V.`},{n:`La charge est coupée (Rch très grande)`,set:{Rl:1e7},why:`Tout le courant passe dans la Zener, aucun dans la charge.`}],
+TS:[{n:`Le transistor est claqué (collecteur-émetteur en court-circuit)`,fx:'tc',why:`La lampe reste allumée quelle que soit la commande.`},{n:`Le transistor est coupé (ne conduit jamais)`,fx:'to',why:`Même avec Ub, aucun courant : la lampe reste éteinte.`},{n:`La résistance de base Rb est coupée`,set:{R:1e7},why:`Pas de courant de base, donc pas de courant de collecteur.`}],
+AC:[{n:`La résistance est coupée (circuit ouvert)`,set:{R:1e7},why:`Aucun courant ne circule.`},{n:`Le condensateur est en court-circuit`,set:{C:10},why:`Il ne reste que R : le courant est en phase avec la tension.`},{n:`Le condensateur est coupé (déconnecté)`,set:{C:1e-9},why:`Aucun courant ne passe : toute la tension est aux bornes du condensateur.`}],
+AL:[{n:`Circuit ouvert (bobine ou résistance coupée)`,set:{R:1e7},why:`Aucun courant ne circule.`},{n:`La bobine est en court-circuit (L ≈ 0)`,set:{L:1e-6},why:`Il ne reste que R : le courant est en phase avec la tension.`},{n:`La résistance est en court-circuit (R ≈ 1 Ω)`,set:{R:1},why:`Le courant n’est limité que par la bobine : il est plus grand et presque en retard de 90°.`}]};
+const fa={on:false,n:0,pts:0,ap:0,meas:0,wr:0,order:null};
+const avg=f=>{let a=0,c=0;for(let k=0;k<N;k++)if(!isNaN(S.U[k])){a+=f(k);c++}return c?a/c:0};
+const pb3=mk('smV','🔧 Panne cachée',()=>{fa.on=!fa.on;pb3.className='sb'+(fa.on?' on':'');if(fa.on){gu.on=false;gb.className='sb';pr.on=false;pb2.className='sb'}setK(S.k)});
+function faGo(){const on=fa.on;$('smS').hidden=on;$('smR').hidden=on;S.hid=on;if(!on)return;P.hidden=false;const L=FA[S.k];
+ if(!fa.order)fa.order=[...L.keys()].sort(()=>Math.random()-.5);
+ if(fa.n>=L.length){S.hid=false;S.fx='';P.innerHTML=`<b>Terminé !</b><p>Score : ${fa.pts} / ${3*L.length} points.</p><div class="r" id="smN"></div>`;mk('smN','Recommencer',()=>setK(S.k));return}
+ const st=L[fa.order[fa.n]];
+ if(!fa.ap){fa.ap=1;fa.meas=0;fa.wr=0;S.E=6;Object.assign(S,DEF[S.k]);S.fx='';S.g=null;auto();Object.assign(S,st.set||{});if(st.fx)S.fx=st.fx}
+ P.innerHTML=`<b>🔧 Panne ${fa.n+1} / ${L.length}</b><p>Le circuit ne se comporte pas normalement. Observe les courbes, fais des mesures, puis trouve la panne. Moins tu mesures, plus tu gagnes de points (3 max).</p><div class="r" id="smM"></div><div class="n" id="smF"></div><p><b>Quelle est la panne ?</b></p><div class="r" id="smO"></div><div class="r" id="smN"></div>`;
+ const M=[['Voltmètre : source',()=>fm(avg(k=>Math.abs(S.Q[k])),'V')],['Voltmètre : composant',()=>fm(avg(k=>Math.abs(S.U[k])),'V')],['Ampèremètre',()=>fm(avg(k=>Math.abs(S.I[k])),'A')]];
+ if(['RC','RL','RLC','AC','AL'].includes(S.k))M.splice(2,0,['Voltmètre : résistance R',()=>fm(avg(k=>Math.abs(S.R*S.tR*S.I[k])),'V')]);
+ M.forEach(m=>mk('smM',m[0],()=>{fa.meas++;$('smF').textContent=m[0]+' : '+m[1]()+' (valeur moyenne)'}));
+ L.map((f,j)=>[f.n,j]).sort(()=>Math.random()-.5).forEach(a=>{const e=mk('smO',a[0],()=>{if(a[1]===fa.order[fa.n]){const p=Math.max(1,3-fa.meas-fa.wr);fa.pts+=p;S.hid=false;[...$('smO').children].forEach(c=>c.disabled=true);e.className='sb on';$('smF').textContent='✅ Bravo ! +'+p+' point'+(p>1?'s':'')+'. '+st.why;mk('smN',fa.n+1<L.length?'Panne suivante ➜':'Voir le score',()=>{fa.n++;fa.ap=0;faGo()})}else{fa.wr++;e.disabled=true;$('smF').textContent='❌ Ce n’est pas ça. Fais d’autres mesures et regarde bien les courbes.'}})})}
+/* ---- réalisme : tolérances, limites des composants, multimètre ---- */
+function applyTol(){S.tR=S.rb?1e6:S.tR0;S.tC=S.cb?1e-9:S.tC0;S.tL=S.tL0}
+function roll(){const r=e=>1+(Math.random()*2-1)*e;S.tR0=r(.05);S.tC0=r(.2);S.tL0=r(.1)}
+function repl(){S.rb=S.cb=false;S.msg='';S.ht=S.ct=S.pm=0;applyTol();rst()}
+const tb=mk('smA','🎲 Composants réels',()=>{S.real=!S.real;if(S.real)roll();else S.tR0=S.tC0=S.tL0=1;applyTol();rst();lbl()});
+const lm=mk('smA','🔥 Limites des composants',()=>{S.lim=!S.lim;if(!S.lim)repl();lbl()});
+const rbt=mk('smA','',()=>{const L=[.25,.5,2,5];S.pr=L[(L.indexOf(S.pr)+1)%4];lbl()});
+const rep=mk('smA','🔧 Remplacer le composant',repl);
+const mmb=mk('smA','🧰 Multimètre',()=>{md.on=!md.on;if(!md.on)S.off=false;mmB();lbl()});
+function lbl(){tb.className='sb'+(S.real?' on':'');lm.className='sb'+(S.lim?' on':'');rbt.hidden=!S.lim;rbt.textContent='Résistance : '+String(S.pr).replace('.',',')+' W';rep.hidden=!(S.rb||S.cb);mmb.className='sb'+(md.on?' on':'')}
+const HP={RD:[310,100],PD:[310,100],TR:[310,100]},CP={RLC:[200,155],RD:[235,100],PD:[235,100]};
+function pw(){const R=S.R*S.tR;return S.k==='RD'||S.k==='PD'||S.k==='TR'?S.v*S.v/R:S.k==='ZN'?(S.Es-S.v)**2/R:S.k==='TS'?S.i*S.i*S.Rl*S.tR:R*S.i*S.i}
+function heat(dt){S.pm+=(pw()-S.pm)*Math.min(1,dt*4);S.hr=S.pm/S.pr;
+ if(S.lim&&!S.rb){if(S.hr>2)S.ht+=dt;else S.ht=Math.max(0,S.ht-dt);if(S.ht>1.2){S.rb=true;S.tR=1e6;S.msg=`💥 La résistance a claqué : elle dissipait ${fm(S.pm,'W')} pour ${String(S.pr).replace('.',',')} W maximum. Le circuit est ouvert. Choisis une résistance plus puissante.`}}
+ if(S.lim&&!S.cb&&['RC','RLC','AC','RD','PD'].includes(S.k)){if(Math.abs(S.v)>10)S.ct+=dt;else S.ct=Math.max(0,S.ct-dt);if(S.ct>.6){S.cb=true;S.tC=1e-9;S.msg=`💥 Le condensateur a claqué : ${fm(Math.abs(S.v),'V')} dépasse sa tension maximale (10 V).`}}}
+function heatDraw(x){if(!S.lim)return;const p=HP[S.k]||[180,45],r=Math.min(1.5,S.hr);x.save();x.textAlign='center';
+ if(S.rb){x.font='22px sans-serif';x.fillText('💥',p[0],p[1]+8)}else if(r>.3){const g=x.createRadialGradient(p[0],p[1],2,p[0],p[1],24);g.addColorStop(0,'rgba(255,60,0,'+Math.min(.85,r*.55)+')');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.beginPath();x.arc(p[0],p[1],24,0,7);x.fill()}
+ if(S.cb){const c=CP[S.k]||[310,100];x.font='20px sans-serif';x.fillText('💥',c[0],c[1]+7)}x.restore()}
+const md={on:false,mode:'V',rg:1,br:'p',pt:'src'};
+const MR={V:[[.2,1e3,'mV'],[2,1,'V'],[20,1,'V'],[200,1,'V']],A:[[.02,1e3,'mA'],[.2,1e3,'mA'],[10,1,'A']],O:[[200,1,'Ω'],[2e3,1e-3,'kΩ'],[2e4,1e-3,'kΩ'],[2e5,1e-3,'kΩ']]};
+const rms=f=>{let a=0,c=0;for(let k=0;k<N;k++)if(!isNaN(S.U[k])){const x=f(k);a+=x*x;c++}return c?Math.sqrt(a/c):0};
+const serR=()=>['RC','RL','RLC','AC','AL'].includes(S.k);
+function mmB(){const D=$('smD');D.hidden=!md.on;if(!md.on)return;
+ D.innerHTML='<b>🧰 Multimètre</b><div class="r" id="smD1"></div><div class="r" id="smD2"></div><div class="r" id="smD3"></div><div class="r" id="smD4"></div><div class="r" id="smD5"></div><div id="smDL" style="font:bold 22px monospace;padding:8px;background:#1b2b1b;color:#9dff9d;border-radius:8px">—</div><div class="n" id="smDN"></div>';
+ const b=(id,t,on,f)=>{const e=mk(id,t,()=>{f();mmB()});if(on)e.className='sb on'};
+ [['V','Tension'],['A','Courant'],['O','Résistance']].forEach(m=>b('smD1',m[1],md.mode===m[0],()=>{md.mode=m[0];md.rg=Math.min(md.rg,MR[m[0]].length-1)}));
+ MR[md.mode].forEach((r,j)=>b('smD2','Calibre '+String(r[0]*r[1]).replace('.',',')+' '+r[2],md.rg===j,()=>{md.rg=j}));
+ b('smD3','En parallèle',md.br==='p',()=>{md.br='p'});b('smD3','En série',md.br==='s',()=>{md.br='s'});
+ if(md.mode==='V'){[['src','Source'],['cmp','Composant'],['res','Résistance R']].filter(p=>p[0]!=='res'||serR()).forEach(p=>b('smD4',p[1],md.pt===p[0],()=>{md.pt=p[0]}))}
+ b('smD5',S.off?'⏻ Alimentation : OFF':'⏻ Alimentation : ON',S.off,()=>{S.off=!S.off});
+ if(S.fuse)b('smD5','🔧 Remplacer le fusible',0,()=>{S.fuse=false});
+ mmUpd()}
+function mmV(){const m=md.mode;
+ if(m==='V'){if(md.br==='s')return[0,'En série, le voltmètre bloque le courant : la lecture est presque nulle. Un voltmètre se branche en parallèle.'];const pt=md.pt==='res'&&!serR()?'cmp':md.pt;return[rms(pt==='src'?k=>S.Q[k]:pt==='cmp'?k=>S.U[k]:k=>S.R*S.tR*S.I[k]),'']}
+ if(m==='A'){if(S.fuse)return[NaN,'Fusible grillé : remplace-le pour continuer.'];if(md.br==='p'){S.fuse=true;return[NaN,'💥 Ampèremètre en parallèle = court-circuit : le fusible a grillé ! Un ampèremètre se branche en série.']}return[rms(k=>S.I[k]),'']}
+ if(!S.off)return[NaN,'Mesure de résistance sous tension : interdit ! Coupe l’alimentation.'];
+ if(md.br==='s')return[NaN,'Un ohmmètre se branche en parallèle sur le composant, hors tension.'];
+ return[S.R*S.tR,'']}
+function mmUpd(){if(!md.on)return;const L=$('smDL');if(!L)return;const q=mmV(),v=q[0],R=MR[md.mode][md.rg];let t='—',nn=q[1];
+ if(!isNaN(v)){const sh=v*R[1],full=R[0]*R[1];if(sh>full*1.0001){t='OL';nn='Dépassement : choisis un calibre plus grand.'}else{const res=full/2000,dec=Math.max(0,Math.ceil(-Math.log10(res)-1e-9));t=(Math.round(sh/res)*res).toFixed(dec).replace('.',',')+' '+R[2];if(v>0&&sh<full*.1)nn='Lecture peu précise : essaie un calibre plus petit.'}}
+ L.textContent=t;$('smDN').textContent=nn+(!nn&&md.mode!=='O'?'(valeur efficace)':'')}
+/* ---- code couleur : lecture des résistances et des condensateurs ---- */
+const CC=[['noir','#000'],['marron','#8B4513'],['rouge','#e00000'],['orange','#ff8c00'],['jaune','#ffd400'],['vert','#1a9a3a'],['bleu','#1e4fd8'],['violet','#8a2be2'],['gris','#888'],['blanc','#fff']],GO=['or','#d4af37'],AR=['argent','#c0c0c0'],E12=[10,12,15,18,22,27,33,39,47,56,68,82];
+const pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.slice().sort(()=>Math.random()-.5),f3=x=>String(+x.toPrecision(3)).replace('.',',');
+const cfm=v=>v>=1e6?f3(v/1e6)+' MΩ':v>=1e3?f3(v/1e3)+' kΩ':f3(v)+' Ω',cfc=p=>p>=1e6?f3(p/1e6)+' µF':p>=1e3?f3(p/1e3)+' nF':f3(p)+' pF';
+const mc=x=>x===-1?GO:x<=-2?AR:CC[x],bnd=(m,x,t)=>[CC[Math.floor(m/10)],CC[m%10],mc(x),t];
+const dots=b=>b.map(c=>`<span style="display:inline-block;width:12px;height:12px;background:${c[1]};border:1px solid #888;border-radius:2px;vertical-align:middle"></span> ${c[0]}`).join(' – ');
+const resSVG=b=>`<svg viewBox="0 0 360 90" style="width:100%;max-width:420px"><line x1="10" y1="45" x2="350" y2="45" stroke="#999" stroke-width="5"/><rect x="70" y="20" width="220" height="50" rx="22" fill="#d9c08f" stroke="#8a7440" stroke-width="2"/>`+b.map((c,j)=>`<rect x="${100+j*38+(j==3?22:0)}" y="20" width="14" height="50" fill="${c[1]}" stroke="#555" stroke-width=".5"/>`).join('')+`</svg>`;
+const capSVG=t=>`<svg viewBox="0 0 360 120" style="width:100%;max-width:300px"><line x1="165" y1="85" x2="165" y2="118" stroke="#999" stroke-width="4"/><line x1="195" y1="85" x2="195" y2="118" stroke="#999" stroke-width="4"/><circle cx="180" cy="50" r="40" fill="#e8a33d" stroke="#8a5a12" stroke-width="2"/><text x="180" y="60" text-anchor="middle" font-size="28" font-weight="bold" fill="#3a2a00">${t}</text></svg>`;
+function qGen(t){
+ if(t==='c'){const m=pick(E12),x=Math.floor(Math.random()*6),v=m*10**x,o=[v,v*10,v/10,m*10**(x>0?0:2)+(x>0?m:0)].map(cfc).filter((e,i,a)=>a.indexOf(e)===i);while(o.length<4)o.push(cfc(v*pick([100,.01,1000])));
+  return{svg:capSVG(''+m+x),q:`Un condensateur porte le marquage ${m}${x}. Sa valeur est…`,o:o.slice(0,4).map(h=>[h,h]),why:`${m}${x} → ${m} suivi de ${x} zéro${x>1?'s':''} en picofarads = ${cfc(m*10**x)}.`}}
+ const m=pick(E12),x=Math.floor(Math.random()*6)-1,tl=pick([GO,AR]),v=Math.round(m*10**x*100)/100,B=bnd(m,x,tl),tt=tl===GO?'5 %':'10 %',mt=x<0?'0,1':String(10**x),
+ why=`Bagues ${B.map(c=>c[0]).join(' – ')} : ${Math.floor(m/10)} et ${m%10}, multiplicateur ×${mt} = ${cfm(v)}, tolérance ±${tt}.`;
+ if(t==='r'){const r=((m%10)*10+Math.floor(m/10))*10**x,c=[v*10,v/10,r,v*100,v/100].map(a=>Math.round(a*100)/100).filter((a,i,A)=>a!==v&&a>=.1&&A.indexOf(a)===i).slice(0,3);
+  return{svg:resSVG(B),q:`Quelle est la valeur de cette résistance ?`,o:[v,...c].map(a=>{const h=cfm(a);return[h,h]}),why,val:v}}
+ const ks=b=>b.map(c=>c[0]).join('-'),alt=[bnd(m,x<4?x+1:x-1,tl),m%10===Math.floor(m/10)?bnd((m+10)%100<10?m+20:m+10,x,tl):[B[1],B[0],B[2],tl],bnd(m,x,tl===GO?AR:GO)],seen=[ks(B)],o=[B];
+ alt.forEach(b=>{if(!seen.includes(ks(b))){seen.push(ks(b));o.push(b)}});while(o.length<4){const b=bnd(m,(x+2)%5,tl);if(!seen.includes(ks(b))){seen.push(ks(b));o.push(b)}else{o.push(bnd(m,3,GO));break}}
+ return{svg:'',q:`Quelle suite de bagues correspond à ${cfm(v)} ±${tt} ?`,o:o.slice(0,4).map(b=>[dots(b),ks(b)]),why,html:1}}
+const cq={on:false,n:0,sc:0,T:[]},Q=()=>$('smQ');
+const cqb=mk('smA','🎨 Code couleur',()=>{cq.on=!cq.on;cqb.className='sb'+(cq.on?' on':'');Q().hidden=!cq.on;if(cq.on){cq.n=0;cq.sc=0;cq.T=shuf(['r','b','r','c','b','r','c','r']);cqGo()}});
+function cqGo(){const T=cq.T;if(cq.n>=T.length){Q().innerHTML=`<b>Terminé !</b><p>Score : ${cq.sc} / ${T.length} bonnes réponses.</p><div class="r" id="smQN"></div>`;mk('smQN','Recommencer',()=>{cq.n=0;cq.sc=0;cq.T=shuf(T);cqGo()});return}
+ const q=qGen(T[cq.n]);Q().innerHTML=`<b>🎨 Question ${cq.n+1} / ${T.length}</b><div>${q.svg}</div><p><b>${q.q}</b></p><div class="r" id="smQO"></div><div class="n" id="smQF"></div><div class="r" id="smQN"></div>`;
+ q.o.map((a,j)=>[a,j]).sort(()=>Math.random()-.5).forEach(a=>{const e=mk('smQO','',()=>{const ok=a[1]===0;if(ok)cq.sc++;[...$('smQO').children].forEach(c=>c.disabled=true);e.className='sb on';$('smQF').textContent=(ok?'✅ Bravo ! ':'❌ Pas tout à fait. ')+q.why;
+   if(q.val&&q.val<=1e5)mk('smQN','Mettre cette valeur dans le circuit',()=>{S.R=q.val;sync();auto()});mk('smQN',cq.n+1<T.length?'Suivant ➜':'Voir le score',()=>{cq.n++;cqGo()})});
+  if(q.html)e.innerHTML=a[0][0];else e.textContent=a[0][0]})}
+/* ---- platine d’essai : l’élève câble lui-même ---- */
+const B={on:false,items:[],tool:'P',first:null,rv:330,cv:null,res:{msg:'',I:0,led:'off',set:new Set()}};
+const bbx=c=>36+c*26,bby=r=>r<5?30+r*26:180+(r-5)*26,bnet=h=>h[0]*2+(h[1]<5?0:1);
+const bbb=mk('smA','🔌 Platine d’essai',()=>{B.on=!B.on;bbb.className='sb'+(B.on?' on':'');$('smB').hidden=!B.on;if(B.on){if(!B.cv)bbInit();bbEval();bbDraw()}});
+function bbInit(){const D=$('smB');D.innerHTML='<b>🔌 Platine d’essai</b><p class="n" id="smBM"></p><div class="r" id="smBT"></div><canvas id="smBC" style="touch-action:manipulation;aspect-ratio:360/310"></canvas><div class="n" id="smBS"></div><div class="r" id="smBA"></div>';
+ B.cv=$('smBC');B.cv.width=Math.round(360*SC);B.cv.height=Math.round(310*SC);
+ B.cv.addEventListener('pointerdown',e=>{const r=B.cv.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*310/r.height;let best=null,bd=14;for(let c=0;c<12;c++)for(let q=0;q<10;q++){const d=Math.hypot(x-bbx(c),y-bby(q));if(d<bd){bd=d;best=[c,q]}}if(best)bbTap(best)});
+ bbTools();mk('smBA','Effacer tout',()=>{B.items=[];B.first=null;bbEval();bbDraw()});
+ mk('smBA','💡 Montrer la solution',()=>{B.items=[{t:'P',a:[1,0],b:[1,5]},{t:'R',a:[1,1],b:[5,1],v:330},{t:'L',a:[5,2],b:[9,2]},{t:'W',a:[9,3],b:[1,6]}];B.first=null;bbEval();bbDraw()});bbEval();bbDraw()}
+function bbTools(){$('smBT').innerHTML='';[['P','Pile 6 V'],['R','Résistance'],['L','LED'],['W','Fil'],['X','Gomme']].forEach(t=>{const e=mk('smBT',t[1],()=>{B.tool=t[0];B.first=null;bbTools();bbDraw()});if(B.tool===t[0])e.className='sb on'});
+ mk('smBT','Valeur : '+cfm(B.rv),()=>{const L=[100,330,1000,10000];B.rv=L[(L.indexOf(B.rv)+1)%4];bbTools()});
+ $('smBM').textContent='Mission : allume la LED sans la griller (courant entre 5 et 25 mA). '+({P:'Pile : touche d’abord la borne +, puis la borne −.',R:'Résistance : touche deux trous.',L:'LED : touche d’abord l’anode (+), puis la cathode (−).',W:'Fil : touche deux trous à relier.',X:'Gomme : touche un trou pour retirer ce qui y est branché.'}[B.tool])+(B.first?' Premier trou choisi : touche le second.':'')}
+function bbTap(h){
+ if(B.tool==='X'){const j=B.items.map((i,k)=>[i,k]).reverse().find(a=>[a[0].a,a[0].b].some(p=>p[0]===h[0]&&p[1]===h[1]));if(j)B.items.splice(j[1],1);B.first=null}
+ else if(!B.first)B.first=h;
+ else if(B.first[0]===h[0]&&B.first[1]===h[1])B.first=null;
+ else{if(B.tool==='P')B.items=B.items.filter(i=>i.t!=='P');B.items.push({t:B.tool,a:B.first,b:h,v:B.rv});B.first=null}
+ bbTools();bbEval();bbDraw()}
+function bbEval(){const it=B.items,par=[...Array(24).keys()],f=x=>par[x]===x?x:(par[x]=f(par[x]));
+ it.filter(i=>i.t==='W').forEach(w=>{par[f(bnet(w.a))]=f(bnet(w.b))});
+ const p=it.find(i=>i.t==='P'),R={msg:'',I:0,led:'off',set:new Set(),ok:false};B.res=R;
+ const out=()=>{if($('smBS'))$('smBS').textContent=R.msg};
+ if(!p){R.msg='Place d’abord la pile (outil « Pile 6 V »).';return out()}
+ const s=f(bnet(p.a)),k=f(bnet(p.b));
+ if(s===k){R.msg='💥 Court-circuit : la pile est reliée à elle-même par un fil. Elle chauffe !';return out()}
+ const E=it.filter(i=>i.t==='R'||i.t==='L').map(i=>({i,u:f(bnet(i.a)),v:f(bnet(i.b))})).filter(e=>e.u!==e.v);
+ const dfs=(u,used,path)=>{if(u===k)return path;for(const e of E){if(used.includes(e))continue;if(e.u===u||e.v===u){const r=dfs(e.u===u?e.v:e.u,[...used,e],[...path,{e,fwd:e.u===u}]);if(r)return r}}return null};
+ const P=dfs(s,[],[]);
+ if(!P||!P.length){R.msg=P?'Court-circuit : rien entre les bornes de la pile.':'Circuit ouvert : le courant ne peut pas circuler. Vérifie que la boucle pile → résistance → LED → pile est fermée (les 5 trous d’une même colonne sont reliés).';return out()}
+ const rs=P.filter(q=>q.e.i.t==='R').reduce((a,q)=>a+q.e.i.v,0),leds=P.filter(q=>q.e.i.t==='L');R.set=new Set(leds.map(q=>q.e.i));
+ if(leds.some(q=>!q.fwd)){R.msg='LED montée à l’envers : elle bloque le courant. Inverse l’anode et la cathode.';R.set=new Set();return out()}
+ const vd=1.8*leds.length;if(vd>=6){R.msg='Tension insuffisante pour allumer '+leds.length+' LED en série.';return out()}
+ const I=rs>0?(6-vd)/rs:Infinity;R.I=I;
+ if(!leds.length){R.msg='Courant dans la résistance seule : '+fm(I,'A')+'. Il manque la LED.';return out()}
+ if(I>.03){R.led='burn';R.msg='💥 LED grillée : '+(isFinite(I)?fm(I,'A'):'courant énorme')+' dépasse 30 mA. Il faut une résistance (ou une plus grande valeur) en série.';return out()}
+ R.led='on';R.ok=I>=.005&&I<=.025;R.msg=(R.ok?'✅ Mission réussie ! ':'La LED s’allume. ')+'Courant : '+fm(I,'A')+(I<.005?' (très faible : la LED brille à peine, baisse la résistance).':I>.025?' (un peu fort : augmente la résistance).':'.');out()}
+function bbDraw(){const cv=B.cv;if(!cv)return;const pw=Math.round(360*SC);if(cv.width!==pw){cv.width=pw;cv.height=Math.round(310*SC)}
+ const x=cv.getContext('2d'),cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222';x.setTransform(SC,0,0,SC,0,0);x.clearRect(0,0,360,310);x.lineCap='round';x.textAlign='center';x.font='11px sans-serif';
+ x.fillStyle='#efe6d2';x.fillRect(8,6,344,298);x.fillStyle='#d8ccb0';x.fillRect(8,150,344,22);x.fillStyle='#8a7a55';x.fillText('rainure centrale',180,165);
+ const used=new Set();B.items.forEach(i=>{used.add(bnet(i.a));used.add(bnet(i.b))});x.fillStyle='rgba(60,140,255,.2)';used.forEach(n=>{const c=n>>1,top=!(n&1);x.fillRect(bbx(c)-10,top?bby(0)-10:bby(5)-10,20,5*26-6)});
+ x.fillStyle='#8a7a55';for(let c=0;c<12;c++){x.fillText(c+1,bbx(c),top0());}
+ function top0(){return 20}
+ for(let c=0;c<12;c++)for(let r=0;r<10;r++){x.fillStyle=B.first&&B.first[0]===c&&B.first[1]===r?'#ffb400':'#5d5030';x.beginPath();x.arc(bbx(c),bby(r),B.first&&B.first[0]===c&&B.first[1]===r?6.5:4.5,0,7);x.fill()}
+ const WC=['#e03131','#2f9e44','#1971c2','#f08c00','#7048e8'];let wi=0;
+ B.items.forEach(i=>{const ax=bbx(i.a[0]),ay=bby(i.a[1]),bx=bbx(i.b[0]),by=bby(i.b[1]),mx=(ax+bx)/2,my=(ay+by)/2,an=Math.atan2(by-ay,bx-ax);
+  if(i.t==='W'){x.strokeStyle=WC[wi++%5];x.lineWidth=4;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();return}
+  x.strokeStyle='#777';x.lineWidth=3;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+  if(i.t==='R'){x.save();x.translate(mx,my);x.rotate(an);x.fillStyle='#d9c08f';x.strokeStyle='#8a7440';x.lineWidth=1.5;x.fillRect(-17,-6,34,12);x.strokeRect(-17,-6,34,12);x.restore();x.fillStyle=ink;x.fillText(cfm(i.v),mx+14,my-9)}
+  if(i.t==='L'){const st=B.res.set.has(i)?B.res.led:'off',a=Math.min(1,B.res.I/.02);if(st==='on'){const g=x.createRadialGradient(mx,my,2,mx,my,26);g.addColorStop(0,'rgba(255,60,60,'+(.35+.6*a)+')');g.addColorStop(1,'rgba(255,60,60,0)');x.fillStyle=g;x.beginPath();x.arc(mx,my,26,0,7);x.fill()}x.fillStyle=st==='burn'?'#222':st==='on'?'rgb(255,'+Math.round(90-60*a)+','+Math.round(90-60*a)+')':'#a33';x.strokeStyle='#600';x.lineWidth=2;x.beginPath();x.arc(mx,my,9,0,7);x.fill();x.stroke();if(st==='burn'){x.font='18px sans-serif';x.fillText('💥',mx,my+6);x.font='11px sans-serif'}x.fillStyle=ink;x.fillText('+',ax-(bx-ax)*.12,ay-(by-ay)*.12-6);x.fillText('−',bx+(bx-ax)*.12,by+(by-ay)*.12-6)}
+  if(i.t==='P'){x.fillStyle='#222';x.fillRect(mx-20,my-9,40,18);x.fillStyle='#fff';x.fillText('6 V',mx,my+4);x.fillStyle='#e03131';x.fillText('+',ax+11,ay+4);x.fillStyle='#1971c2';x.fillText('−',bx+11,by+4)}})}
+function setK(k){S.k=k;S.E=6;Object.assign(S,DEF[k]);sync();ui();auto();gu.n=0;gu.sc=0;gu.ap=0;S.g=null;S.fx='';S.rb=S.cb=false;S.msg='';S.ht=S.ct=S.pm=0;S.fuse=false;S.off=false;applyTol();mmB();gGo();pr.n=0;pr.sc=0;pr.ap=0;prGo();fa.n=0;fa.pts=0;fa.ap=0;fa.order=null;faGo()}
 /* ---- dessin du circuit ---- */
 const cl=(x,a,c)=>Math.max(a,Math.min(c,x));
 function at(pc,d){for(let j=0;j<pc.length-1;j++){const a=pc[j],c=pc[j+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(d<=L)return[a[0]+(c[0]-a[0])*d/L,a[1]+(c[1]-a[1])*d/L];d-=L}return pc[pc.length-1]}
@@ -14178,32 +14379,53 @@ function drawTR(x,w,ink,pn){const on=S.on,a=S.al*Math.PI/180,pf=1-a/Math.PI+Math
  x.fillStyle=ink;x.fillText(w?'vanne (TRIAC)':'TRIAC',180,24);x.fillText('gâchette : α = '+Math.round(S.al)+'°',180,86);
  x.strokeStyle=ink;x.lineWidth=2.5;x.fillStyle='rgba(255,204,0,'+(.08+.92*pf*(on?1:.85))+')';x.beginPath();x.arc(310,100,18,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(297,87);x.lineTo(323,113);x.moveTo(323,87);x.lineTo(297,113);x.stroke();
  x.fillStyle=ink;x.textAlign='right';x.fillText('Lampe R = '+fm(S.R,'Ω'),296,142);x.textAlign='center'}
+function zph(){const w=2*Math.PI*S.f;return S.k==='AC'?[Math.hypot(S.R,1/(w*S.C)),Math.atan(1/(w*S.R*S.C))]:[Math.hypot(S.R,w*S.L),Math.atan(w*S.L/S.R)]}
+const nar=r=>16*(1-.8*Math.log(r)/Math.log(1e5));
+function drawZN(x,w,ink,pn){const on=S.i>.0005;
+ if(w){const o=nar(S.R);x.fillStyle='#8a96a3';x.fillRect(150,37,60,(16-o)/2);x.fillRect(150,45+o/2,60,(16-o)/2);const q=nar(S.Rl);x.fillRect(302,88,(16-q)/2,24);x.fillRect(310+q/2,88,(16-q)/2,24);x.fillStyle=on?'#1a9a3a':'#8a96a3';x.fillRect(222,88,26,24);x.fillStyle='#fff';x.beginPath();x.arc(235,on?106:94,5,0,7);x.fill()}
+ else{x.fillStyle=pn;x.strokeStyle=ink;x.lineWidth=2;x.fillRect(140,39,80,12);x.strokeRect(140,39,80,12);x.fillRect(304,85,12,30);x.strokeRect(304,85,12,30);
+  x.strokeStyle=on?'#1a9a3a':ink;x.fillStyle=x.strokeStyle;x.lineWidth=3;x.beginPath();x.moveTo(225,104);x.lineTo(245,104);x.lineTo(235,90);x.closePath();x.fill();x.beginPath();x.moveTo(227,93);x.lineTo(225,90);x.lineTo(245,90);x.lineTo(243,87);x.stroke()}
+ x.fillStyle=ink;x.fillText('Rs = '+fm(S.R,'Ω'),180,30);x.textAlign='left';x.fillText('Rch = '+fm(S.Rl,'Ω'),322,104);x.textAlign='right';x.fillText(w?'soupape (Zener 5,1 V)':'Zener 5,1 V',226,128);x.textAlign='center'}
+function drawTS(x,w,ink,pn){const ics=(S.E-.2)/S.Rl,br=cl(S.i/ics,0,1),g=S.mode?'#1a9a3a':ink;
+ x.strokeStyle=ink;x.lineWidth=2.5;x.fillStyle='rgba(255,204,0,'+(.06+.94*br)+')';x.beginPath();x.arc(180,45,16,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(169,34);x.lineTo(191,56);x.moveTo(191,34);x.lineTo(169,56);x.stroke();
+ x.fillStyle=ink;x.fillText('Lampe Rc = '+fm(S.Rl,'Ω'),180,22);
+ x.fillStyle=pn;x.strokeStyle=ink;x.lineWidth=2;x.fillRect(190,94,40,12);x.strokeRect(190,94,40,12);x.fillStyle=ink;x.fillText('Rb',210,88);x.textAlign='right';x.fillText('Ub = '+fm(S.Es,'V'),140,104);
+ if(w){x.fillStyle='#dfe7ef';x.strokeStyle=ink;x.lineWidth=2;x.fillRect(296,85,28,30);x.strokeRect(296,85,28,30);x.fillStyle='#8a96a3';x.fillRect(297,86,26,28*(1-br));x.fillStyle=ink;x.textAlign='center';x.fillText('robinet',310,78);x.textAlign='right'}
+ else{x.strokeStyle=g;x.lineWidth=3;x.beginPath();x.arc(310,100,22,0,7);x.stroke();x.beginPath();x.moveTo(300,88);x.lineTo(300,112);x.moveTo(300,95);x.lineTo(316,84);x.moveTo(300,105);x.lineTo(316,116);x.stroke();x.fillStyle=g;x.beginPath();x.moveTo(316,116);x.lineTo(308,115);x.lineTo(313,109);x.fill()}
+ x.fillStyle=ink;x.fillText('transistor '+['bloqué','linéaire','saturé'][S.mode],300,142);x.textAlign='center';x.fillText('courant de base agrandi ×20 à l’écran',180,184)}
+function drawP(){const x=px,cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',mu=cs.getPropertyValue('--mute')||'#666';
+ x.setTransform(SC,0,0,SC,0,0);x.clearRect(0,0,360,200);x.font='12px sans-serif';x.textAlign='left';
+ const w=2*Math.PI*S.f,rc=S.k==='AC',q=zph(),I=S.E/q[0],UR=S.R*I,UX=rc?I/(w*S.C):I*w*S.L,th=2*Math.PI*S.f*S.t,sc=80/S.E,ox=180,oy=100,ai=th+(rc?q[1]:-q[1]);
+ const vec=(x0,y0,a,l,col,t)=>{const x1=x0+l*sc*Math.cos(a),y1=y0-l*sc*Math.sin(a);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2.5;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.beginPath();x.arc(x1,y1,3,0,7);x.fill();x.fillText(t,x1+6,y1-4);return[x1,y1]};
+ x.strokeStyle=mu;x.lineWidth=1;x.beginPath();x.arc(ox,oy,S.E*sc,0,7);x.stroke();
+ vec(ox,oy,th,S.E,'#888','E');const p=vec(ox,oy,ai,UR,'#2f9a4a','U_R');vec(p[0],p[1],ai+(rc?-1:1)*Math.PI/2,UX,'#2f6fed',rc?'U_C':'U_L');vec(ox,oy,ai,Math.max(.2*S.E,UR*.6),'#f28c00','I');
+ x.fillStyle=ink;x.fillText('Diagramme de Fresnel',6,14);x.fillStyle=mu;x.fillText('φ = '+Math.round(q[1]*180/Math.PI)+'°',6,30);x.fillText('E = U_R + '+(rc?'U_C':'U_L'),6,46);x.fillText('I et U_R : en phase',6,62)}
 function drawC(){const x=cx,w=S.view==='w',cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',mu=cs.getPropertyValue('--mute')||'#666',pn=cs.getPropertyValue('--panel')||'#fff',P=PI[S.k];
- x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,360,200);x.lineCap='round';x.lineJoin='round';x.font='12px sans-serif';x.textAlign='center';
+ x.setTransform(SC,0,0,SC,0,0);x.clearRect(0,0,360,200);x.lineCap='round';x.lineJoin='round';x.font='12px sans-serif';x.textAlign='center';
  x.strokeStyle=w?'#bcd9f7':'#7a8a99';x.lineWidth=w?16:3;P.forEach(pc=>{x.beginPath();pc.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()});
  x.fillStyle=ink;
- if(S.k==='TR')drawTR(x,w,ink,pn);else if(S.k==='RD'||S.k==='PD')drawRD(x,w,ink,pn);else{
+ if(S.k==='ZN')drawZN(x,w,ink,pn);else if(S.k==='TS')drawTS(x,w,ink,pn);else if(S.k==='TR')drawTR(x,w,ink,pn);else if(S.k==='RD'||S.k==='PD')drawRD(x,w,ink,pn);else{
  /* R en haut */
  if(w){const f=Math.log(S.R)/Math.log(1e5),o=16*(1-.8*f);x.fillStyle='#8a96a3';x.fillRect(150,37,60,(16-o)/2);x.fillRect(150,45+o/2,60,(16-o)/2)}else{x.fillStyle=pn;x.strokeStyle=ink;x.lineWidth=2;x.fillRect(140,39,80,12);x.strokeRect(140,39,80,12)}
  x.fillStyle=ink;x.fillText('R = '+fm(S.R,'Ω'),180,30);}
  /* source */
- if((S.k==='RD'||S.k==='PD'||S.k==='TR')&&!w){x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(50,100,16,0,7);x.stroke();x.fillStyle=pn;x.fillRect(34,98,32,4);x.fillStyle=ink;x.font='18px sans-serif';x.fillText('~',50,106);x.font='12px sans-serif';x.fillText(fm(S.Es,'V'),50,134)}
+ if(['RD','PD','TR','AC','AL'].includes(S.k)&&!w){x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(50,100,16,0,7);x.stroke();x.fillStyle=pn;x.fillRect(34,98,32,4);x.fillStyle=ink;x.font='18px sans-serif';x.fillText('~',50,106);x.font='12px sans-serif';x.fillText(fm(S.Es,'V'),50,134)}
  else if(w){x.fillStyle='#e1efff';x.strokeStyle='#2f6fed';x.lineWidth=3;x.beginPath();x.arc(50,100,17,0,7);x.fill();x.stroke();x.fillStyle=ink;x.fillText('E',50,104);x.fillText(S.Es?'pompe '+fm(S.Es,'V'):'pompe arrêtée',50,134)}
  else{x.strokeStyle=ink;x.lineWidth=3;if(S.Es){x.beginPath();x.moveTo(36,91);x.lineTo(64,91);x.moveTo(43,106);x.lineTo(57,106);x.stroke();x.fillStyle=ink;x.fillText('+',28,90);x.fillText(fm(S.Es,'V'),22,112)}else{x.beginPath();x.moveTo(50,85);x.lineTo(50,115);x.stroke();x.fillStyle=ink;x.fillText('0 V (fil)',22,102)}}
  /* composant à droite */
- if(S.k!=='RD'&&S.k!=='PD'&&S.k!=='TR'){const a=cl(S.v/S.Vs,-1,1);
- if(S.k==='RC'){if(w)tank(x,310,100,0);else{x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(294,92);x.lineTo(326,92);x.moveTo(294,108);x.lineTo(326,108);x.stroke();x.fillStyle=a>0?'rgba(224,0,0,'+a+')':'rgba(0,80,255,'+-a+')';x.fillRect(294,86,32,5);x.fillStyle=a>0?'rgba(0,80,255,'+a+')':'rgba(224,0,0,'+-a+')';x.fillRect(294,109,32,5)}x.fillStyle=ink;x.textAlign='left';x.fillText('C = '+fm(S.C,'F'),332>300?318:318,70);x.textAlign='center'}
+ if(!SP.includes(S.k)){const a=cl(S.v/S.Vs,-1,1);
+ if(S.k==='RC'||S.k==='AC'){if(w)tank(x,310,100,0);else{x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(294,92);x.lineTo(326,92);x.moveTo(294,108);x.lineTo(326,108);x.stroke();x.fillStyle=a>0?'rgba(224,0,0,'+a+')':'rgba(0,80,255,'+-a+')';x.fillRect(294,86,32,5);x.fillStyle=a>0?'rgba(0,80,255,'+a+')':'rgba(224,0,0,'+-a+')';x.fillRect(294,109,32,5)}x.fillStyle=ink;x.textAlign='left';x.fillText('C = '+fm(S.C,'F'),332>300?318:318,70);x.textAlign='center'}
  else{if(w)wheel(x,310,100);else{x.strokeStyle=ink;x.lineWidth=3;x.fillStyle=pn;for(let j=0;j<4;j++){x.beginPath();x.arc(310,86+j*9.5,5,-Math.PI/2,Math.PI/2);x.stroke()}}x.fillStyle=ink;x.textAlign='left';x.fillText('L = '+fm(S.L,'H'),322,104);x.textAlign='center'}
  if(S.k==='RLC'){if(w)tank(x,200,155,Math.PI/2);else{x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(190,142);x.lineTo(190,168);x.moveTo(210,142);x.lineTo(210,168);x.stroke()}x.fillStyle=ink;x.fillText('C = '+fm(S.C,'F'),200,188)}
 }
  /* particules */
  const dir=w||!S.el?1:-1;x.lineWidth=1.5;
  P.forEach(pc=>{const L=len(pc),o=((S.ph[pc.k||'d']%14)+14)%14;for(let d=o;d<=L;d+=14){const p=at(pc,d);x.beginPath();x.arc(p[0],p[1],w?3.4:3,0,7);x.fillStyle=w?'#2f8cff':S.el?'#ffcc33':'#e00000';x.fill();if(!w){x.strokeStyle='#7a5a00';x.stroke()}}});
- x.fillStyle=mu;x.textAlign='left';x.fillText(w?'Gouttes d’eau = flux dans les tuyaux':S.el?'Points jaunes = électrons (vont du − vers le +)':'Points rouges = sens du courant conventionnel (du + vers le −)',6,14);x.textAlign='center'}
+ x.fillStyle=mu;x.textAlign='left';x.fillText(w?'Gouttes d’eau = flux dans les tuyaux':S.el?'Points jaunes = électrons (vont du − vers le +)':'Points rouges = sens du courant conventionnel (du + vers le −)',6,14);x.textAlign='center';heatDraw(x)}
 /* ---- courbes ---- */
 function drawG(){const x=gx,cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink')||'#222',mu=cs.getPropertyValue('--mute')||'#666',ln=cs.getPropertyValue('--line')||'#ccc';
- x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,360,200);x.font='11px sans-serif';
- const lo=S.k==='RLC'||S.k==='RD'||S.k==='PD'||S.k==='TR'?-1.1:-.1,hi=S.k==='RLC'?2.1:1.1,X0=6,X1=354,Y0=20,Y1=182,yy=(v,s)=>Y1-((v/s-lo)/(hi-lo))*(Y1-Y0),k0=Math.floor((S.t%S.Tw)/S.Tw*N);
+ x.setTransform(SC,0,0,SC,0,0);x.clearRect(0,0,360,200);x.font='11px sans-serif';
+ const lo=['RLC','RD','PD','TR','AC','AL'].includes(S.k)?-1.1:-.1,hi=S.k==='RLC'?2.1:1.1,X0=6,X1=354,Y0=20,Y1=182,yy=(v,s)=>Y1-((v/s-lo)/(hi-lo))*(Y1-Y0),k0=Math.floor((S.t%S.Tw)/S.Tw*N);
  x.strokeStyle=ln;x.lineWidth=1;x.beginPath();x.moveTo(X0,yy(0,1));x.lineTo(X1,yy(0,1));x.stroke();
  const cur=(A,s,col,dash,al,a0,a1)=>{x.save();x.beginPath();x.rect(X0,Y0-4,X1-X0,Y1-Y0+8);x.clip();x.strokeStyle=col;x.globalAlpha=al;x.lineWidth=2;x.setLineDash(dash);x.beginPath();let on=false;for(let k=a0;k<a1;k++){if(isNaN(A[k])){on=false;continue}const px=X0+k/(N-1)*(X1-X0);on?x.lineTo(px,yy(A[k],s)):x.moveTo(px,yy(A[k],s));on=true}x.stroke();x.restore()};
  if(S.g){cur(S.g.U,S.Vs,'#888',[5,4],.9,0,N);cur(S.g.I,S.Is,'#888',[2,3],.9,0,N)}
@@ -14211,14 +14433,15 @@ function drawG(){const x=gx,cs=getComputedStyle(document.documentElement),ink=cs
  [[S.U,S.Vs,'#2f6fed'],[S.I,S.Is,'#f28c00']].forEach(c=>{cur(c[0],c[1],c[2],[],.3,k0,N);cur(c[0],c[1],c[2],[],1,0,k0+1)});
  const px=X0+k0/(N-1)*(X1-X0);x.strokeStyle=ink;x.globalAlpha=.4;x.beginPath();x.moveTo(px,Y0-4);x.lineTo(px,Y1);x.stroke();x.globalAlpha=1;
  if(S.k==='RC'||S.k==='RL'){const t=tau();[t,S.Tw/2+t].forEach(q=>{if(q<S.Tw){const p=X0+q/S.Tw*(X1-X0);x.strokeStyle=mu;x.setLineDash([2,3]);x.beginPath();x.moveTo(p,Y0);x.lineTo(p,Y1);x.stroke();x.setLineDash([]);x.fillStyle=mu;x.textAlign='center';x.fillText('τ',p,Y0-6)}})}
- x.textAlign='left';x.fillStyle='#2f6fed';x.fillText(S.k==='RL'?'● u_L':S.k==='TR'?'● u lampe':'● u_C',8,11);x.fillStyle='#f28c00';x.fillText('● i',50,11);x.fillStyle=mu;x.fillText('- - source E'+(S.g?'   - - courbe figée (gris)':''),74,11);
+ x.textAlign='left';x.fillStyle='#2f6fed';x.fillText('● '+(LB[S.k]||'u_C'),8,11);x.fillStyle='#f28c00';x.fillText('● '+(LI[S.k]||'i'),72,11);x.fillStyle=mu;x.fillText('- - '+(SRC[S.k]||'source E')+(S.g?'   - - figée (gris)':''),112,11);
  x.fillText('0',8,196);x.textAlign='right';x.fillText(fm(S.Tw,'s'),352,196);x.fillText('échelle : '+fm(S.Vs*hi,'V')+' · '+fm(S.Is*hi,'A'),352,11)}
-function rd(){let s;if(S.k==='TR'){const a=S.al*Math.PI/180,pf=1-a/Math.PI+Math.sin(2*a)/(2*Math.PI);s='Amorçage '+(S.al/180*10).toFixed(1).replace('.',',')+' ms après chaque passage à zéro · puissance de la lampe ≈ '+Math.round(pf*100)+' %'}else if(S.k==='RD'||S.k==='PD'){const p=S.k==='PD',U=S.E-(p?1.4:.7),dv=Math.min(U,U/((p?100:50)*S.R*S.C));s='Ondulation ≈ '+fm(dv,'V')+' · décharge R·C = '+fm(S.R*S.C,'s')+(p?' · ondulation à 100 Hz (10 ms)':' · période du secteur : 20 ms')}else if(S.k==='RLC'){const q=rlc();s='Régime '+(S.R<q.Rc*.98?'pseudo-périodique (oscille)':S.R>q.Rc*1.02?'apériodique':'critique')+' · R critique = '+fm(q.Rc,'Ω')+' · T₀ = '+fm(q.T0,'s')}else{const t=tau();s='τ = '+(S.k==='RC'?'R·C':'L/R')+' = '+fm(t,'s');if(t>S.Tw/4||t<S.Tw/200)s+=' ⚠ appuie sur « Échelle auto »'}
- $('smR').textContent=s+' · '+(S.k==='RL'?'u_L':S.k==='TR'?'u lampe':'u_C')+' = '+fm(S.v,'V')+' · i = '+fm(S.i,'A')}
+function rd(){let s;if(S.k==='ZN'){s='Zener 5,1 V · '+(S.i>.0005?'Zener conductrice : la sortie reste stable':'Zener bloquée : la sortie suit l’entrée')}else if(S.k==='TS'){s='Transistor '+['bloqué (interrupteur ouvert)','linéaire (Ic = β·Ib)','saturé (interrupteur fermé)'][S.mode]+' · β = 100'}else if(S.k==='AC'||S.k==='AL'){const q=zph();s='f = '+fm(S.f,'Hz')+' · Z = '+fm(q[0],'Ω')+' · φ = '+Math.round(q[1]*180/Math.PI)+'° (le courant est '+(S.k==='AC'?'en avance':'en retard')+' sur la tension)'}else if(S.k==='TR'){const a=S.al*Math.PI/180,pf=1-a/Math.PI+Math.sin(2*a)/(2*Math.PI);s='Amorçage '+(S.al/180*10).toFixed(1).replace('.',',')+' ms après chaque passage à zéro · puissance de la lampe ≈ '+Math.round(pf*100)+' %'}else if(S.k==='RD'||S.k==='PD'){const p=S.k==='PD',U=S.E-(p?1.4:.7),dv=Math.min(U,U/((p?100:50)*S.R*S.C));s='Ondulation ≈ '+fm(dv,'V')+' · décharge R·C = '+fm(S.R*S.C,'s')+(p?' · ondulation à 100 Hz (10 ms)':' · période du secteur : 20 ms')}else if(S.k==='RLC'){const q=rlc();s='Régime '+(S.R<q.Rc*.98?'pseudo-périodique (oscille)':S.R>q.Rc*1.02?'apériodique':'critique')+' · R critique = '+fm(q.Rc,'Ω')+' · T₀ = '+fm(q.T0,'s')}else{const t=tau();s='τ = '+(S.k==='RC'?'R·C':'L/R')+' = '+fm(t,'s');if(t>S.Tw/4||t<S.Tw/200)s+=' ⚠ appuie sur « Échelle auto »'}
+ $('smR').textContent=s+' · '+(LB[S.k]||'u_C')+' = '+fm(S.v,'V')+' · i = '+fm(S.i,'A');$('smE').textContent=S.msg||(S.lim&&S.hr>.8?`⚠ La résistance chauffe : ${fm(S.pm,'W')} pour ${S.pr} W maximum.`:'');lbl();mmUpd()}
 let last=0,lr=0;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
- if(!sec.hidden&&sec.offsetParent!==null){if(!S.pause){const d=dt*S.Tw/8,n=Math.max(1,Math.ceil(d/(S.Tw/20000))),h=d/n;for(let q=0;q<n;q++)step(h);const sg=S.view==='w'||!S.el?1:-1,F={d:S.i,r:S.ir,c:S.ic,a:S.ia};for(const q in F)S.ph[q]+=sg*cl(F[q]/S.Is,-1.5,1.5)*60*dt;S.wa+=cl(S.i/S.Is,-1.5,1.5)*5*dt}
-  drawC();drawG();if(ts-lr>150){lr=ts;rd()}}
+ if(!sec.hidden&&sec.offsetParent!==null){if(!S.pause){const d=dt*S.Tw/8,n=Math.max(1,Math.ceil(d/(S.Tw/20000))),h=d/n;for(let q=0;q<n;q++)step(h);const sg=S.view==='w'||!S.el?1:-1,F={d:S.i,r:S.ir,c:S.ic,a:S.ia};for(const q in F)S.ph[q]+=sg*cl(F[q]/S.Is,-1.5,1.5)*60*dt;S.wa+=cl(S.i/S.Is,-1.5,1.5)*5*dt;heat(dt)}
+  const cw=cv.clientWidth;if(cw&&cw!==lw){lw=cw;SC=Math.min(4,cw/360*DPR);[cv,gv,pv].forEach(c=>{c.width=Math.round(360*SC);c.height=Math.round(200*SC)})}
+  drawC();drawG();if(!pv.hidden){const pw=Math.round(360*SC);if(pv.width!==pw){pv.width=pw;pv.height=Math.round(200*SC)}drawP()}if(!$('smB').hidden)bbDraw();if(ts-lr>150){lr=ts;rd()}}
  requestAnimationFrame(loop)}
 window.tab=function(i){
  if(i!==105){sec.hidden=true;b.className='';return prev.apply(this,arguments)}
