@@ -1,6 +1,6 @@
 /* Labotech – service worker : fonctionnement hors-ligne renforcé */
-const CACHE='labotech-v1';
-const BASE=['./','index.html','manifest.webmanifest','icon-192.png'];
+const CACHE='labotech-v2';
+const BASE=['./','index.html','Labotech.html','manifest.webmanifest','icon-192.png'];
 
 self.addEventListener('install',e=>{
   /* Mise en cache « au mieux » : un fichier absent ne bloque pas l’installation */
@@ -26,7 +26,7 @@ self.addEventListener('message',e=>{
   }
 });
 
-const fromCache=req=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./')).then(r=>r||caches.match('index.html'));
+const fromCache=req=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./')).then(r=>r||caches.match('index.html')).then(r=>r||caches.match('Labotech.html'));
 
 /* Pages : réseau d’abord (nouvelle version si connexion), cache après 3 s ou hors connexion */
 function pageFirstNet(req){
@@ -63,4 +63,5 @@ self.addEventListener('fetch',e=>{
   if(url.origin!==self.location.origin)return;
   e.respondWith(req.mode==='navigate'?pageFirstNet(req):assetSWR(req));
 });
+
 
