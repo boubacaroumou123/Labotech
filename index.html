@@ -438,7 +438,6 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <div id="mont"><p class="sub" id="goal"></p>
 <div id="sdbar"><button id="sdb" type="button" onclick="sdT()" aria-pressed="false"></button><button id="smb" type="button" onclick="smT()" aria-pressed="false"></button><button id="sob" type="button" onclick="soT()" aria-pressed="false"></button></div>
 <div id="bwo"><div id="fsb" hidden></div><div id="bte" role="toolbar" aria-label="Édition de la plaque"><button type="button" id="beB" onclick="bbToggle()" aria-pressed="false" title="Ajouter ou retirer la vraie plaque à essai : trous d’une même rangée reliés, rails + et −">🔲 Plaque à essai</button><button type="button" id="beG" onclick="bbGrow()" title="Ajouter une plaque">➕ Agrandir</button><button type="button" onclick="gStart()" title="Montage guidé">👣 Pas à pas</button><button type="button" onclick="tcToggle()" title="Couleurs de tension">🎨 Tensions</button><button type="button" onclick="cmpStart()">⚖️ Comparer</button><button type="button" onclick="errToggle()">🩺 Vérifier</button><button type="button" onclick="eauToggle()">💧 Eau</button><button type="button" onclick="lsnToggle('tri')" title="Monophasé et triphasé, animé">⚡ Triphasé</button><button type="button" onclick="lsnToggle('red')" title="Redresseur, condensateur, régulateur, animé">🔌 Redresseur</button><button type="button" onclick="vxStart()">🗣️ Écouter</button><span class="bsp"></span><button type="button" id="beU" title="Annuler (Ctrl+Z)">↶ Annuler</button><button type="button" id="beR" title="Rétablir (Ctrl+Y)">↷ Rétablir</button><span class="bsp"></span><button type="button" id="beRo" title="Pivoter de 90° (touche R)">⟳ Pivoter</button><button type="button" id="beC" title="Copier (Ctrl+C)">⧉ Copier</button><button type="button" id="beP" title="Coller (Ctrl+V)">⎘ Coller</button><span class="bsp"></span><button type="button" id="beS" title="Sélectionner plusieurs composants (ou Maj + glisser)" aria-pressed="false">▭ Sélection</button><button type="button" id="beA" title="Tout sélectionner (Ctrl+A)">Tout</button><span class="bsp"></span><button type="button" id="beI" title="Exporter la plaque en image PNG">🖼 PNG</button><button type="button" id="beF" title="Exporter / imprimer en PDF">🖨 PDF</button><button type="button" id="beT" title="Rapport de TP complet en PDF (schéma, nomenclature, mesures)">📄 Rapport TP</button><button type="button" id="beD" title="Devis en francs guinéens (GNF) du montage">💰 Devis</button><button type="button" id="be3" title="Vue 3D inclinée de la plaque (PNG / PDF)">🧊 Vue 3D</button><button type="button" id="be3d" title="Plaque en 3D : tourne et zoome avec le doigt">🌐 3D tournable</button></div><div id="bw"><div id="bzw"><div id="bz"><svg id="b" viewBox="0 0 360 380" role="img" aria-label="Plaque de montage"></svg></div><div id="bzc" role="toolbar" aria-label="Zoom de la plaque"><button type="button" id="bzm" title="Zoom arrière" aria-label="Zoom arrière">−</button><button type="button" id="bzp" title="Réinitialiser le zoom" aria-label="Réinitialiser le zoom">100 %</button><button type="button" id="bzl" title="Zoom avant" aria-label="Zoom avant">+</button><button type="button" id="bzf" title="Plaque en plein écran" aria-label="Plaque en plein écran">⛶ Plein écran</button></div></div><div id="sd"><div id="sdm"></div></div></div></div>
-<button type="button" onclick="bzDemo()" style="width:100%;margin-top:10px">💥 Démo : LED sans résistance</button>
 <div id="s2p" style="margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px"><b>✏️ Du schéma à la plaque</b><select id="s2s" aria-label="Schéma à câbler" style="width:100%;margin:6px 0"></select><div class="acts"><button type="button" class="p" onclick="s2Go()">Commencer</button><button type="button" id="s2v" onclick="s2Check()" hidden>Vérifier mon câblage</button></div><div id="s2sch"></div><div id="s2r" role="status"></div></div>
 <button id="simb" class="p" onclick="simT()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">▶ Lancer la simulation</button><button type="button" onclick="tab(2);osMode(2)" style="width:100%;margin-top:6px">📈 Voir à l’oscilloscope</button>
 <div class="acts" style="margin-top:6px"><label style="flex:1 1 60%">Mouvement (simulation en cours) <select id="flm" onchange="FL.mode=this.value;draw()" style="width:100%;margin-top:4px"><option value="both">Courant (rouge) et électrons (bleu)</option><option value="conv">Courant conventionnel (+ vers −)</option><option value="elec">Électrons (− vers +)</option><option value="off">Aucun</option></select></label><label style="flex:1 1 35%;align-self:end"><input type="checkbox" id="flv" checked onchange="FL.volt=this.checked;draw()"> Tensions</label></div>
@@ -447,7 +446,7 @@ root.classList.add('locked');box.hidden=false;panels('w');msg('Vérification de 
 <select id="cat" onchange="libShow()" aria-label="Catégorie de composants" style="width:100%;margin-top:10px"></select>
 <div class="row" id="pal"></div>
 <div id="p"></div>
-<button id="chkb" class="p" onclick="chkRun()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">✔ Vérifier mon montage</button><div id="chk" class="an" role="status" aria-live="polite" hidden></div>
+<button id="chkb" class="p" onclick="chkRun()" style="width:100%;margin-top:10px;font-weight:700;padding:12px">✔ Vérifier mon montage</button><div id="chk" class="an" role="status" aria-live="polite" hidden></div><button type="button" onclick="otOpen()" style="width:100%;margin-top:10px">🧾 Ordre de travail client</button>
 <div class="bar"><button onclick="ex()">Charger un exemple</button><button onclick="pan()">Exercice de panne</button><button id="mmb" onclick="mmt()">Multimètre</button><button id="amb" onclick="amT()">Ampèremètre</button><button onclick="amDemo()">Démo : ampèremètre en série</button><button onclick="vmDemo()">Démo : voltmètre en dérivation</button><button onclick="save()">Sauvegarder</button><button onclick="rest(false)">Restaurer</button><button onclick="clr()">Tout effacer</button></div><div id="sv" class="m" style="margin-top:6px" role="status"></div><div id="an"></div>
 <div class="acts" style="margin-top:10px"><label style="flex:1 1 100%;display:block">Réalisations d’appareils <select id="real" onchange="realInfo()" style="width:100%;margin-top:4px"></select></label><button class="p" onclick="realGo(true)" style="flex:1 1 45%">Montage prêt</button><button onclick="realGo(false)" style="flex:1 1 45%">Je câble moi-même</button><button onclick="realPanne()" style="flex:1 1 100%;background:#e5484d;color:#fff">Exercice de panne</button></div><div id="rg" class="m" style="margin-top:6px"></div><div id="rsch"></div>
 <details class="gd" id="dfd" style="margin-top:10px"><summary>Défis de dépannage (3 niveaux)</summary>
@@ -947,6 +946,20 @@ const cl=(c,x,y)=>{if(c.t==='bb')return[Math.max(10,Math.min(BW-300,x)),Math.max
   return[Math.max(14-x0,Math.min(BW-14-x1,x)),Math.max(34-y0,Math.min(BH-14-y1,y))]};
 const fmtI=i=>Math.abs(i)<1?(Math.abs(i)*1000).toFixed(1)+' mA':Math.abs(i).toFixed(2)+' A';
 function add(t,x,y){const c={id:uid++,t,x,y,R:470,E:9,closed:false,on:false,burn:false,ang:0,V:0,I:0,vf:t==='dio'?0.7:t==='ledg'?2.2:2,max:t==='dio'?1:0.035};comps.push(c);return c}
+/* Moteur à courant continu réaliste : force contre-électromotrice, inertie, courant de démarrage, rotor calé */
+const MOT=c=>{const R=c.Rm||40,Vn=c.Vn||9,w0=314.16,Ke=0.9*Vn/w0;return{R,Vn,w0,Ke,b:Ke*Ke/(9*R),J:0.667*Ke*Ke/R}};
+function motStep(c,dt){
+  const m=MOT(c);
+  if(!(REG===0&&!TR)||c.burn){if(c.burn){c.w=0;return 0}c.ang=((c.ang||0)+c.I*40)%360;return 0}
+  const I=SIMON?c.I:0,w=c.w||0;
+  c.w=w+dt*(m.Ke*I-m.b*w)/m.J;
+  if(!SIMON&&Math.abs(c.w)<0.5)c.w=0;
+  c.ang=((c.ang||0)+c.w/m.w0*25)%360;
+  if(SIMON&&Math.abs(I)>0.6*m.Vn/m.R&&Math.abs(c.w)<0.3*m.w0){c.hot=(c.hot||0)+dt;if(c.hot>5){c.burn=true;c.w=0;return 1}}
+  else if(SIMON&&Math.abs(c.V)>1.6*m.Vn){c.hot=(c.hot||0)+dt;if(c.hot>5){c.burn=true;c.w=0;c.ov=1;return 1}}
+  else c.hot=Math.max(0,(c.hot||0)-dt*2);
+  return 0;
+}
 function solve1(){
   const bats=comps.filter(c=>c.t==='bat'||c.t==='vs'||c.src);
   VOLT={};AMI=null;AMF=false;comps.forEach(c=>{c.V=0;c.I=0});
@@ -966,7 +979,7 @@ function solve1(){
     if(c.t==='res')return[c.burn?1e-9:1/rAct(c),0];
     if(c.t==='sw')return[c.closed?1000:1e-9,0];
     if(c.t==='bulb')return[c.burn?1e-9:1/((c.Rb||90)*tolF(c,'R')),0];
-    if(c.t==='mot')return[1/((c.Rm||40)*tolF(c,'R')),0];
+    if(c.t==='mot'){if(c.burn)return[1e-9,0];const R=(c.Rm||40)*tolF(c,'R'),E=(REG===0&&!TR)?MOT(c).Ke*(c.w||0):0;return[1/R,-E/R]}
     if(c.t==='fus')return[c.burn?1e-9:10,0];
     if(c.t==='buz')return[1/((c.Rz||60)*tolF(c,'R')),0];
     if(c.t==='vs'){const Rs=c.Rs||1;return[1/Rs,-vsE(c)/Rs]}
@@ -2794,7 +2807,7 @@ const parseOhm=t=>{t=String(t).trim().replace(/\s/g,'').replace(/Ω|ohms?/gi,'')
 function setRi(v){const c=comps.find(x=>x.id===sel),x=parseOhm(v);if(!c||!(x>0))return;c.R=x;solve();draw();analyze();wvDraw();const d=document.getElementById('pd');if(d)d.innerHTML=detail(c)}
 function setR(v){const c=comps.find(x=>x.id===sel);if(!c)return;const x=parseOhm(v);if(x>0)c.R=x;upd()}
 function tog(){const c=comps.find(x=>x.id===sel);if(c.f==='rot')c.pos=((c.pos||0)+1)%3;else c.closed=!c.closed;upd()}
-function rep(){const c=comps.find(x=>x.id===sel);c.burn=false;c.on=false;c.th=0;if(c.f)c.m={};upd()}
+function rep(){const c=comps.find(x=>x.id===sel);c.burn=false;c.hot=0;c.w=0;c.ov=0;c.on=false;c.th=0;if(c.f)c.m={};upd()}
 function del(){
   if(selW!==null)wires.splice(selW,1);
   else if(sel){wires=wires.filter(w=>!w.some(k=>k.split('.')[0]==sel));comps=comps.filter(c=>c.id!==sel)}
@@ -2927,7 +2940,7 @@ addEventListener('resize',fbL);addEventListener('load',fitBoard);
 document.addEventListener('fullscreenchange',fbL);
 try{matchMedia('(display-mode: standalone)').addEventListener('change',fbL)}catch(e){}
 
-(function loop(){const tt=performance.now()/1000;document.querySelectorAll('#b .fw').forEach(e=>{const P=+e.dataset.p;e.setAttribute('stroke-dashoffset',(-(tt*+e.dataset.s)%P).toFixed(2))});comps.forEach(c=>{if(c.t==='mot'){c.ang=(c.ang+c.I*40)%360;const g=document.getElementById('m'+c.id);if(g)g.setAttribute('transform',`translate(40 0) rotate(${c.ang})`)}});requestAnimationFrame(loop)})();
+(function loop(){const tt=performance.now()/1000,dtm=Math.min(0.05,Math.max(0,tt-(window._mt||tt)));window._mt=tt;let mch=0;document.querySelectorAll('#b .fw').forEach(e=>{const P=+e.dataset.p;e.setAttribute('stroke-dashoffset',(-(tt*+e.dataset.s)%P).toFixed(2))});comps.forEach(c=>{if(c.t==='mot'){mch|=motStep(c,dtm);const g=document.getElementById('m'+c.id);if(g)g.setAttribute('transform',`translate(40 0) rotate(${c.ang})`)}});if(SIMON&&REG===0&&!TR){const mv=comps.some(c=>c.t==='mot'&&!c.burn&&Math.abs((c.w||0)-(c.wS||0))>3.8);if((mch||mv)&&tt-(window._mu||0)>0.1){window._mu=tt;comps.forEach(c=>{if(c.t==='mot')c.wS=c.w||0});try{upd()}catch(e){}}}requestAnimationFrame(loop)})();
 const $=id=>document.getElementById(id);
 let S={h:0,tin:0,ph:0,iv:null,ok:0,n:0,r:null};
 function tab(i){['mont','sol','osc','mnt','fic','mtr','dep','pw','clr','czt','lgt','gbt','sft','fht','ard','pcb','slr','ana','crs','bat','les'].forEach((id,k)=>{$(id).hidden=k!==i;$('t'+(k+1)).className=k===i?'p':''});$('tml').textContent=$('t'+(i+1)).textContent;tmC();if(i===0)fitBoard();if(i===1)sdraw();if(i===2){osyHome();odraw();rtResume();osyDraw()}if(i===3)mnShow();if(i===4)fiShow();if(i===5)mtShow();if(i===6)dpShow();if(i===7)pwShow();if(i===8)clrShow();if(i===9)czShow();if(i===10)lgShow();if(i===11)gbShow();else gbStop();if(i===12)sfShow();if(i===13)fhShow();if(i===14)arShow();if(i===15)pcShow();if(i===16)slShow();if(i===17)anShow();if(i===18)crShow();if(i===19)btShow();if(i===20)leShow()}
@@ -3662,7 +3675,7 @@ function ctls(c){
   if(c.ctl)a.push([c.ctl[0],c.ctl[1],c.ctl[2],c.ctl[3],c.ctl[4],c.ctl[5],c[c.ctl[0]]]);
   else if(c.t==='bat')a.push(['E',0,30,0.5,'V','Tension de la source',9]);
   if(c.t==='bulb'){a.push(['Rb',1,2000,1,'Ω','Résistance du filament',90]);a.push(['Pn',0.1,200,0.1,'W','Puissance nominale',0.9])}
-  if(c.t==='mot')a.push(['Rm',5,200,5,'Ω','Résistance du bobinage',40]);
+  if(c.t==='mot')a.push(['Rm',5,200,5,'Ω','Résistance du bobinage',40],['Vn',3,48,1,'V','Tension nominale (vitesse à vide ≈ 3000 tr/min)',9]);
   if(c.t==='zen')a.push(['vz',2,100,0.1,'V','Tension de claquage',5.1]);
   if(c.t==='cap')a.push(['C',0.01,1000,0.01,'µF','Capacité',0.1]);
   if(c.t==='ind'&&!c.sub)a.push(['L',1,1000,1,'mH','Inductance',10]);
@@ -3701,6 +3714,7 @@ function detail(c){
   if(c.t==='bulb')s+=`<br>Tension nominale : ${Math.sqrt((c.Pn||0.9)*(c.Rb||90)).toFixed(1)} V · ${c.burn?'filament grillé':'luminosité '+Math.round((REG===1&&c.stat?Math.abs(c.stat.P):Math.abs(c.V*c.I))/(c.Pn||0.9)*100)+' % de la puissance nominale'}`;
   if(c.t==='cap'||c.t==='qz')s+='<br>En régime continu, un condensateur est un circuit ouvert : il bloque le courant continu.';
   if(c.t==='ind')s+='<br>En régime continu, une bobine se comporte comme un fil : seule sa résistance interne compte.';
+  if(c.t==='mot'&&REG===0){const m=MOT(c);s+=`<br>Vitesse ${Math.round(Math.abs(c.w||0)*60/6.2832)} tr/min · force contre-électromotrice ${(m.Ke*Math.abs(c.w||0)).toFixed(2)} V · courant de démarrage ≈ ${fmtI(m.Vn/m.R)} (à ${m.Vn} V)${c.burn?c.ov?' · bobinage grillé : tension trop forte (plus de 1,6 fois la tension nominale)':' · bobinage grillé : le rotor est resté calé trop longtemps':''}<br>Au démarrage le moteur appelle un fort courant ; en tournant, la f.c.é.m. le réduit. Si le rotor est bloqué, le courant reste fort et le bobinage chauffe.`}
   if(c.t==='zen')s+=`<br>${c.sym?'Écrête la tension dans les deux sens':'Passante en direct, bloque en inverse jusqu’au claquage'} à ${c.vz} V · état : ${c.burn?'grillée':c.st===2||c.st===3?'en claquage':c.st===1?'passante':'bloquée'}`;
   if(c.out)s+='<br>★ Sortie du montage';
   return s;
@@ -8634,7 +8648,7 @@ function render(){
    +(ov?` · <b class="ko">chevauchement de composants</b>`:'')+(c&&P.routed?`<br>Contrôle : ${c.sh?`<b class="ko">${c.sh} court-circuit(s)</b>`:'aucun court-circuit'}, ${st.ko?(P.layers>1?`${st.ko} liaison(s) non tracée(s) : écarte les composants ou change le placement.`:`${st.ko} liaison(s) à faire par <b>cavalier</b> (trait jaune) côté composants.`):'toutes les liaisons du schéma sont tracées.'}`:'')+(P.msg?'<br>'+P.msg:'')+(P.sy?'<br>'+P.sy:'');
   $('pcn').innerHTML=mcard('Composants et réseaux',mtb(['Réf.','Composant','Boîtier','Broches → réseau'],P.items.map((it,i)=>[mesc(it.ref),mesc(val(it.c)),it.p0.length===2?(AX[it.c.t]?'Axial 7,62':'Radial 5,08'):it.p0.length===3?'Linéaire 3 br.':'DIP '+it.p0.length,P.items[i].p0.map((_,j)=>{const nt=P.nets.find(t=>t.pads.some(a=>a[0]===i&&a[1]===j));return(j+1)+':'+(nt?nt.name:'—')}).join(' ')]))+'<p class="m">Chaque broche est une pastille de 1,7 mm sur une grille de 1,27 mm ; piste de 0,4 mm, isolement d’au moins 0,2 mm.</p>')}
 function sync(){const sg=JSON.stringify([comps.map(c=>[c.id,c.t,NPn(c)]),wires]);if(sg===P.sig)return false;P.sig=sg;return true}
-const DEV=Math.random().toString(36).slice(2),SK=new Set(['V','I','g','j','N','A','B','th']),sgn=()=>JSON.stringify([comps.map(c=>[c.id,c.t,NPn(c)]),wires]);
+const DEV=Math.random().toString(36).slice(2),SK=new Set(['V','I','g','j','N','A','B','th','w','wS','hot','ov']),sgn=()=>JSON.stringify([comps.map(c=>[c.id,c.t,NPn(c)]),wires]);
 let FS=null,UN=null,US=null,RDY=false,lastM='',mt=0,tm=0;
 const ref=()=>FS.f.doc(FS.db,'users',US,'labo','main'),put=async o=>{try{await FS.f.setDoc(ref(),Object.assign({dev:DEV,t:Date.now()},o),{merge:true});P.sy='☁ Synchronisé en temps réel (Firestore).'}catch(e){P.sy='Synchronisation impossible : vérifie les règles Firestore.'}render()};
 function mon(){if(!RDY||!comps.length)return;clearTimeout(mt);mt=setTimeout(()=>{const m=JSON.stringify({comps,wires,uid},(k,v)=>SK.has(k)?undefined:v);if(m===lastM)return;lastM=m;put({m})},1500)}
@@ -12429,12 +12443,6 @@ function ask(c){
 }
 g('bzx').onclick=()=>g('bqm').hidden=true;
 setInterval(()=>{comps.forEach(c=>{if(!c.burn){delete c.bzSeen}else if(!c.bzSeen&&SIMON&&!document.documentElement.classList.contains('locked')){c.bzSeen=true;boom();setTimeout(()=>{if(c.burn&&comps.includes(c))ask(c)},1200)}})},300);
-window.bzDemo=function(){
-  SIMON=false;simUI();comps=[];wires=[];uid=1;sel=selW=pend=null;mm=false;ma=mb=null;REG=0;g('reg').value=0;g('mmb').className='';
-  const l=add('led',130,60),b=add('bat',80,180);wires=[[key(b,0),key(l,0)],[key(l,1),key(b,1)]];
-  GOAL='Observe : une LED branchée directement sur la pile, sans résistance.';upd();simT();
-  g('b').scrollIntoView({behavior:'smooth',block:'center'});
-};
 })();
 </script>
 <script id="r3djs">
@@ -15410,6 +15418,158 @@ window.leShow=function(){const r=old.apply(this,arguments),l=$('les');
  if(l&&!$('epBtn')){const b=document.createElement('button');b.type='button';b.id='epBtn';b.className='p';b.style.cssText='width:100%;margin:8px 0';b.textContent='📄 Générer une épreuve par compétences (modules 11 et 26, PDF)';b.onclick=open;l.prepend(b)}
  return r};
 window.__ep={scen,build,pick};
+})();
+</script>
+<script id="otjs">
+(function(){
+const C=[
+{a:'Lampe de poche à LED',p:'« Ma lampe ne s’allume plus. »',s:'Pile 9 V → interrupteur S1 → résistance R1 470 Ω → LED',
+ m:[['U aux bornes de la pile','9,0 V'],['U aux bornes de S1 fermé','0,0 V'],['U aux bornes de R1','9,0 V'],['U aux bornes de la LED','0,0 V']],f:2,
+ why:'R1 est coupée : toute la tension se retrouve à ses bornes.'},
+{a:'Veilleuse 12 V',p:'« Elle s’est éteinte d’un coup. »',s:'Adaptateur 12 V → fusible F1 → résistance R1 → LED',
+ m:[['U en sortie de l’adaptateur','12,1 V'],['U aux bornes de F1','12,1 V'],['U aux bornes de R1','0,0 V'],['U aux bornes de la LED','0,0 V']],f:1,
+ why:'F1 est fondu : la tension s’arrête à ses bornes.'},
+{a:'Petit ventilateur 12 V',p:'« Il ne tourne plus quand j’appuie. »',s:'Alimentation 12 V → interrupteur S1 → moteur M',
+ m:[['U de l’alimentation','12,0 V'],['U aux bornes de S1 fermé','12,0 V'],['U aux bornes du moteur','0,0 V']],f:1,
+ why:'S1 reste ouvert : un interrupteur fermé en bon état a environ 0 V à ses bornes.'},
+{a:'Sonnette à pile',p:'« Le son est devenu très faible. »',s:'Pile 9 V → bouton BP → buzzer',
+ m:[['U de la pile à vide','8,4 V'],['U de la pile, bouton appuyé','3,1 V'],['U aux bornes du bouton appuyé','0,0 V'],['U aux bornes du buzzer','3,1 V']],f:0,
+ why:'La pile est usée : sa tension s’effondre en charge.'},
+{a:'Chargeur de téléphone',p:'« Mon téléphone ne charge plus. »',s:'⚠️ 230 V → fusible F1 → transformateur → pont D1 → C1 → régulateur 7805',
+ m:[['U secteur','230 V alt.'],['U aux bornes de F1','0,0 V'],['U au secondaire du transformateur','9,0 V alt.'],['U aux bornes de C1','11,3 V'],['U en sortie du 7805','0,0 V']],f:3,
+ why:'Le 7805 reçoit 11,3 V mais ne fournit rien.'},
+{a:'Bouilloire électrique',p:'« Elle ne chauffe plus du tout. »',s:'⚠️ 230 V → fusible thermique → thermostat → résistance chauffante',
+ m:[['U secteur','230 V alt.'],['U aux bornes du fusible thermique','230 V alt.'],['U aux bornes du thermostat','0 V'],['U aux bornes de la résistance','0 V']],f:0,
+ why:'Le fusible thermique est ouvert. Avant la livraison, il faut aussi chercher la cause de la surchauffe.'},
+{a:'Fer à repasser',p:'« Le voyant s’allume mais il reste froid. »',s:'⚠️ 230 V → fusible thermique → thermostat → semelle chauffante (voyant en parallèle sur la semelle)',
+ m:[['U secteur','230 V alt.'],['U aux bornes du fusible thermique','0 V'],['U aux bornes du thermostat fermé','0 V'],['U aux bornes de la semelle','230 V alt.']],f:2,
+ why:'La semelle reçoit 230 V et ne chauffe pas : sa résistance est coupée.'},
+{a:'Radio à pile',p:'« Elle s’allume mais je n’entends rien. »',s:'Pile 9 V → amplificateur → haut-parleur',
+ m:[['U de la pile en charge','8,9 V'],['U d’alimentation de l’amplificateur','8,9 V'],['U en sortie de l’amplificateur','1,2 V alt.'],['Résistance du haut-parleur (débranché)','OL (infinie)']],f:2,
+ why:'Le signal arrive, mais la bobine du haut-parleur est coupée.'},
+{a:'Éclairage automatique',p:'« La lampe ne s’allume plus la nuit. »',s:'12 V → détecteur LDR → relais K1 → lampe 12 V (mesures dans le noir)',
+ m:[['U de l’alimentation','12,0 V'],['U aux bornes de la bobine de K1','11,8 V'],['U aux bornes du contact de K1','12,0 V'],['U aux bornes de la lampe','0,0 V']],f:2,
+ why:'La bobine est alimentée mais le contact reste ouvert : le relais est défectueux.'},
+{a:'Guirlande LED',p:'« Plus aucune LED ne s’allume. »',s:'⚠️ 230 V → adaptateur 24 V → boîtier clignotant → LED',
+ m:[['U secteur','230 V alt.'],['U en sortie de l’adaptateur','0,0 V'],['U en sortie du boîtier','0,0 V']],f:0,
+ why:'L’adaptateur reçoit le secteur mais ne fournit aucune tension.'},
+{a:'Voiture : démarreur',p:'« Je tourne la clé, mais le moteur ne démarre pas. »',s:'Batterie 12 V → contacteur à clé → relais → démarreur',
+ m:[['U de la batterie au repos','12,6 V'],['U de la batterie, clé sur démarrage','12,4 V'],['U aux bornes de la bobine du relais','12,1 V'],['U aux bornes du contact du relais','12,4 V'],['U aux bornes du démarreur','0,0 V']],f:2,
+ why:'La bobine est commandée mais le contact du relais reste ouvert.'},
+{a:'Moto : phare',p:'« Mon phare ne s’allume plus. »',s:'Batterie 12 V → fusible → commodo → ampoule',
+ m:[['U de la batterie','12,7 V'],['U aux bornes du fusible','0,0 V'],['U en sortie du commodo','12,6 V'],['U aux bornes de l’ampoule','12,6 V'],['Résistance de l’ampoule (débranchée)','OL (infinie)']],f:3,
+ why:'L’ampoule est alimentée mais son filament est coupé.'},
+{a:'Téléviseur LED',p:'« J’ai le son mais l’écran reste noir. »',s:'⚠️ 230 V → carte d’alimentation → pilote de rétroéclairage → barrettes LED ; carte mère pour l’image et le son',
+ m:[['U en sortie de la carte d’alimentation','12,0 V'],['Signal d’allumage envoyé par la carte mère','3,3 V'],['U en sortie du pilote (nominal 60 V)','90 V, à vide'],['Courant dans les barrettes LED','0 mA']],f:3,
+ why:'Le pilote monte à vide et aucun courant ne passe : une barrette LED est coupée.'},
+{a:'Téléphone portable',p:'« Il ne charge plus. » (le téléphone charge avec un autre ensemble)',s:'Chargeur 5 V → câble USB → téléphone',
+ m:[['U en sortie du chargeur','5,0 V'],['U au bout du câble','0,0 V']],f:1,
+ why:'La tension entre dans le câble mais n’en ressort pas.'},
+{a:'Réfrigérateur',p:'« La lumière marche mais il ne refroidit plus. »',s:'⚠️ 230 V → thermostat → relais de démarrage → compresseur',
+ m:[['U secteur','230 V alt.'],['U aux bornes du thermostat','0 V'],['U aux bornes du relais de démarrage','230 V alt.'],['U aux bornes du compresseur','0 V']],f:1,
+ why:'Toute la tension reste aux bornes du relais de démarrage : il est ouvert.'},
+{a:'Lave-linge : vidange',p:'« L’eau reste dans le tambour. » (filtre propre)',s:'⚠️ 230 V → carte électronique → pompe de vidange',
+ m:[['U en sortie de la carte pendant la vidange','230 V alt.'],['U aux bornes de la pompe','230 V alt.'],['Résistance de la pompe (hors tension)','OL (infinie)']],f:1,
+ why:'La pompe est alimentée mais son bobinage est coupé.'},
+{a:'Ordinateur de bureau',p:'« Rien ne se passe quand j’appuie sur le bouton. »',s:'⚠️ 230 V → bloc d’alimentation → carte mère ← bouton marche',
+ m:[['U de veille 5VSB','5,0 V'],['Signal PS_ON, bouton appuyé','5 V (reste inactif)'],['Résistance du bouton appuyé (débranché)','OL (infinie)']],f:1,
+ why:'Le bouton ne ferme plus le contact : la carte mère ne reçoit pas l’ordre de démarrage.'},
+{"a": "Télécommande", "p": "« Elle ne commande plus rien. »", "s": "2 piles 1,5 V → circuit → LED infrarouge", "m": [["U des piles sous charge", "1,4 V"], ["U aux bornes du circuit", "1,4 V"]], "f": 0, "why": "Deux piles neuves donnent environ 3 V : elles sont vides."},
+{"a": "Perceuse sans fil", "p": "« Elle s’arrête dès que je force. »", "s": "Batterie 12 V → gâchette → moteur", "m": [["U de la batterie à vide", "12,1 V"], ["U de la batterie en charge", "4,2 V"], ["U aux bornes de la gâchette", "0,1 V"]], "f": 0, "why": "La batterie s’effondre en charge."},
+{"a": "Mixeur", "p": "« Rien ne se passe quand j’appuie. »", "s": "⚠️ 230 V → interrupteur → moteur", "m": [["U secteur", "230 V alt."], ["U aux bornes de l’interrupteur appuyé", "230 V alt."], ["U aux bornes du moteur", "0 V"]], "f": 1, "why": "L’interrupteur reste ouvert."},
+{"a": "Grille-pain", "p": "« Il est complètement mort. »", "s": "⚠️ 230 V → cordon → interrupteur → résistances", "m": [["U à la prise", "230 V alt."], ["U à la sortie du cordon", "0 V"]], "f": 0, "why": "Le cordon est coupé."},
+{"a": "Machine à coudre", "p": "« La lampe s’allume mais le moteur ne tourne pas. »", "s": "⚠️ 230 V → pédale → moteur", "m": [["U secteur", "230 V alt."], ["U aux bornes de la pédale enfoncée", "230 V alt."], ["U aux bornes du moteur", "0 V"]], "f": 0, "why": "La pédale ne ferme pas le circuit."},
+{"a": "Sèche-cheveux", "p": "« Il souffle seulement de l’air froid. »", "s": "⚠️ 230 V → thermostat → résistance ; moteur en parallèle", "m": [["U aux bornes du moteur", "230 V alt."], ["U aux bornes du thermostat", "0 V"], ["U aux bornes de la résistance", "230 V alt."]], "f": 2, "why": "La résistance est alimentée mais coupée."},
+{"a": "Cafetière", "p": "« Elle ne s’allume plus. »", "s": "⚠️ 230 V → interrupteur → fusible thermique → résistance", "m": [["U secteur", "230 V alt."], ["U aux bornes de l’interrupteur fermé", "0 V"], ["U aux bornes du fusible thermique", "230 V alt."]], "f": 1, "why": "Le fusible thermique est ouvert ; chercher aussi la cause de la surchauffe."},
+{"a": "Radiateur électrique", "p": "« Il reste froid même réglé au maximum. »", "s": "⚠️ 230 V → thermostat → résistance", "m": [["U secteur", "230 V alt."], ["U aux bornes du thermostat au maximum", "230 V alt."], ["U aux bornes de la résistance", "0 V"]], "f": 1, "why": "Le thermostat ne ferme jamais."},
+{"a": "Four électrique", "p": "« Le dessous des plats ne cuit plus. »", "s": "⚠️ 230 V → sélecteur → résistance basse", "m": [["U en sortie du sélecteur", "230 V alt."], ["U aux bornes de la résistance basse", "230 V alt."], ["Résistance mesurée (hors tension)", "OL (infinie)"]], "f": 1, "why": "La résistance basse est coupée."},
+{"a": "Enceinte Bluetooth", "p": "« Elle s’éteint après quelques secondes. »", "s": "Batterie Li-ion 3,7 V → carte → haut-parleur", "m": [["U de la batterie après une charge complète", "2,9 V"], ["U du chargeur", "5,0 V"], ["Courant de charge", "normal"]], "f": 0, "why": "La batterie ne tient plus la charge."},
+{"a": "Box internet", "p": "« Elle redémarre sans arrêt. »", "s": "⚠️ 230 V → adaptateur 12 V → box", "m": [["U secteur", "230 V alt."], ["U de l’adaptateur à vide", "12,0 V"], ["U de l’adaptateur box branchée", "6,5 V"], ["Courant demandé", "dans la norme"]], "f": 0, "why": "L’adaptateur s’effondre en charge."},
+{"a": "Vélo électrique", "p": "« L’écran ne s’allume plus. »", "s": "Batterie 36 V → fusible → contrôleur → écran", "m": [["U de la batterie", "38,5 V"], ["U aux bornes du fusible", "38,5 V"], ["U à l’entrée du contrôleur", "0 V"]], "f": 1, "why": "Le fusible est fondu ; vérifier l’absence de court-circuit."},
+{"a": "Trottinette électrique", "p": "« L’écran s’allume mais elle n’avance pas. »", "s": "Batterie 36 V → contrôleur ← poignée d’accélérateur ; contrôleur → moteur", "m": [["U de la batterie", "37,8 V"], ["Alimentation de la poignée", "5,0 V"], ["Signal de la poignée à fond", "0,0 V"]], "f": 1, "why": "La poignée est alimentée mais ne renvoie aucun signal."},
+{"a": "Climatiseur", "p": "« Le compresseur bourdonne sans démarrer. »", "s": "⚠️ 230 V → relais → compresseur + condensateur 35 µF", "m": [["U secteur", "230 V alt."], ["U aux bornes du compresseur", "230 V alt."], ["Capacité du condensateur (déchargé)", "2 µF"]], "f": 1, "why": "Le condensateur a perdu sa capacité."},
+{"a": "Pompe à eau", "p": "« Elle ronfle mais ne tourne pas, l’arbre est libre. »", "s": "⚠️ 230 V → pressostat → moteur + condensateur 16 µF", "m": [["U aux bornes du pressostat", "0 V"], ["U aux bornes du moteur", "230 V alt."], ["Capacité du condensateur (déchargé)", "0 µF"]], "f": 1, "why": "Le condensateur est hors service."},
+{"a": "Tondeuse électrique", "p": "« Rien quand je tire la poignée. »", "s": "⚠️ 230 V → bouton de sécurité → contact de poignée → moteur", "m": [["U aux bornes du bouton de sécurité appuyé", "0 V"], ["U aux bornes du contact de poignée tiré", "230 V alt."], ["U aux bornes du moteur", "0 V"]], "f": 1, "why": "Le contact de poignée reste ouvert."},
+{"a": "Portail automatique", "p": "« Il s’ouvre mais refuse de se fermer. »", "s": "24 V → carte ← cellule photoélectrique ; carte → moteur", "m": [["U d’alimentation de la carte", "24,2 V"], ["Alimentation de la cellule", "24,0 V"], ["Sortie de la cellule, faisceau dégagé et aligné", "signale un obstacle"]], "f": 1, "why": "La cellule signale un obstacle qui n’existe pas."},
+{"a": "Éclairage solaire", "p": "« La batterie ne se recharge plus en plein soleil. »", "s": "Panneau → régulateur → batterie 12 V", "m": [["U du panneau à vide", "21 V"], ["U à l’entrée du régulateur", "0 V"], ["U de la batterie", "11,8 V"]], "f": 1, "why": "La tension du panneau n’arrive pas au régulateur."}];
+const PARTS=[[['Pile 9 V',3],['Interrupteur S1',1.5],['Résistance R1',0.1],['LED',0.2]],
+ [['Adaptateur 12 V',9],['Fusible F1',0.5],['Résistance R1',0.1],['LED',0.2]],
+ [['Alimentation 12 V',12],['Interrupteur S1',1.5],['Moteur M',6]],
+ [['Pile 9 V',3],['Bouton BP',1],['Buzzer',2]],
+ [['Fusible F1',0.5],['Transformateur',7],['Pont D1',0.8],['Régulateur 7805',0.9]],
+ [['Fusible thermique',1.5],['Thermostat',4],['Résistance chauffante',12]],
+ [['Fusible thermique',1.5],['Thermostat',5],['Semelle chauffante',18]],
+ [['Pile 9 V',3],['Amplificateur',2],['Haut-parleur',3.5]],
+ [['Alimentation 12 V',12],['Détecteur LDR',4],['Relais K1',2.5],['Lampe',3]],
+ [['Adaptateur 24 V',10],['Boîtier clignotant',6],['Guirlande',15]],
+ [['Batterie',80],['Contacteur à clé',25],['Relais de démarreur',9],['Démarreur',110]],
+ [['Batterie',45],['Fusible',0.5],['Commodo',22],['Ampoule',6]],
+ [['Carte d’alimentation',35],['Carte mère',60],['Pilote de rétroéclairage',20],['Barrettes LED',25]],
+ [['Chargeur',8],['Câble USB',3],['Connecteur de charge',12]],
+ [['Thermostat',15],['Relais de démarrage',8],['Compresseur',140]],
+ [['Carte électronique',90],['Pompe de vidange',25]],
+ [['Bloc d’alimentation',40],['Bouton marche',3],['Carte mère',90]],
+[["Piles", 1.0], ["Circuit", 6.0], ["LED infrarouge", 0.3]],
+[["Batterie", 28.0], ["Gâchette", 9.0], ["Moteur", 18.0]],
+[["Cordon", 4.0], ["Interrupteur", 3.0], ["Moteur", 20.0]],
+[["Cordon", 4.0], ["Interrupteur", 3.0], ["Résistances", 12.0]],
+[["Pédale", 15.0], ["Moteur", 35.0], ["Lampe", 3.0]],
+[["Moteur", 12.0], ["Thermostat", 3.0], ["Résistance chauffante", 8.0]],
+[["Interrupteur", 3.0], ["Fusible thermique", 1.5], ["Résistance", 14.0]],
+[["Cordon", 5.0], ["Thermostat", 14.0], ["Résistance", 25.0]],
+[["Sélecteur", 22.0], ["Résistance basse", 28.0], ["Thermostat", 18.0]],
+[["Batterie", 8.0], ["Carte", 15.0], ["Haut-parleur", 5.0]],
+[["Adaptateur 12 V", 10.0], ["Box", 60.0]],
+[["Batterie", 220.0], ["Fusible", 1.0], ["Contrôleur", 55.0], ["Écran", 40.0]],
+[["Contrôleur", 55.0], ["Poignée d’accélérateur", 12.0], ["Moteur", 90.0]],
+[["Relais", 8.0], ["Condensateur", 9.0], ["Compresseur", 180.0]],
+[["Pressostat", 14.0], ["Condensateur", 6.0], ["Moteur", 75.0]],
+[["Bouton de sécurité", 6.0], ["Contact de poignée", 8.0], ["Moteur", 60.0]],
+[["Carte", 95.0], ["Cellule photoélectrique", 25.0], ["Moteur", 120.0]],
+[["Panneau", 45.0], ["Câble du panneau", 5.0], ["Régulateur", 20.0], ["Batterie", 40.0]]];
+const d=document.createElement('dialog');d.id='otd';
+d.style.cssText='width:min(94vw,520px);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:14px';
+document.body.appendChild(d);
+let n=-1,S;
+const H=[["Elle clignotait quand je la secouais, puis plus rien.", "J’ai mis une pile neuve : pareil."], ["Il y a eu un orage.", "La prise marche avec ma lampe."], ["L’interrupteur était devenu mou.", "L’alimentation marche sur un autre appareil."], ["Le son baissait de jour en jour.", "Je n’ai jamais changé la pile."], ["Il chauffait un peu, comme d’habitude.", "J’ai essayé une autre prise."], ["Elle a bouilli à vide.", "La prise fonctionne."], ["Il est tombé de la table à repasser.", "Le voyant s’allume toujours."], ["J’avais monté le volume à fond.", "La pile est neuve."], ["J’entends toujours un petit clic le soir.", "J’ai changé l’ampoule : rien."], ["L’adaptateur est resté dehors sous la pluie.", "J’ai essayé une autre prise."], ["On entendait un clic au démarrage, plus maintenant.", "Les phares éclairent fort."], ["Ça a lâché après une route pleine de bosses.", "Les clignotants marchent."], ["L’image a vacillé quelques jours.", "Avec une lampe torche, je devine l’image."], ["Je plie souvent le câble près de la prise.", "Avec le câble d’un ami, ça charge."], ["Il faisait des clics répétés sans démarrer.", "La lumière s’allume normalement."], ["Elle faisait du bruit, puis s’est tue.", "J’ai nettoyé le filtre et vérifié le tuyau."], ["Le bouton s’enfonçait mal.", "La prise marche avec l’écran."], ["Je devais appuyer de plus en plus fort.", "Les piles datent d’au moins deux ans."], ["Elle tient de moins en moins longtemps.", "Le chargeur passe au vert très vite."], ["Le bouton a fait un petit craquement.", "La prise marche."], ["J’ai tiré sur le fil pour le débrancher.", "La prise fonctionne avec la bouilloire."], ["La pédale a pris un coup de pied.", "La lumière reste allumée."], ["Il a senti un peu le chaud.", "Le moteur souffle normalement."], ["Je l’ai laissée allumée toute la matinée.", "L’interrupteur ne fait rien."], ["La molette tourne sans le clic habituel.", "La prise marche."], ["J’ai vu une étincelle en bas.", "Le dessus chauffe bien."], ["Elle a passé l’été en plein soleil.", "Je l’ai chargée toute la nuit."], ["Ça a commencé cette semaine.", "J’ai réinitialisé la box : pareil."], ["Je l’ai lavé au jet d’eau.", "La batterie affiche pleine charge sur le chargeur."], ["La poignée a pris la pluie.", "La batterie est chargée."], ["Il démarrait avec peine depuis quelque temps.", "Le disjoncteur ne saute pas."], ["Elle mettait du temps à se lancer.", "L’arbre tourne librement à la main."], ["La poignée a été coincée dans une branche.", "La prise marche."], ["Il y a eu une grosse averse.", "Rien ne bloque le passage et la cellule est propre."], ["J’ai taillé la haie près du câble.", "Le panneau est propre et au soleil."]],
+ Q=['Que s’est-il passé avant la panne ?','Qu’avez-vous remarqué ou essayé ?'];
+const G=['Apprenti','Technicien','Technicien confirmé','Chef d’atelier'],T=[0,300,700,1100],
+ L=[0,0,0,0,2,1,1,1,1,0,2,1,3,0,3,2,3,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,3,3],K='labotech_carriere';
+let B={},armed=false;
+try{B=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(B))}catch(e){}};
+const xp=()=>Object.values(B).reduce((t,v)=>t+v,0),rank=()=>T.filter(t=>xp()>=t).length-1;
+const eur=x=>x.toFixed(2).replace('.',',')+' €';
+const score=()=>Math.max(0,100-20*S.bad.length-5*Math.max(0,S.seen.size-3));
+function draw(){
+ const c=C[n],P=PARTS[n],cost=S.bad.concat(S.ok?[c.f]:[]).reduce((t,i)=>t+P[i][1],0);
+ let h=`<h3 style="margin:0 0 6px">🧾 Ordre de travail ${n+1} / ${C.length}</h3><p>🎓 <b>${G[rank()]}</b> · ${xp()} points${rank()<3?' · prochain grade à '+T[rank()+1]:' · grade maximal'}<br><progress max="1100" value="${Math.min(xp(),1100)}" style="width:100%"></progress></p><select aria-label="Appareil" style="width:100%">${C.map((x,i)=>`<option value="${i}" ${i===n?'selected':''} ${L[i]>rank()?'disabled':''}>${L[i]>rank()?'🔒 '+x.a+' ('+G[L[i]]+')':(i in B?'✔ ':'')+x.a}</option>`).join('')}</select><p><b>${c.a}</b><br>Client : ${c.p}<br><small>${c.s}</small></p><p><b>💬 Questionner le client</b></p>`;
+ Q.forEach((q,i)=>h+=`<button type="button" data-q="${i}" style="display:block;width:100%;margin:4px 0;text-align:left">🧑‍🔧 ${q}</button>`+(S.q.has(i)?`<p style="margin:2px 0 8px 16px">🙂 « ${H[n][i]} »</p>`:''));
+ h+=`<p><b>1. Mesures</b> (l’appareil est mis en marche)</p>`;
+ c.m.forEach((m,i)=>h+=`<button type="button" data-m="${i}" style="display:block;width:100%;margin:4px 0;text-align:left">${m[0]}${S.seen.has(i)?' : <b>'+m[1]+'</b>':''}</button>`);
+ h+='<p><b>2. Devis : quelle pièce remplacer ?</b></p>';
+ P.forEach((p,i)=>h+=`<button type="button" data-p="${i}" ${S.ok||S.bad.includes(i)?'disabled':''} style="margin:3px">${p[0]} · ${eur(p[1])}</button>`);
+ if(S.bad.length&&!S.ok)h+='<p role="status">❌ Test final raté : la panne est toujours là.</p>';
+ if(S.ok&&!S.done)h+='<p role="status">Pièce remplacée.</p><button type="button" class="p" data-t>3. Faire le test final</button>';
+ if(S.done)h+=`<p role="status">✅ L’appareil fonctionne, prêt à être livré.<br>${c.why}<br>Pièces : ${eur(cost)} · <b>Note : ${score()} / 100</b></p>`;
+ h+='<div style="margin-top:10px"><button type="button" data-n>Client suivant</button> <button type="button" data-x>Fermer</button> <button type="button" data-r>'+(armed?'Confirmer l’effacement':'Recommencer la carrière')+'</button></div>';
+ d.innerHTML=h;
+}
+d.onchange=e=>{n=+e.target.value-1;next()};
+function next(){do{n=(n+1)%C.length}while(L[n]>rank());armed=false;S={q:new Set(),seen:new Set(),bad:[],ok:false,done:false};draw()}
+d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+ if('x' in q)return d.close();
+ if('n' in q)return next();
+ if('r' in q){if(armed){B={};save();n=-1;return next()}armed=true;return draw()}
+ armed=false;
+ if('q' in q)S.q.add(+q.q);
+ if('m' in q&&!S.done)S.seen.add(+q.m);
+ if('p' in q){if(+q.p===C[n].f)S.ok=true;else S.bad.push(+q.p)}
+ if('t' in q){S.done=true;B[n]=Math.max(B[n]||0,score());save()}
+ draw()};
+window.otOpen=()=>{const s=getComputedStyle(document.body),bg=s.backgroundColor;
+ d.style.background=bg==='rgba(0, 0, 0, 0)'?'Canvas':bg;d.style.color=bg==='rgba(0, 0, 0, 0)'?'CanvasText':s.color;
+ if(n<0)next();d.showModal()};
 })();
 </script>
 </body>
