@@ -15572,5 +15572,518 @@ window.otOpen=()=>{const s=getComputedStyle(document.body),bg=s.backgroundColor;
  if(n<0)next();d.showModal()};
 })();
 </script>
+<script id="insjs">
+/* ===== Onglet Instruments : oscilloscope 2/4 voies, multimètre à calibres, traceur de courbes ===== */
+(function(){
+const $=id=>document.getElementById(id),tabs=$('tabs'),prev=window.tab;
+if(!tabs||typeof prev!=='function'||$('ins')||!$('osc'))return;
+const fr=(v,d)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:d==null?2:d});
+const eng=(v,u)=>{const a=Math.abs(v);if(!isFinite(v))return '—';if(a===0)return '0 '+u;
+ const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+ for(const p of P){if(a>=p[0]*.9995)return fr(v/p[0],3)+' '+p[1]+u}return fr(v/1e-12,3)+' p'+u};
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lg=(a,b,x)=>a*Math.pow(b/a,x/1000);
+const css=document.createElement('style');css.id='inscss';
+css.textContent=`#ins .ixr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#ins .ixr label{flex:1 1 140px;font-size:13px}
+#ins .ixr label b{display:block;font-weight:600}
+#ins .ixr select{width:100%}
+#ins canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);touch-action:pan-y}
+#ins button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#ins .lcd{font:700 36px/1.1 ui-monospace,Menlo,Consolas,monospace;background:#b9d3ad;color:#16261a;border-radius:8px;padding:10px 12px;text-align:right;border:3px solid #222;min-height:46px}
+#ins .lcd small{font:600 12px/1.3 system-ui,sans-serif;display:block;text-align:left;opacity:.8}
+#ins .fz{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+#ins .fz.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+#ins .tbs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+#ins .tbs button{flex:1 1 30%;font-weight:600}
+#ins .okb,#ins .kob{border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px}
+#ins .okb{border:1px solid var(--acc)}#ins .kob{border:1px solid var(--bad);color:var(--bad);font-weight:600}`;
+document.head.appendChild(css);
+
+/* ---------- Structure de l’onglet ---------- */
+const sec=document.createElement('div');sec.id='ins';sec.hidden=true;
+sec.innerHTML=`<p class="sub">Instruments de mesure réalistes : oscilloscope (voies, base de temps, déclenchement, curseurs), multimètre à calibres avec fusibles, et traceur de courbes (Bode, diode, condensateur). Utile pour les modules 11 et 26.</p>
+<div class="tbs" id="ixTb"><button type="button" data-s="0">📈 Oscilloscope</button><button type="button" data-s="1">🔧 Multimètre</button><button type="button" data-s="2">📉 Traceur</button></div>
+<div id="insO"></div><div id="insM" hidden></div><div id="insP" hidden></div>`;
+$('osc').parentNode.insertBefore(sec,$('osc'));
+let sub=0;
+function showSub(k){sub=k;['insO','insM','insP'].forEach((id,i)=>$(id).hidden=i!==k);
+ sec.querySelectorAll('#ixTb button').forEach((b,i)=>b.className=i===k?'on':'');
+ if(k===0)scDraw();else if(k===1)dmShow();else plShow()}
+sec.querySelectorAll('#ixTb button').forEach((b,i)=>b.onclick=()=>showSub(i));
+
+/* =================== 1. OSCILLOSCOPE =================== */
+const VD=[.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50];
+const TD=[];[1e-6,1e-5,1e-4,1e-3,1e-2].forEach(m=>[1,2,5].forEach(k=>TD.push(k*m)));TD.push(.1,.2,.5);
+const lV=v=>v>=1?fr(v)+' V':fr(v*1000)+' mV';
+const lT=t=>t>=1?fr(t)+' s':t>=1e-3?fr(t*1e3)+' ms':fr(t*1e6)+' µs';
+const COL=['#ffd24d','#4de1ff','#ff6ad5','#7cff7c'];
+const CIRN={dir:'Câble direct (voie 2 = entrée)',lp:'Filtre RC passe-bas',hp:'Filtre RC passe-haut',half:'Redresseur simple alternance',full:'Redresseur double alternance (pont)',clip:'Écrêteur à 2 diodes (±0,7 V)',filt:'Redresseur + condensateur de filtrage'};
+const S={gen:{w:'sin',f:1000,A:3,off:0},cir:'lp',R:1000,C:1e-7,n4:false,
+ ch:[{on:true,vd:1,pos:0,cp:'DC'},{on:true,vd:1,pos:0,cp:'DC'},{on:false,vd:2,pos:0,cp:'DC'},{on:false,vd:2,pos:0,cp:'DC'}],
+ td:5e-4,trig:{src:0,lvl:0,slope:1,mode:'auto'},run:true,armed:false,last:null,untrig:false,sel:0,
+ cur:{on:false,x1:2,x2:5,y1:1.5,y2:-1.5}};
+const vin=t=>{const g=S.gen,ph=6.283185307*g.f*t;let s;
+ if(g.w==='sin')s=Math.sin(ph);else if(g.w==='sq')s=Math.sin(ph)>=0?1:-1;else s=2/Math.PI*Math.asin(Math.sin(ph));return g.off+g.A*s};
+function sim(t0,t1,n){
+ const g=S.gen,T=1/g.f,tau=S.R*S.C,cir=S.cir,dt=(t1-t0)/n,sf=cir==='lp'||cir==='hp'||cir==='filt';
+ let st=0;
+ const stp=(v,h)=>{if(cir==='filt'){if(v-.7>st)st=v-.7;else st*=Math.exp(-h/tau)}else st+=(v-st)*(1-Math.exp(-h/tau))};
+ if(sf){const warm=Math.min(Math.max(6*tau,3*T),2),h0=Math.min(dt,T/100);let nw=Math.min(150000,Math.ceil(warm/h0)),hw=warm/nw,t=t0-warm;
+  for(let k=0;k<nw;k++){t+=hw;stp(vin(t),hw)}}
+ const m=sf?Math.min(30,Math.max(1,Math.ceil(dt/(T/100)))):1,hh=dt/m;
+ const c=[[],[],[],[]],tt=[];
+ for(let i=0;i<=n;i++){const t=t0+i*dt;
+  if(sf&&i>0){for(let k=1;k<=m;k++)stp(vin(t0+(i-1)*dt+k*hh),hh)}
+  else if(sf&&i===0){stp(vin(t0),1e-12)}
+  const vi=vin(t);let vo;
+  if(cir==='dir')vo=vi;else if(cir==='lp'||cir==='filt')vo=st;else if(cir==='hp')vo=vi-st;
+  else if(cir==='half')vo=vi>.7?vi-.7:0;else if(cir==='full')vo=Math.abs(vi)>1.4?Math.abs(vi)-1.4:0;else vo=cl(vi,-.7,.7);
+  c[0].push(vi);c[1].push(vo);c[2].push(vi-vo);c[3].push(Math.sin(6283.185307*t)>=0?3:0);tt.push(t)}
+ return{t:tt,c:c,dt:dt}}
+function findTrig(){
+ const g=S.gen,T=1/g.f,tr=S.trig,span=Math.min(1.6*T,3),n=320,r=sim(0,span,n),a=r.c[tr.src],lv=tr.lvl*S.ch[tr.src].vd;
+ let tx=null;
+ for(let i=2;i<=n;i++){const p=a[i-1],q=a[i];
+  if(tr.slope>0?(p<lv&&q>=lv):(p>lv&&q<=lv)){tx=(i-1+(lv-p)/(q-p))*r.dt;break}}
+ /* mesures sur exactement une période (200 points) */
+ const M=r.c.map(a=>{const b=a.slice(0,200);let mn=1e9,mx=-1e9,s=0,q=0;b.forEach(v=>{mn=Math.min(mn,v);mx=Math.max(mx,v);s+=v;q+=v*v});
+  const mean=s/b.length,mid=(mn+mx)/2;let c1=null,c2=null;
+  for(let i=1;i<a.length;i++){if(a[i-1]<mid&&a[i]>=mid){const x=(i-1+(mid-a[i-1])/(a[i]-a[i-1]))*r.dt;if(c1==null)c1=x;else{c2=x;break}}}
+  return{mn:mn,mx:mx,mean:mean,rms:Math.sqrt(q/b.length),T:c2!=null?c2-c1:null}});
+ return{tx:tx,M:M}}
+function scDraw(){
+ const cv=$('ixc');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,dx=W/10,dy=H/8,td=S.td,T=1/S.gen.f,tr=S.trig;
+ const F=findTrig();let ts=null,st='';
+ if(S.run||S.armed){
+  if(F.tx!=null){ts=F.tx-td;S.last=ts;S.untrig=false;st='Déclenché';
+   if(S.armed){S.armed=false;S.run=false;st='Capture unique effectuée — touche « Armer » pour recommencer'}}
+  else if(tr.mode==='auto'&&!S.armed){ts=Math.random()*T;S.untrig=true;st='Auto : pas de déclenchement (image instable), règle le niveau'}
+  else{ts=S.last;S.untrig=false;st=S.armed?'Armé : en attente du déclenchement':'En attente de déclenchement (mode Normal)'}
+ }else{ts=S.last;S.untrig=false;st='Arrêt : image figée'}
+ ctx.fillStyle='#0c1a14';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(120,255,180,.22)';ctx.lineWidth=1;ctx.beginPath();
+ for(let i=0;i<=10;i++){ctx.moveTo(i*dx,0);ctx.lineTo(i*dx,H)}for(let j=0;j<=8;j++){ctx.moveTo(0,j*dy);ctx.lineTo(W,j*dy)}ctx.stroke();
+ ctx.strokeStyle='rgba(120,255,180,.45)';ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+ ctx.strokeStyle='rgba(120,255,180,.4)';ctx.beginPath();
+ for(let i=0;i<50;i++){const x=i*dx/5;ctx.moveTo(x,H/2-3);ctx.lineTo(x,H/2+3)}for(let j=0;j<40;j++){const y=j*dy/5;ctx.moveTo(W/2-3,y);ctx.lineTo(W/2+3,y)}ctx.stroke();
+ const nc=S.n4?4:2;
+ if(ts!=null){
+  const r=sim(ts,ts+10*td,1000);
+  for(let k=0;k<nc;k++){const ch=S.ch[k];if(!ch.on)continue;
+   let off=0;const a=r.c[k];if(ch.cp==='AC'){let s=0;a.forEach(v=>s+=v);off=s/a.length}
+   ctx.strokeStyle=COL[k];ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+   for(let i=0;i<=1000;i++){const v=ch.cp==='GND'?0:a[i]-off,y=H/2-(v/ch.vd+ch.pos)*dy,x=i*W/1000;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.stroke()}
+ }
+ /* repères de masse et niveau de déclenchement */
+ ctx.font='bold 13px system-ui,sans-serif';
+ for(let k=0;k<nc;k++){const ch=S.ch[k];if(!ch.on)continue;const y=H/2-ch.pos*dy;ctx.fillStyle=COL[k];
+  ctx.beginPath();ctx.moveTo(0,y-7);ctx.lineTo(12,y);ctx.lineTo(0,y+7);ctx.fill();ctx.fillStyle='#000';ctx.fillText(k+1,2,y+4)}
+ const sc=S.ch[tr.src],ty=H/2-(tr.lvl+sc.pos)*dy;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(W,ty-6);ctx.lineTo(W-12,ty);ctx.lineTo(W,ty+6);ctx.fill();
+ ctx.fillStyle='#fff';ctx.fillText('T',W-22,ty-8);
+ /* échelles */
+ ctx.fillStyle='#d8ffe9';ctx.font='12px ui-monospace,Menlo,monospace';
+ let yy=H-8;for(let k=nc-1;k>=0;k--){const ch=S.ch[k];if(!ch.on)continue;ctx.fillStyle=COL[k];ctx.fillText('CH'+(k+1)+' '+lV(ch.vd)+'/div '+ch.cp,8,yy);yy-=15}
+ ctx.fillStyle='#d8ffe9';ctx.textAlign='right';ctx.fillText(lT(td)+'/div',W-8,H-8);ctx.textAlign='left';
+ /* curseurs */
+ const cu=S.cur;
+ if(cu.on){ctx.setLineDash([6,4]);ctx.lineWidth=1.5;
+  ctx.strokeStyle='#fff';[cu.x1,cu.x2].forEach(x=>{ctx.beginPath();ctx.moveTo(x*dx,0);ctx.lineTo(x*dx,H);ctx.stroke()});
+  ctx.strokeStyle='#ffa31a';[cu.y1,cu.y2].forEach(y=>{ctx.beginPath();ctx.moveTo(0,H/2-y*dy);ctx.lineTo(W,H/2-y*dy);ctx.stroke()});ctx.setLineDash([]);
+  const dT=Math.abs(cu.x2-cu.x1)*td,dV=Math.abs(cu.y2-cu.y1)*S.ch[S.sel].vd;
+  $('ixCurR').innerHTML=`<b>Curseurs</b> · ΔT = <b>${eng(dT,'s')}</b> · f = 1/ΔT = <b>${dT>0?eng(1/dT,'Hz'):'—'}</b> · ΔV (voie ${S.sel+1}) = <b>${eng(dV,'V')}</b><div class="m" style="font-size:12px">Glisse les lignes blanches (temps) et orange (tension) sur l’écran.</div>`}
+ $('ixCurR').hidden=!cu.on;
+ $('ixst').textContent=st;
+ /* mesures de la voie sélectionnée */
+ const m=F.M[S.sel];
+ $('ixMeas').innerHTML=`<table><tr><th>Voie ${S.sel+1}</th><th>Valeur</th></tr><tr><td>Tension crête à crête (Ucc)</td><td>${eng(m.mx-m.mn,'V')}</td></tr><tr><td>Maximum / minimum</td><td>${eng(m.mx,'V')} / ${eng(m.mn,'V')}</td></tr><tr><td>Valeur moyenne</td><td>${eng(m.mean,'V')}</td></tr><tr><td>Valeur efficace (une période)</td><td>${eng(m.rms,'V')}</td></tr><tr><td>Période / fréquence</td><td>${m.T?eng(m.T,'s')+' / '+eng(1/m.T,'Hz'):'—'}</td></tr></table><div class="m" style="font-size:12px">Compare avec ta lecture sur l’écran : amplitude = carreaux × V/div ; T = carreaux × temps/div.</div>`;
+ const nbOut=S.ch.some((c,k)=>k<nc&&c.on&&F.M[k].mx>c.vd*4+1e-9||F.M[k].mn<-c.vd*4-1e-9);
+ $('ixWarn').hidden=!(nbOut);
+}
+function scBuild(){
+ const o=$('insO');
+ o.innerHTML=`<canvas id="ixc" width="700" height="560" role="img" aria-label="Écran de l’oscilloscope"></canvas>
+<div class="m" id="ixst" style="margin:4px 0;font-size:12px"></div>
+<div class="kob" id="ixWarn" hidden>Une trace sort de l’écran : augmente les V/div de cette voie.</div>
+<div class="acts"><button type="button" id="ixRun">⏸ Stop</button><button type="button" id="ixArm">🎯 Armer (unique)</button><button type="button" id="ixAuto">⚙ Réglage auto</button><button type="button" id="ixCur">📏 Curseurs</button><button type="button" id="ixN4">4 voies</button></div>
+<div class="an" id="ixCurR" hidden></div>
+<div class="an"><b>Voies verticales</b><div class="acts" id="ixChs"></div>
+<div class="ixr"><label><b>Sensibilité</b><select id="ixVd">${VD.map(v=>`<option value="${v}">${lV(v)}/div</option>`).join('')}</select></label>
+<label><b>Couplage</b><select id="ixCp"><option value="DC">DC (tout le signal)</option><option value="AC">AC (retire le continu)</option><option value="GND">GND (zéro)</option></select></label>
+<label style="flex:1 1 100%"><input type="checkbox" id="ixOn"> Afficher cette voie</label></div>
+<label class="ixr"><span style="flex:1 1 100%">Position verticale : <b id="ixPosL"></b></span><input type="range" id="ixPos" min="-40" max="40" value="0"></label></div>
+<div class="an"><b>Base de temps et déclenchement</b>
+<div class="ixr"><label><b>Base de temps</b><select id="ixTd">${TD.map(v=>`<option value="${v}">${lT(v)}/div</option>`).join('')}</select></label>
+<label><b>Source</b><select id="ixTs"></select></label>
+<label><b>Mode</b><select id="ixTm"><option value="auto">Auto</option><option value="norm">Normal</option></select></label>
+<label><b>Front</b><select id="ixTf"><option value="1">Montant ↗</option><option value="-1">Descendant ↘</option></select></label></div>
+<label class="ixr"><span style="flex:1 1 100%">Niveau de déclenchement : <b id="ixTlL"></b></span><input type="range" id="ixTl" min="-400" max="400" value="0"></label></div>
+<div class="an"><b>Mesures</b><div id="ixMeas"></div></div>
+<div class="an"><b>Générateur (voie 1) et circuit (voie 2)</b>
+<div class="ixr"><label><b>Forme d’onde</b><select id="ixGw"><option value="sin">Sinusoïde</option><option value="sq">Carré</option><option value="tri">Triangle</option></select></label>
+<label><b>Circuit étudié</b><select id="ixCir">${Object.keys(CIRN).map(k=>`<option value="${k}">${CIRN[k]}</option>`).join('')}</select></label></div>
+<label class="ixr"><span style="flex:1 1 100%">Fréquence : <b id="ixGfL"></b></span><input type="range" id="ixGf" min="0" max="1000"></label>
+<label class="ixr"><span style="flex:1 1 100%">Amplitude (crête) : <b id="ixGaL"></b></span><input type="range" id="ixGa" min="5" max="1000"></label>
+<label class="ixr"><span style="flex:1 1 100%">Tension continue ajoutée (offset) : <b id="ixGoL"></b></span><input type="range" id="ixGo" min="-50" max="50"></label>
+<label class="ixr"><span style="flex:1 1 100%">Résistance R : <b id="ixRL"></b></span><input type="range" id="ixR" min="0" max="1000"></label>
+<label class="ixr"><span style="flex:1 1 100%">Condensateur C : <b id="ixCL"></b></span><input type="range" id="ixC" min="0" max="1000"></label>
+<div class="m" id="ixFc" style="font-size:12px"></div>
+<div class="m" style="font-size:12px">Voie 3 = U(entrée) − U(sortie). Voie 4 = signal de calibrage 3 V, 1 kHz.</div></div>
+<details class="gd"><summary>Comment utiliser l’oscilloscope</summary><ol><li>Choisis la <b>sensibilité</b> pour que la trace occupe 3 à 6 carreaux en hauteur.</li><li>Choisis la <b>base de temps</b> pour voir 2 à 3 périodes.</li><li>Si l’image bouge, règle le <b>niveau de déclenchement</b> à l’intérieur du signal (flèche T blanche à droite).</li><li>Passe en couplage <b>AC</b> pour voir une petite ondulation posée sur une grande tension continue.</li><li>Utilise les <b>curseurs</b> pour mesurer une période (f = 1/T) ou une amplitude.</li><li>Mode <b>Normal</b> : l’écran reste figé si le signal ne franchit pas le niveau. Mode <b>Unique</b> : une seule capture.</li></ol></details>`;
+ const E=id=>$(id);
+ const upG=()=>{const g=S.gen;E('ixGfL').textContent=eng(g.f,'Hz');E('ixGaL').textContent=eng(g.A,'V');E('ixGoL').textContent=eng(g.off,'V');
+  E('ixRL').textContent=eng(S.R,'Ω');E('ixCL').textContent=eng(S.C,'F');
+  const rc=S.cir==='lp'||S.cir==='hp';E('ixFc').textContent=rc?`Fréquence de coupure fc = 1/(2π·R·C) = ${eng(1/(6.283185307*S.R*S.C),'Hz')} · τ = R·C = ${eng(S.R*S.C,'s')}`:S.cir==='filt'?`Constante de décharge τ = R·C = ${eng(S.R*S.C,'s')} : plus elle est grande devant 20 ms, plus l’ondulation est faible.`:''};
+ const sync=()=>{const ch=S.ch[S.sel];
+  E('ixChs').innerHTML=[0,1,2,3].filter(k=>k<(S.n4?4:2)).map(k=>`<button type="button" data-k="${k}" class="${k===S.sel?'on':''}" style="border-left:6px solid ${COL[k]}">Voie ${k+1}${S.ch[k].on?'':' (off)'}</button>`).join('');
+  E('ixChs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.k;sync();scDraw()});
+  E('ixVd').value=ch.vd;E('ixCp').value=ch.cp;E('ixOn').checked=ch.on;E('ixPos').value=Math.round(ch.pos*10);E('ixPosL').textContent=fr(ch.pos,1)+' div';
+  E('ixTd').value=S.td;E('ixTm').value=S.trig.mode;E('ixTf').value=S.trig.slope;E('ixTl').value=Math.round(S.trig.lvl*100);
+  E('ixTs').innerHTML=[0,1,2,3].filter(k=>k<(S.n4?4:2)).map(k=>`<option value="${k}">Voie ${k+1}</option>`).join('');E('ixTs').value=S.trig.src;
+  const sv=S.ch[S.trig.src].vd;E('ixTlL').textContent=eng(S.trig.lvl*sv,'V');
+  E('ixRun').textContent=S.run?'⏸ Stop':'▶ Run';E('ixCur').className=S.cur.on?'on':'';E('ixN4').className=S.n4?'on':'';E('ixN4').textContent=S.n4?'4 voies : oui':'4 voies';
+  E('ixGw').value=S.gen.w;E('ixCir').value=S.cir;
+  const lf=Math.round(1000*Math.log(S.gen.f)/Math.log(2e5));E('ixGf').value=lf;E('ixGa').value=Math.round(S.gen.A*100);E('ixGo').value=Math.round(S.gen.off*10);
+  E('ixR').value=Math.round(1000*Math.log(S.R/10)/Math.log(1e5));E('ixC').value=Math.round(1000*Math.log(S.C/1e-9)/Math.log(1e6));upG()};
+ const go=()=>{upG();S.last=null;scDraw()};
+ E('ixRun').onclick=()=>{S.run=!S.run;S.armed=false;sync();scDraw()};
+ E('ixArm').onclick=()=>{S.armed=true;S.run=false;S.trig.mode='norm';sync();scDraw()};
+ E('ixCur').onclick=()=>{S.cur.on=!S.cur.on;sync();scDraw()};
+ E('ixN4').onclick=()=>{S.n4=!S.n4;if(S.n4){S.ch[2].on=true;S.ch[3].on=true}else{S.sel=Math.min(S.sel,1);if(S.trig.src>1)S.trig.src=0}sync();scDraw()};
+ E('ixAuto').onclick=()=>{const g=S.gen,T=1/g.f;let td=TD.find(v=>v>=T*3/10);if(!td)td=TD[TD.length-1];S.td=td;
+  const peak=g.A+Math.abs(g.off);const vd=VD.find(v=>v*3>=peak)||50;
+  S.ch.forEach(c=>{c.vd=vd;c.pos=0;c.cp='DC'});S.ch[3].vd=1;S.trig.src=0;S.trig.lvl=0;S.trig.mode='auto';S.trig.slope=1;S.run=true;S.armed=false;sync();scDraw()};
+ E('ixVd').onchange=e=>{S.ch[S.sel].vd=+e.target.value;sync();scDraw()};
+ E('ixCp').onchange=e=>{S.ch[S.sel].cp=e.target.value;scDraw()};
+ E('ixOn').onchange=e=>{S.ch[S.sel].on=e.target.checked;sync();scDraw()};
+ E('ixPos').oninput=e=>{S.ch[S.sel].pos=+e.target.value/10;E('ixPosL').textContent=fr(S.ch[S.sel].pos,1)+' div';scDraw()};
+ E('ixTd').onchange=e=>{S.td=+e.target.value;scDraw()};
+ E('ixTs').onchange=e=>{S.trig.src=+e.target.value;S.last=null;sync();scDraw()};
+ E('ixTm').onchange=e=>{S.trig.mode=e.target.value;scDraw()};
+ E('ixTf').onchange=e=>{S.trig.slope=+e.target.value;S.last=null;scDraw()};
+ E('ixTl').oninput=e=>{S.trig.lvl=+e.target.value/100;E('ixTlL').textContent=eng(S.trig.lvl*S.ch[S.trig.src].vd,'V');S.last=null;scDraw()};
+ E('ixGw').onchange=e=>{S.gen.w=e.target.value;go()};
+ E('ixCir').onchange=e=>{S.cir=e.target.value;go()};
+ E('ixGf').oninput=e=>{S.gen.f=Math.pow(2e5,+e.target.value/1000);go()};
+ E('ixGa').oninput=e=>{S.gen.A=+e.target.value/100;go()};
+ E('ixGo').oninput=e=>{S.gen.off=+e.target.value/10;go()};
+ E('ixR').oninput=e=>{S.R=lg(10,1e6,+e.target.value);go()};
+ E('ixC').oninput=e=>{S.C=lg(1e-9,1e-3,+e.target.value);go()};
+ /* curseurs : glisser */
+ const cv=E('ixc');let drag=null;
+ const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
+ cv.addEventListener('pointerdown',ev=>{if(!S.cur.on)return;const p=pt(ev),dx=cv.width/10,dy=cv.height/8,c=S.cur,H=cv.height;
+  const cand=[['x1',Math.abs(p[0]-c.x1*dx)],['x2',Math.abs(p[0]-c.x2*dx)],['y1',Math.abs(p[1]-(H/2-c.y1*dy))],['y2',Math.abs(p[1]-(H/2-c.y2*dy))]].sort((a,b)=>a[1]-b[1])[0];
+  if(cand[1]<22){drag=cand[0];cv.setPointerCapture(ev.pointerId);cv.style.touchAction='none';ev.preventDefault()}});
+ cv.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev),dx=cv.width/10,dy=cv.height/8,H=cv.height;
+  if(drag[0]==='x')S.cur[drag]=cl(p[0]/dx,0,10);else S.cur[drag]=cl((H/2-p[1])/dy,-4,4);scDraw()});
+ const end=()=>{drag=null;cv.style.touchAction='pan-y'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ S.sync=sync;sync();scDraw();
+ setInterval(()=>{if(!sec.hidden&&sub===0&&S.run&&S.untrig)scDraw()},140);
+}
+
+/* =================== 2. MULTIMÈTRE À CALIBRES =================== */
+const CIR=[
+ {n:'Diviseur 12 V : R1 = 1 kΩ et R2 = 2,2 kΩ en série',E:12,ac:false,R1:1000,R2:2200,n1:'R1',n2:'R2'},
+ {n:'Lampe 12 V (28,8 Ω) en série avec R2 = 10 Ω',E:12,ac:false,R1:28.8,R2:10,n1:'la lampe',n2:'R2'},
+ {n:'⚠ Secteur 230 V alternatif : deux résistances de 460 Ω',E:230,ac:true,R1:460,R2:460,n1:'R1',n2:'R2'}];
+const FN=[['off','OFF'],['V=','V ⎓'],['V~','V ~'],['A=','A ⎓'],['Ω','Ω'],['cont','•))'],['dio','►|']];
+const RNG={'V=':[.2,2,20,200,600],'V~':[2,20,200,600],'A=':[.0002,.002,.02,.2,10],'Ω':[200,2e3,2e4,2e5,2e6,2e7]};
+const RLB=(f,v)=>f==='A='?(v<.001?fr(v*1e6)+' µA':v<1?fr(v*1e3)+' mA':fr(v)+' A'):f==='Ω'?(v<1e3?fr(v)+' Ω':v<1e6?fr(v/1e3)+' kΩ':fr(v/1e6)+' MΩ'):(v<1?fr(v*1e3)+' mV':fr(v)+' V');
+const M={cir:0,fn:'V=',ri:3,jack:'VΩ',pl:'p2',pow:true,fz:{mA:false,A10:false},dead:false,msg:''};
+const PLN={p1:'En parallèle sur R1',p2:'En parallèle sur R2',pE:'En parallèle sur la source',ser:'En série : on ouvre la boucle et l’appareil la referme',r1:'R1 seule, sortie du circuit',r2:'R2 seule, sortie du circuit',dF:'Diode seule, sens passant',dR:'Diode seule, sens bloqué'};
+function dmDisp(v,R,f){
+ let sc,un;
+ if(f==='V=')f='V';
+ if(f==='V'||f==='V~'){sc=R<1?1e3:1;un=R<1?'mV':'V'}
+ else if(f==='A='){sc=R<.001?1e6:R<1?1e3:1;un=R<.001?'µA':R<1?'mA':'A'}
+ else {sc=R<1e3?1:R<1e6?1e-3:1e-6;un=R<1e3?'Ω':R<1e6?'kΩ':'MΩ'}
+ const res=R/2000*sc,dec=Math.max(0,Math.ceil(-Math.log10(res)-1e-9));
+ return{t:(v*sc).toFixed(dec).replace('.',','),u:un,res:res,dec:dec,counts:Math.abs(v)/(R/2000)}}
+function dmRead(){
+ const c=CIR[M.cir],f=M.fn,rl=RNG[f],R=rl?rl[Math.min(M.ri,rl.length-1)]:0,pl=M.pl,Rs=.3,Rin=1e7;
+ const par=pl==='p1'||pl==='p2'||pl==='pE',comp=!par&&pl!=='ser';
+ if(M.dead)return{t:'-.-.-.',u:'',m:'L’appareil est détruit (surtension). Remplace-le pour continuer.',k:1};
+ if(f==='off')return{t:'',u:'',m:'Appareil éteint : tourne le sélecteur sur une fonction.'};
+ const pw=M.pow&&!comp;
+ /* cordon rouge dans une borne courant : l’entrée passe toujours par le shunt et le fusible */
+ if(M.jack!=='VΩ'){
+  const key=M.jack==='mA'?'mA':'A10',lim=M.jack==='mA'?.2:10,Rm=M.jack==='mA'?(f==='A='&&R<10?.2/R:1):.01;
+  if(M.fz[key])return{t:'0,000',u:'',m:'Le fusible de '+(M.jack==='mA'?'200 mA':'10 A')+' est grillé : le circuit est ouvert, l’appareil ne mesure plus le courant. Remplace le fusible.',k:1};
+  let I=0;
+  if(pw){const L=M.pl;
+   if(L==='ser')I=c.E/(Rs+c.R1+c.R2+Rm);
+   else if(L==='p1'){const rp=c.R1*Rm/(c.R1+Rm);I=c.E/(Rs+rp+c.R2)*c.R1/(c.R1+Rm)}
+   else if(L==='p2'){const rp=c.R2*Rm/(c.R2+Rm);I=c.E/(Rs+rp+c.R1)*c.R2/(c.R2+Rm)}
+   else I=c.E/(Rs+Rm)}
+  if(I>lim){M.fz[key]=true;return{t:'0,000',u:'',m:'💥 Le fusible de '+(M.jack==='mA'?'200 mA':'10 A')+' a grillé : '+Math.round(I*1000)/1000+' A ont traversé l’appareil'+(M.pl==='ser'?'. Le courant du circuit dépasse le calibre mA : utilise la borne 10 A.':' parce qu’un ampèremètre (borne de courant) a été branché en parallèle. Il se branche toujours EN SÉRIE.'),k:1}}
+  if(f!=='A=')return{t:'0,00',u:'',m:'Le cordon est dans une borne de courant mais le sélecteur n’est pas sur A. Pour mesurer une tension, remets le cordon rouge en VΩ.',k:1};
+  const need=R===10?'10A':'mA';if(M.jack!==need)return{t:'0,00',u:'',m:'Le calibre '+RLB('A=',R)+' demande la borne '+(need==='10A'?'10 A':'mA')+'.',k:1};
+  if(!pw)return{t:dmDisp(0,R,f).t,u:dmDisp(0,R,f).u,m:comp?'L’appareil n’est branché sur rien d’utile : aucun courant ne circule.':'Alimentation coupée : courant nul.'};
+  let msg='';if(M.pl==='ser')msg='Ampèremètre en série : bon branchement. L’appareil a une résistance interne d’environ '+eng(.2/R,'Ω')+' sur ce calibre.';
+  else msg='Ampèremètre en parallèle d’un élément : il court-circuite cet élément, la mesure est fausse et le circuit est perturbé. Branche-le en série.';
+  if(c.ac)return{t:dmDisp(0,R,f).t,u:dmDisp(0,R,f).u,m:'Courant alternatif mesuré avec A⎓ : l’appareil affiche environ 0. Il faudrait un calibre A~. Et ne mesure jamais le secteur ainsi.',k:1};
+  const d=dmDisp(I,R,f);if(Math.abs(I)>R*.9995)return{t:'OL',u:d.u,m:'Dépassement (OL) : le courant dépasse le calibre. Monte d’un calibre.',k:1};
+  return{t:d.t,u:d.u,m:msg,k:M.pl==='ser'?0:1,d:d}}
+ /* cordon rouge en VΩ */
+ if(f==='A=')return{t:'0,00',u:'',m:'Sélecteur sur A mais cordon rouge en VΩ : mets-le dans la borne '+(R===10?'10 A':'mA')+'. Dans cette borne, l’entrée est celle d’un voltmètre (10 MΩ) : le courant ne passe pas.',k:1};
+ if(f==='V='||f==='V~'){
+  if(comp)return{t:dmDisp(0,R,f).t,u:dmDisp(0,R,f).u,m:'Rien n’est branché sur le circuit : 0 V.'};
+  let v=0,msg='';
+  if(!M.pow)v=0,msg='Alimentation coupée : tension nulle.';
+  else if(pl==='ser'){v=c.E*Rin/(Rin+c.R1+c.R2+Rs);msg='Voltmètre en série : il a 10 MΩ de résistance interne et coupe le circuit (plus de courant). Un voltmètre se place en parallèle.'}
+  else{const e1=pl==='p1'?c.R1:pl==='p2'?c.R2:0;
+   if(pl==='pE')v=c.E*(c.R1+c.R2)/(Rs+c.R1+c.R2);
+   else{const o=pl==='p1'?c.R2:c.R1,rp=e1*Rin/(e1+Rin);v=c.E*rp/(Rs+rp+o)}
+   msg='Voltmètre en parallèle : bon branchement. Résistance interne 10 MΩ.'}
+  const wrongAC=(f==='V~')!==c.ac&&M.pow;
+  if(wrongAC)return{t:dmDisp(0,R,f).t,u:dmDisp(0,R,f).u,m:c.ac?'Le secteur est alternatif : utilise V~ et non V⎓.':'La tension est continue : utilise V⎓ et non V~.',k:1};
+  const d=dmDisp(v,R,f);if(Math.abs(v)>R*.9995)return{t:'OL',u:d.u,m:'Dépassement (OL) : la tension dépasse le calibre '+RLB(f,R)+'. Monte d’un calibre, en commençant toujours par le plus grand.',k:1};
+  if(d.counts<190&&M.pow&&pl!=='ser')msg+=' Calibre trop grand pour cette valeur : seulement '+Math.round(d.counts)+' points de lecture. Descends d’un calibre pour plus de précision.';
+  return{t:d.t,u:d.u,m:msg,k:pl==='ser'?1:0,d:d}}
+ /* Ω, continuité, diode : composant hors tension */
+ if(M.pow&&!comp){
+  if(c.E>=100){M.dead=true;return{t:'-.-.-.',u:'',m:'💥 Mesure de résistance sous 230 V : l’appareil est détruit. Coupe toujours l’alimentation avant de mesurer une résistance, et ne mesure jamais le secteur en Ω.',k:1}}
+  return{t:'Err',u:'',m:'Mesure en résistance sous tension : le résultat est faux et l’appareil peut être endommagé. Coupe l’alimentation (bouton « Alimentation »).',k:1}}
+ let Rx=null,diode=0;
+ if(pl==='r1')Rx=c.R1;else if(pl==='r2')Rx=c.R2;else if(pl==='dF')diode=1;else if(pl==='dR')diode=2;
+ else if(pl==='ser')Rx=Infinity;
+ else if(pl==='p1')Rx=c.R1*(c.R2+Rs)/(c.R1+c.R2+Rs);else if(pl==='p2')Rx=c.R2*(c.R1+Rs)/(c.R1+c.R2+Rs);else Rx=c.R1+c.R2+Rs;
+ const inCirc=par?' Le composant reste dans le circuit : les autres éléments sont en parallèle et faussent la mesure. Dessoude au moins une patte.':'';
+ if(f==='Ω'){
+  if(diode)return{t:'OL',u:'',m:'Une diode ne se mesure pas en Ω : utilise le test diode ►|.'};
+  const v=Rx*1.008,d=dmDisp(Math.min(v,1e12),R,f);if(!isFinite(Rx)||v>R*.9995)return{t:'OL',u:d.u,m:isFinite(Rx)?'OL : la résistance dépasse le calibre '+RLB(f,R)+'. Monte d’un calibre.':'Circuit ouvert (OL).',k:isFinite(Rx)?1:0};
+  let msg='Précision typique ±(0,8 % + 2 points). '+inCirc;if(d.counts<190)msg+=' Calibre trop grand : descends pour gagner en précision.';
+  return{t:d.t,u:d.u,m:msg,k:par?1:0,d:d}}
+ if(f==='cont'){
+  if(diode)return{t:diode===1?'0,58':'OL',u:diode===1?'V':'',m:'Test de continuité sur une diode : pas de bip dans le sens bloqué. Utilise ►|.'};
+  if(!isFinite(Rx))return{t:'OL',u:'',m:'Circuit ouvert : pas de bip.'};
+  const b=Rx<50;return{t:fr(Rx,1),u:'Ω',m:b?'Bip : continuité (moins d’environ 50 Ω).'+inCirc:'Pas de bip : résistance supérieure à 50 Ω.',beep:b}}
+ if(f==='dio'){
+  if(diode===1)return{t:'0,583',u:'V',m:'Sens passant : tension de seuil d’une diode au silicium ≈ 0,6 V. Bonne diode.'};
+  if(diode===2)return{t:'OL',u:'',m:'Sens bloqué : OL. Si tu lisais 0 V dans les deux sens, la diode serait en court-circuit ; OL dans les deux sens : diode coupée.'};
+  if(!isFinite(Rx))return{t:'OL',u:'',m:'Circuit ouvert.'};
+  const v=Rx*1e-3;return v>2.8?{t:'OL',u:'',m:'Le courant de test (1 mA) donne plus de 2,8 V : OL. Ce n’est pas une jonction.'}:{t:fr(v,3),u:'V',m:'Le test diode envoie environ 1 mA : U = R × 1 mA. Ici cela ressemble à une résistance, pas à une diode.'}}
+ return{t:'',u:'',m:''}}
+function dmSchema(){
+ const pl=M.pl,c=CIR[M.cir],mt=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="17" fill="#f5b400" stroke="#222" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#222">${l}</text>`;
+ const f=M.fn;const L=M.jack!=='VΩ'?'A':f==='V='||f==='V~'?'V':f==='Ω'?'Ω':f==='dio'?'►':f==='cont'?'•))':'?';
+ const s='stroke="var(--ink)" stroke-width="2.5" fill="none"';
+ let o=`<svg viewBox="0 0 330 150" style="width:100%;height:auto;display:block;margin:6px 0;border-radius:8px;background:var(--board)">`;
+ if(pl==='r1'||pl==='r2'||pl==='dF'||pl==='dR'){
+  const lab=pl==='r1'?c.n1+' ('+eng(c.R1,'Ω')+')':pl==='r2'?c.n2+' ('+eng(c.R2,'Ω')+')':'Diode 1N4148';
+  o+=`<line x1="40" y1="55" x2="120" y2="55" ${s}/><line x1="210" y1="55" x2="290" y2="55" ${s}/>`;
+  o+=pl==='dF'||pl==='dR'?`<polygon points="${pl==='dF'?'120,38 120,72 165,55':'165,38 165,72 120,55'}" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><line x1="${pl==='dF'?165:120}" y1="36" x2="${pl==='dF'?165:120}" y2="74" ${s}/><line x1="165" y1="55" x2="210" y2="55" ${s}/>`:`<rect x="120" y="40" width="90" height="30" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/>`;
+  o+=`<text x="165" y="100" text-anchor="middle" font-size="13" fill="var(--ink)">${lab}</text>${mt(165,128,L)}<line x1="40" y1="55" x2="150" y2="125" ${s}/><line x1="290" y1="55" x2="180" y2="125" ${s}/>`;
+  o+=`<text x="165" y="18" text-anchor="middle" font-size="12" fill="var(--mute)">${pl[0]==='d'?'Composant isolé (hors circuit)':'Composant sorti du circuit'}</text></svg>`;return o}
+ /* boucle : source à gauche, R1 et R2 en haut */
+ o+=`<line x1="40" y1="30" x2="90" y2="30" ${s}/><rect x="90" y="18" width="60" height="24" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><line x1="150" y1="30" x2="190" y2="30" ${s}/><rect x="190" y="18" width="60" height="24" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><line x1="250" y1="30" x2="300" y2="30" ${s}/><line x1="300" y1="30" x2="300" y2="110" ${s}/>`;
+ o+=`<text x="120" y="12" text-anchor="middle" font-size="12" fill="var(--ink)">${c.n1==='la lampe'?'Lampe':'R1'}</text><text x="220" y="12" text-anchor="middle" font-size="12" fill="var(--ink)">R2</text>`;
+ o+=`<line x1="40" y1="30" x2="40" y2="55" ${s}/><line x1="25" y1="55" x2="55" y2="55" ${s}/><line x1="32" y1="67" x2="48" y2="67" stroke="var(--ink)" stroke-width="2.5"/><line x1="40" y1="67" x2="40" y2="110" ${s}/>`;
+ o+=`<text x="62" y="64" font-size="12" fill="var(--ink)">${c.ac?'230 V ~':'12 V ⎓'}</text>`;
+ if(pl==='ser'){o+=`<line x1="40" y1="110" x2="138" y2="110" ${s}/><line x1="172" y1="110" x2="300" y2="110" ${s}/>${mt(155,110,L)}`}
+ else{o+=`<line x1="40" y1="110" x2="300" y2="110" ${s}/>`;
+  if(pl==='p1')o+=`<line x1="90" y1="30" x2="132" y2="88" ${s}/><line x1="150" y1="30" x2="118" y2="88" ${s}/>${mt(125,100,L)}`;
+  if(pl==='p2')o+=`<line x1="190" y1="30" x2="230" y2="88" ${s}/><line x1="250" y1="30" x2="215" y2="88" ${s}/>${mt(222,100,L)}`;
+  if(pl==='pE')o+=`<line x1="40" y1="45" x2="78" y2="62" ${s}/><line x1="40" y1="95" x2="78" y2="82" ${s}/>${mt(95,72,L)}`}
+ o+=`</svg>`;return o}
+function dmShow(){
+ const c=CIR[M.cir],f=M.fn,rl=RNG[f],R=rl?rl[Math.min(M.ri,rl.length-1)]:0,r=dmRead();
+ const lcd=`<div class="lcd"><small>${f==='off'?'':(FN.find(x=>x[0]===f)||[0,''])[1]+(rl?' · calibre '+RLB(f,R):'')+(r.beep?' · ♪ bip':'')}</small>${r.t||'&nbsp;'}<span style="font-size:18px"> ${r.u||''}</span></div>`;
+ const mkB=(items,cur,fn)=>items.map((x,i)=>`<button type="button" class="${cur===x[0]?'on':''}" data-a="${fn}" data-v="${x[0]}">${x[1]}</button>`).join('');
+ const fuses=`<span class="fz ${M.fz.mA?'bad':''}">Fusible mA : ${M.fz.mA?'grillé':'bon'}</span> <span class="fz ${M.fz.A10?'bad':''}">Fusible 10 A : ${M.fz.A10?'grillé':'bon'}</span>`;
+ const rb=rl?`<div class="m" style="margin-top:6px">Calibre</div><div class="acts">${rl.map((v,i)=>`<button type="button" class="${i===Math.min(M.ri,rl.length-1)?'on':''}" data-a="rng" data-v="${i}">${RLB(f,v)}</button>`).join('')}</div>`:'';
+ $('insM').innerHTML=`<div class="an"><b>Circuit d’essai</b><select id="dmC" style="width:100%;margin-top:6px">${CIR.map((x,i)=>`<option value="${i}"${i===M.cir?' selected':''}>${x.n}</option>`).join('')}</select>
+${dmSchema()}
+<div class="ixr"><label style="flex:1 1 100%"><b>Où poses-tu les cordons ?</b><select id="dmP">${Object.keys(PLN).map(k=>`<option value="${k}"${k===M.pl?' selected':''}>${PLN[k]}</option>`).join('')}</select></label></div>
+<div class="acts"><button type="button" class="${M.pow?'on':''}" data-a="pow">⚡ Alimentation : ${M.pow?'ON':'OFF'}</button></div></div>
+<div class="an"><b>Multimètre</b>${lcd}
+<div class="m" style="margin-top:8px">Sélecteur</div><div class="acts">${mkB(FN,f,'fn')}</div>${rb}
+<div class="m" style="margin-top:6px">Cordon rouge dans la borne</div><div class="acts">${mkB([['VΩ','VΩ'],['mA','mA (fusible 200 mA)'],['10A','10 A (fusible 10 A)']],M.jack,'jk')}</div>
+<div class="m" style="margin-top:6px">Cordon noir : toujours dans COM.</div>
+<div style="margin-top:8px">${fuses}</div>
+<div class="${r.k?'kob':'okb'}">${r.m||'Choisis une fonction, un calibre et la borne du cordon rouge.'}</div>
+<div class="acts">${M.fz.mA?'<button type="button" data-a="fz" data-v="mA">🔧 Remplacer le fusible mA</button>':''}${M.fz.A10?'<button type="button" data-a="fz" data-v="A10">🔧 Remplacer le fusible 10 A</button>':''}${M.dead?'<button type="button" data-a="new">🔁 Remplacer l’appareil</button>':''}</div></div>
+<details class="gd"><summary>Règles de mesure</summary><ol><li>Tension : cordon en <b>VΩ</b>, appareil <b>en parallèle</b>. Commence par le plus grand calibre, puis descends.</li><li>Courant : cordon en <b>mA</b> ou <b>10 A</b>, appareil <b>en série</b> (on ouvre le circuit). Si tu ne connais pas le courant, prends 10 A.</li><li>Un ampèremètre a une résistance presque nulle : branché en parallèle, il court-circuite et fait griller le fusible.</li><li>Résistance, continuité, diode : composant <b>hors tension</b>, et de préférence sorti du circuit.</li><li>Secteur : seulement avec un appareil CAT III, cordons intacts, calibre V~ ; jamais en A ni en Ω.</li><li>Un calibre trop grand donne peu de chiffres significatifs ; un calibre trop petit affiche OL.</li></ol></details>`;
+ const root=$('insM');
+ root.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,v=b.dataset.v;
+  if(a==='fn'){M.fn=v;const l=RNG[v];M.ri=l?l.length-1:0;if(v==='A='){M.jack=M.ri===4?'10A':'mA'}else if(M.jack!=='VΩ'&&false){}}
+  else if(a==='rng'){M.ri=+v}else if(a==='jk')M.jack=v;else if(a==='pow')M.pow=!M.pow;else if(a==='fz')M.fz[v]=false;else if(a==='new')M.dead=false;
+  dmShow()});
+ $('dmC').onchange=e=>{M.cir=+e.target.value;dmShow()};$('dmP').onchange=e=>{M.pl=e.target.value;dmShow()}}
+
+/* =================== 3. TRACEUR DE COURBES =================== */
+const P={k:'bode',bt:'lp',R:1000,C:1e-7,L:.01,fc:null,dev:'si',E:5,Rs:470,rc:{E:5,R:10000,C:1e-5,dis:false,t:.5}};
+const DEV={si:{n:'Diode 1N4148 (silicium)',Is:2.5e-9,n_:1.8,Vz:null},led:{n:'LED rouge',Is:1.1e-18,n_:2,Vz:null},sch:{n:'Diode Schottky',Is:1.6e-7,n_:1.05,Vz:null},zen:{n:'Diode Zener 5,1 V',Is:2.5e-9,n_:1.8,Vz:5.1}};
+const VT=.02585;
+const diodeI=(d,v)=>{let i=d.Is*(Math.exp(Math.min(v/(d.n_*VT),80))-1);if(d.Vz&&v<0)i-=1e-3*Math.exp(Math.min((-v-d.Vz)/.05,60));return i};
+function plot(ctx,bx,c){
+ const L=56,Rm=14,Tm=12,Bm=30,x0=bx.x+L,x1=bx.x+bx.w-Rm,y0=bx.y+Tm,y1=bx.y+bx.h-Bm;
+ const fx=v=>x0+(c.xlog?(Math.log10(v)-Math.log10(c.xmin))/(Math.log10(c.xmax)-Math.log10(c.xmin)):(v-c.xmin)/(c.xmax-c.xmin))*(x1-x0);
+ const fy=v=>y1-(v-c.ymin)/(c.ymax-c.ymin)*(y1-y0);
+ ctx.fillStyle='#0c1a14';ctx.fillRect(bx.x,bx.y,bx.w,bx.h);
+ ctx.font='12px system-ui,sans-serif';ctx.lineWidth=1;
+ c.xt.forEach(t=>{const x=fx(t[0]);ctx.strokeStyle='rgba(120,255,180,.2)';ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke();ctx.fillStyle='#bfe9d0';ctx.textAlign='center';ctx.fillText(t[1],x,y1+16)});
+ c.yt.forEach(t=>{const y=fy(t[0]);ctx.strokeStyle=t[0]===0?'rgba(120,255,180,.5)':'rgba(120,255,180,.2)';ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle='#bfe9d0';ctx.textAlign='right';ctx.fillText(t[1],x0-6,y+4)});
+ ctx.strokeStyle='#9fd';ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+ ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();
+ (c.lines||[]).forEach(l=>{ctx.strokeStyle=l.col;ctx.setLineDash(l.dash||[]);ctx.lineWidth=1.5;ctx.beginPath();
+  if(l.x!=null){ctx.moveTo(fx(l.x),y0);ctx.lineTo(fx(l.x),y1)}else{ctx.moveTo(x0,fy(l.y));ctx.lineTo(x1,fy(l.y))}ctx.stroke();ctx.setLineDash([])});
+ (c.curves||[]).forEach(cu=>{ctx.strokeStyle=cu.col;ctx.lineWidth=2.5;ctx.beginPath();cu.pts.forEach((p,i)=>{const x=fx(p[0]),y=fy(p[1]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke()});
+ ctx.restore();
+ (c.marks||[]).forEach(m=>{const x=fx(m.x),y=fy(m.y);ctx.fillStyle=m.col;ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();if(m.l){ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign=m.al||'left';ctx.fillText(m.l,x+(m.al==='right'?-9:9),y-8)}});
+ ctx.fillStyle='#d8ffe9';ctx.font='12px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(c.xl,(x0+x1)/2,bx.y+bx.h-4);
+ ctx.save();ctx.translate(bx.x+13,(y0+y1)/2);ctx.rotate(-Math.PI/2);ctx.fillText(c.yl,0,0);ctx.restore();ctx.textAlign='left'}
+const decs=(a,b)=>{const r=[];for(let e=Math.ceil(Math.log10(a));e<=Math.floor(Math.log10(b));e++)r.push([Math.pow(10,e),eng(Math.pow(10,e),'Hz').replace(' ','')]);return r};
+function bode(f){const w=6.283185307*f,t=P.bt;
+ if(t==='lp'){const x=w*P.R*P.C;return[1/Math.sqrt(1+x*x),-Math.atan(x)*57.29578]}
+ if(t==='hp'){const x=w*P.R*P.C;return[x/Math.sqrt(1+x*x),90-Math.atan(x)*57.29578]}
+ const X=w*P.L-1/(w*P.C);return[P.R/Math.sqrt(P.R*P.R+X*X),-Math.atan(X/P.R)*57.29578]}
+function plDraw(){
+ const cv=$('ixp');if(!cv)return;const ctx=cv.getContext('2d');
+ if(P.k==='bode'){cv.width=700;cv.height=540;
+  const pts=[],ph=[];for(let i=0;i<=300;i++){const f=10*Math.pow(1e5,i/300),b=bode(f);pts.push([f,Math.max(-70,20*Math.log10(Math.max(b[0],1e-9)))]);ph.push([f,b[1]])}
+  const f0=P.bt==='bp'?1/(6.283185307*Math.sqrt(P.L*P.C)):1/(6.283185307*P.R*P.C),fm=P.fc||f0,bm=bode(fm);
+  plot(ctx,{x:0,y:0,w:700,h:280},{xlog:1,xmin:10,xmax:1e6,ymin:-60,ymax:6,xt:decs(10,1e6),yt:[[0,'0'],[-3,'−3'],[-20,'−20'],[-40,'−40'],[-60,'−60']],xl:'Fréquence',yl:'Gain (dB)',
+   lines:[{y:-3,col:'#ffa31a',dash:[5,4]},{x:f0,col:'#7cf29a',dash:[5,4]},{x:fm,col:'#fff',dash:[2,3]}],curves:[{pts:pts,col:'#ffd24d'}],marks:[{x:fm,y:20*Math.log10(Math.max(bm[0],1e-9)),col:'#fff',l:fr(20*Math.log10(Math.max(bm[0],1e-9)),1)+' dB'}]});
+  plot(ctx,{x:0,y:280,w:700,h:260},{xlog:1,xmin:10,xmax:1e6,ymin:-90,ymax:90,xt:decs(10,1e6),yt:[[90,'90°'],[45,'45°'],[0,'0°'],[-45,'−45°'],[-90,'−90°']],xl:'Fréquence',yl:'Phase',
+   lines:[{x:f0,col:'#7cf29a',dash:[5,4]},{x:fm,col:'#fff',dash:[2,3]}],curves:[{pts:ph,col:'#4de1ff'}],marks:[{x:fm,y:bm[1],col:'#fff',l:fr(bm[1],0)+'°'}]});
+  const q=P.bt==='bp'?Math.sqrt(P.L/P.C)/P.R:0;
+  $('ixpI').innerHTML=`Fréquence propre / de coupure : <b>${eng(f0,'Hz')}</b> (vert) · à ${eng(fm,'Hz')} : gain <b>${fr(20*Math.log10(Math.max(bm[0],1e-9)),2)} dB</b> (×${fr(bm[0],3)}), phase <b>${fr(bm[1],1)}°</b>${P.bt==='bp'?' · facteur de qualité Q = '+fr(q,2):''}.<br><span class="m">À fc, le gain vaut −3 dB (×0,707) et le déphasage 45°. Au-delà, le filtre RC atténue de 20 dB par décade.</span>`}
+ else if(P.k==='diode'){cv.width=700;cv.height=440;
+  const d=DEV[P.dev],vmin=d.Vz?-7:-2,vmax=P.dev==='led'?2.6:1.2,imax=P.dev==='led'?30:50,imin=d.Vz?-25:-2,pts=[];
+  for(let i=0;i<=500;i++){const v=vmin+(vmax-vmin)*i/500,I=diodeI(d,v)*1000;pts.push([v,cl(I,imin-5,imax+5)])}
+  /* point de fonctionnement : E = Vd + R·I */
+  const Rr=P.Rs,E=P.E;let a=Math.min(vmin,E)-1,b=Math.max(vmax,E)+1;
+  for(let k=0;k<80;k++){const m=(a+b)/2;if(m+Rr*diodeI(d,m)<E)a=m;else b=m}
+  const Vd=(a+b)/2,Id=diodeI(d,Vd)*1000,ll=[];for(let i=0;i<=1;i++){const v=i?vmax:vmin;ll.push([v,(E-v)/Rr*1000])}
+  const xt=[],yt=[];for(let v=Math.ceil(vmin);v<=vmax;v+=1)xt.push([v,fr(v)]);for(let y=Math.ceil(imin/10)*10;y<=imax;y+=10)yt.push([y,fr(y)]);
+  plot(ctx,{x:0,y:0,w:700,h:440},{xmin:vmin,xmax:vmax,ymin:imin,ymax:imax,xt:xt,yt:yt,xl:'Tension aux bornes de la diode U (V)',yl:'Courant I (mA)',lines:[{x:0,col:'rgba(255,255,255,.3)'}],curves:[{pts:ll,col:'#ffa31a'},{pts:pts,col:'#ffd24d'}],marks:[{x:cl(Vd,vmin,vmax),y:cl(Id,imin,imax),col:'#fff',l:fr(Vd,2)+' V ; '+fr(Id,1)+' mA',al:Vd>vmax*.6?'right':'left'}]});
+  const v10=(()=>{let lo=-1,hi=3;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(diodeI(d,m)<.01)lo=m;else hi=m}return(lo+hi)/2})();
+  $('ixpI').innerHTML=`<b>${d.n}</b> avec une source de ${fr(E,1)} V et R = ${eng(Rr,'Ω')} : <b>U = ${fr(Vd,2)} V</b>, <b>I = ${fr(Id,2)} mA</b> (point blanc : intersection de la courbe jaune et de la droite de charge orange). Tension à 10 mA : ${fr(v10,2)} V.${P.dev==='led'?`<br>${Id>1?'<span style="color:#ff4040;font-weight:700">● La LED est allumée</span>':'La LED est éteinte'}${Id>30?' — ⚠ plus de 30 mA : elle risque de griller.':'.'}`:''}${d.Vz&&Vd<-4?'<br>La Zener est en claquage inverse : sa tension reste voisine de −5,1 V (régulation).':''}<br><span class="m">Sans résistance série, une diode en direct se détruit : c’est la résistance qui fixe le courant (I = (E − U) / R).</span>`}
+ else{cv.width=700;cv.height=440;const r=P.rc,tau=r.R*r.C,tm=6*tau,pts=[],ci=[];
+  const vc=t=>r.dis?r.E*Math.exp(-t/tau):r.E*(1-Math.exp(-t/tau));
+  for(let i=0;i<=300;i++){const t=tm*i/300;pts.push([t,vc(t)])}
+  const t=r.t*tm,xt=[],yt=[];for(let k=0;k<=6;k++)xt.push([k*tau,k+'τ']);for(let k=0;k<=4;k++)yt.push([r.E*k/4,fr(r.E*k/4,1)]);
+  plot(ctx,{x:0,y:0,w:700,h:440},{xmin:0,xmax:tm,ymin:0,ymax:r.E*1.05,xt:xt,yt:yt,xl:'Temps (en τ = R·C)',yl:'Tension du condensateur (V)',
+   lines:[{x:tau,col:'#7cf29a',dash:[5,4]},{y:r.dis?r.E*.368:r.E*.632,col:'#ffa31a',dash:[5,4]},{x:t,col:'#fff',dash:[2,3]}],curves:[{pts:pts,col:'#ffd24d'}],
+   marks:[{x:tau,y:vc(tau),col:'#7cf29a',l:fr(vc(tau),2)+' V à τ',al:r.dis?'left':'right'},{x:t,y:vc(t),col:'#fff'}]});
+  const I=(r.dis?-1:1)*(r.E/r.R)*Math.exp(-t/tau);
+  $('ixpI').innerHTML=`τ = R·C = <b>${eng(tau,'s')}</b>. À t = ${eng(t,'s')} : u<sub>C</sub> = <b>${fr(vc(t),2)} V</b>, i = <b>${eng(I,'A')}</b>.<br><span class="m">${r.dis?'Décharge : à τ il reste 36,8 % de la tension.':'Charge : à τ le condensateur atteint 63,2 % de la tension de la source.'} Après 5τ, la charge est pratiquement terminée (99,3 %).</span>`}}
+function plShow(){
+ const root=$('insP'),k=P.k;
+ if(!$('ixp')){
+  root.innerHTML=`<div class="acts" id="ixpT" style="margin-bottom:6px"><button type="button" data-k="bode">Réponse en fréquence (Bode)</button><button type="button" data-k="diode">Caractéristique I-V</button><button type="button" data-k="rc">Charge / décharge RC</button></div>
+<canvas id="ixp" width="700" height="540" role="img" aria-label="Courbe tracée"></canvas><div class="an" id="ixpI" style="margin-top:8px"></div><div class="an" id="ixpC"></div>`;
+  $('ixpT').querySelectorAll('button').forEach(b=>b.onclick=()=>{P.k=b.dataset.k;plShow()})}
+ $('ixpT').querySelectorAll('button').forEach(b=>b.className=b.dataset.k===k?'on':'');
+ const sl=(id,l,min,max,val,lab)=>`<label class="ixr"><span style="flex:1 1 100%">${l} : <b id="${id}L">${lab}</b></span><input type="range" id="${id}" min="${min}" max="${max}" value="${val}"></label>`;
+ const lgv=(v,a,b)=>Math.round(1000*Math.log(v/a)/Math.log(b/a));
+ let h='';
+ if(k==='bode'){const f0=P.bt==='bp'?1/(6.283185307*Math.sqrt(P.L*P.C)):1/(6.283185307*P.R*P.C),fm=P.fc||f0;
+  h=`<b>Circuit</b><select id="ixBt" style="width:100%;margin:6px 0"><option value="lp">Filtre RC passe-bas (sortie sur C)</option><option value="hp">Filtre RC passe-haut (sortie sur R)</option><option value="bp">Circuit RLC série passe-bande (sortie sur R)</option></select>`
+   +sl('ixBR','Résistance R',0,1000,lgv(P.R,10,1e6),eng(P.R,'Ω'))+sl('ixBC','Condensateur C',0,1000,lgv(P.C,1e-9,1e-3),eng(P.C,'F'))+(P.bt==='bp'?sl('ixBL','Inductance L',0,1000,lgv(P.L,1e-3,1),eng(P.L,'H')):'')
+   +sl('ixBF','Fréquence du curseur',0,1000,lgv(fm,10,1e6),eng(fm,'Hz'))+`<div class="acts"><button type="button" id="ixBo">📈 Observer à l’oscilloscope</button></div>`}
+ else if(k==='diode'){h=`<b>Composant</b><select id="ixDv" style="width:100%;margin:6px 0">${Object.keys(DEV).map(x=>`<option value="${x}">${DEV[x].n}</option>`).join('')}</select>`
+   +sl('ixDE','Tension de la source E',-100,120,Math.round(P.E*10),fr(P.E,1)+' V')+sl('ixDR','Résistance série R',0,1000,lgv(P.Rs,10,1e5),eng(P.Rs,'Ω'))}
+ else{const r=P.rc;h=`<b>Circuit RC</b><div class="acts"><button type="button" id="ixRcM" class="on">${r.dis?'Décharge (la source est retirée)':'Charge (interrupteur sur la source)'}</button></div>`
+   +sl('ixRE','Tension de la source E',10,150,Math.round(r.E*10),fr(r.E,1)+' V')+sl('ixRR','Résistance R',0,1000,lgv(r.R,100,1e6),eng(r.R,'Ω'))+sl('ixRC','Condensateur C',0,1000,lgv(r.C,1e-8,1e-3),eng(r.C,'F'))
+   +sl('ixRT','Instant t (en fraction de 6τ)',0,1000,Math.round(r.t*1000),eng(r.t*6*r.R*r.C,'s'))+`<div class="acts"><button type="button" id="ixRo">📈 Observer à l’oscilloscope</button></div>`}
+ $('ixpC').innerHTML=h;
+ const g=id=>$(id);
+ const upd=()=>{plDraw()};
+ if(k==='bode'){g('ixBt').value=P.bt;g('ixBt').onchange=e=>{P.bt=e.target.value;P.fc=null;if(P.bt==='bp'){P.R=100;P.C=1e-7;P.L=.01}plShow()};
+  g('ixBR').oninput=e=>{P.R=lg(10,1e6,+e.target.value);g('ixBRL').textContent=eng(P.R,'Ω');upd()};
+  g('ixBC').oninput=e=>{P.C=lg(1e-9,1e-3,+e.target.value);g('ixBCL').textContent=eng(P.C,'F');upd()};
+  if(g('ixBL'))g('ixBL').oninput=e=>{P.L=lg(1e-3,1,+e.target.value);g('ixBLL').textContent=eng(P.L,'H');upd()};
+  g('ixBF').oninput=e=>{P.fc=lg(10,1e6,+e.target.value);g('ixBFL').textContent=eng(P.fc,'Hz');upd()};
+  g('ixBo').onclick=()=>{S.cir=P.bt==='hp'?'hp':'lp';S.R=P.R;S.C=P.C;S.gen.w='sin';S.gen.f=cl(P.fc||1/(6.283185307*P.R*P.C),1,2e5);S.gen.A=3;S.gen.off=0;S.last=null;sub=0;showSub(0);$('ixAuto').click();S.sync&&S.sync()}}
+ else if(k==='diode'){g('ixDv').value=P.dev;g('ixDv').onchange=e=>{P.dev=e.target.value;upd()};
+  g('ixDE').oninput=e=>{P.E=+e.target.value/10;g('ixDEL').textContent=fr(P.E,1)+' V';upd()};
+  g('ixDR').oninput=e=>{P.Rs=lg(10,1e5,+e.target.value);g('ixDRL').textContent=eng(P.Rs,'Ω');upd()}}
+ else{const r=P.rc;
+  g('ixRcM').onclick=()=>{r.dis=!r.dis;plShow()};
+  g('ixRE').oninput=e=>{r.E=+e.target.value/10;g('ixREL').textContent=fr(r.E,1)+' V';upd()};
+  g('ixRR').oninput=e=>{r.R=lg(100,1e6,+e.target.value);g('ixRRL').textContent=eng(r.R,'Ω');g('ixRTL').textContent=eng(r.t*6*r.R*r.C,'s');upd()};
+  g('ixRC').oninput=e=>{r.C=lg(1e-8,1e-3,+e.target.value);g('ixRCL').textContent=eng(r.C,'F');g('ixRTL').textContent=eng(r.t*6*r.R*r.C,'s');upd()};
+  g('ixRT').oninput=e=>{r.t=+e.target.value/1000;g('ixRTL').textContent=eng(r.t*6*r.R*r.C,'s');upd()};
+  g('ixRo').onclick=()=>{S.cir='lp';S.R=r.R;S.C=r.C;S.gen.w='sq';S.gen.f=cl(1/(10*r.R*r.C),1,2e5);S.gen.A=2.5;S.gen.off=2.5;S.last=null;showSub(0);$('ixAuto').click();S.sync&&S.sync()}}
+ plDraw()}
+
+/* ---------- Branchement dans le menu ---------- */
+const b=document.createElement('button');b.id='tIns';b.type='button';b.textContent='🎛️ Instruments';b.onclick=()=>window.tab(106);tabs.appendChild(b);
+let built=false;
+window.tab=function(i){
+ if(i!==106){sec.hidden=true;b.className='';return prev.apply(this,arguments)}
+ prev.call(this,0);$('mont').hidden=true;$('t1').className='';
+ sec.hidden=false;b.className='p';$('tml').textContent=b.textContent;
+ try{tmC()}catch(e){}
+ const sw=$('stw');if(sw)sw.hidden=true;
+ if(!built){built=true;scBuild();showSub(0)}else showSub(sub);
+ window.scrollTo(0,0)};
+})();
+</script>
+<script id="cfjs">
+/* ===== Confort d'usage : thème clair/sombre, raccourcis clavier, zoom à deux doigts ===== */
+(function(){
+const $=id=>document.getElementById(id),R=document.documentElement;
+if($('cftb'))return;
+const K='labotech:theme',ORD=['auto','light','dark'],IC={auto:'🌓',light:'☀️',dark:'🌙'},NM={auto:'automatique (suit le téléphone)',light:'clair',dark:'sombre'};
+let mode='auto';try{mode=localStorage.getItem(K)||'auto'}catch(e){}
+if(ORD.indexOf(mode)<0)mode='auto';
+const apply=()=>{if(mode==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',mode)};
+apply();
+const st=document.createElement('style');st.id='cfcss';
+st.textContent=`#cftb{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;gap:8px}
+#cftb button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;opacity:.88;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#cfh{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#cfh>div{background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px 14px;max-width:520px;width:100%;max-height:86vh;overflow:auto}
+#cfh table{width:100%;border-collapse:collapse;font-size:14px}#cfh td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+#cfh kbd{background:var(--board);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:600 12px ui-monospace,Menlo,monospace;white-space:nowrap}
+@media print{#cftb{display:none}}`;
+document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='cftb';
+bar.innerHTML='<button type="button" id="cfth"></button><button type="button" id="cfkb" aria-label="Raccourcis clavier et gestes" title="Raccourcis et gestes">⌨</button>';
+document.body.appendChild(bar);
+const lab=()=>{const b=$('cfth');b.textContent=IC[mode];b.title='Thème : '+NM[mode]+' (touche pour changer)';b.setAttribute('aria-label','Thème '+NM[mode])};
+$('cfth').onclick=()=>{mode=ORD[(ORD.indexOf(mode)+1)%3];try{localStorage.setItem(K,mode)}catch(e){}apply();lab()};
+lab();
+const ROWS=[['Ctrl + Z','Annuler la dernière action sur la plaque'],['Ctrl + Y ou Ctrl + Maj + Z','Rétablir'],['Ctrl + C / Ctrl + V','Copier / coller la sélection'],['Ctrl + A','Tout sélectionner'],['R','Pivoter le composant sélectionné'],['Suppr','Supprimer la sélection'],['Échap','Annuler la sélection ou fermer une fenêtre'],['Espace','Lancer ou arrêter la simulation'],['M','Activer ou couper le multimètre'],['Ctrl + S','Sauvegarder le montage'],['+  −  0','Zoom avant, arrière, 100 % de la plaque'],['P','Mode projection (si disponible)'],['?','Afficher cette aide'],['Deux doigts','Pincer la plaque pour zoomer sur un téléphone']];
+function help(){
+ if($('cfh')){$('cfh').remove();return}
+ const o=document.createElement('div');o.id='cfh';
+ o.innerHTML='<div role="dialog" aria-label="Raccourcis"><b style="font-size:17px">⌨ Raccourcis et gestes</b><table>'+ROWS.map(r=>'<tr><td><kbd>'+r[0]+'</kbd></td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="acts"><button type="button" class="p" id="cfx" style="flex:1 1 100%">Fermer</button></div></div>';
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};$('cfx').onclick=()=>o.remove()}
+$('cfkb').onclick=help;
+document.addEventListener('keydown',e=>{
+ const el=document.activeElement,tg=el&&el.tagName;
+ if(e.key==='Escape'&&$('cfh')){$('cfh').remove();return}
+ if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(el&&el.isContentEditable))return;
+ if(R.classList.contains('locked'))return;
+ const k=e.key,ctl=e.ctrlKey||e.metaKey;
+ if(!ctl&&!e.altKey&&k==='?'){e.preventDefault();help();return}
+ const mont=$('mont');if(!mont||mont.hidden)return;
+ if(ctl&&!e.shiftKey&&!e.altKey&&k.toLowerCase()==='s'){e.preventDefault();try{if(typeof window.save==='function')window.save()}catch(x){}return}
+ if(ctl||e.altKey)return;
+ const fs=$('bwo')&&$('bwo').classList.contains('fs');
+ if(k===' '&&tg!=='BUTTON'&&tg!=='A'&&tg!=='SUMMARY'){e.preventDefault();try{simT()}catch(x){}}
+ else if(k.toLowerCase()==='m'){try{mmt()}catch(x){}}
+ else if(!fs&&(k==='+'||k==='=')){$('bzl')&&$('bzl').click()}
+ else if(!fs&&(k==='-'||k==='_')){$('bzm')&&$('bzm').click()}
+ else if(!fs&&k==='0'){$('bzp')&&$('bzp').click()}
+});
+/* zoom à deux doigts sur la plaque (réutilise le zoom Ctrl + molette de la plaque) */
+const bz=$('bz');
+if(bz){let d0=0;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ bz.addEventListener('touchstart',e=>{if(e.touches.length===2)d0=dist(e.touches);else d0=0},{passive:true});
+ bz.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();
+  const d=dist(e.touches),n=Math.trunc(Math.log(d/d0)/Math.log(1.15));
+  if(n){const mx=(e.touches[0].clientX+e.touches[1].clientX)/2,my=(e.touches[0].clientY+e.touches[1].clientY)/2;
+   for(let i=0;i<Math.abs(n);i++)bz.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:n>0?-100:100,clientX:mx,clientY:my,bubbles:true,cancelable:true}));
+   d0*=Math.pow(1.15,n)}},{passive:false});
+ bz.addEventListener('touchend',()=>{d0=0},{passive:true})}
+})();
+</script>
 </body>
 </html>
