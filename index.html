@@ -15866,11 +15866,11 @@ function draw(){
  if(S.dead)h+=`<div role="alert" style="border:2px solid var(--bad);border-radius:8px;padding:8px 12px;margin:0 0 8px"><p style="margin:0"><b>⚡ DANGER : mission perdue.</b><br>${S.dead}<br>Dans la réalité : risque d’électrocution. Débranche, vérifie l’absence de tension, puis interviens.</p><button type="button" class="p" data-again>Réessayer ce client</button></div>`;
  h+=`<p style="margin:6px 0"><b>🧰 Tes outils</b> (touche pour les prendre)</p>`+OUT.map((o,i)=>`<button type="button" data-o="${i}" aria-pressed="${S.tools.has(i)}" style="margin:3px${S.tools.has(i)?';border:3px solid var(--acc)':''}">${S.tools.has(i)?'✔ ':''}${o}</button>`).join('');
  h+=`<p style="margin:10px 0 4px"><b>🎛️ Calibre du multimètre</b></p>`+CAL.map(([k,t])=>`<button type="button" data-cal="${k}" aria-pressed="${S.cal===k}" style="margin:3px${S.cal===k?';border:3px solid var(--acc)':''}">${S.cal===k?'✔ ':''}${t}</button>`).join('');
- h+=`<p><b>1. Mesures</b> · 2 000 GNF chacune</p>`;
+ h+=`<p><b>1. Mesures</b> · 2 000 GNF chacune<br><small>Avant de mesurer : prends le 🔧 multimètre, puis choisis le calibre.</small></p>`;
  c.m.forEach((m,i)=>h+=`<button type="button" data-m="${i}" style="display:block;width:100%;margin:4px 0;text-align:left">${m[0]}${S.seen.has(i)?' : <b>'+m[1]+'</b>':''}</button>`);
  h+='<p><b>2. Devis : quelle pièce remplacer ?</b></p>';
  P.forEach((p,i)=>h+=`<button type="button" data-p="${i}" ${S.ok||S.bad.includes(i)?'disabled':''} style="margin:3px">${p[0]} · ${eur(p[1])}</button>`);
- if(S.msg)h+=`<p role="status">⚠️ ${S.msg}</p>`;
+ 
   if(!S.ok&&S.money<gp(P[c.f][1]))h+='<p role="status"><b>Mission échouée : budget insuffisant.</b></p><button type="button" class="p" data-again>Réessayer ce client</button>';
   if(S.bad.length&&!S.ok)h+='<p role="status">❌ Test final raté : la panne est toujours là.</p>';
  if(S.ok&&!S.done&&aSouder(n)&&!S.joint){h+=`<div style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0"><p style="margin:0 0 6px"><b>🔥 Soude la nouvelle pièce</b> : touche les 4 gestes dans le bon ordre.</p>`+[2,0,3,1].map(k=>`<button type="button" data-so="${k}" ${S.sq.includes(k)?'disabled':''} style="display:block;width:100%;margin:4px 0;text-align:left">${S.sq.includes(k)?(S.sq.indexOf(k)+1)+'. ':''}${ETAPES[k]}</button>`).join('')+'</div>'}
@@ -15879,6 +15879,7 @@ function draw(){
  if(S.done)h+=`<div style="border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0"><p style="margin:0 0 6px"><b>🧠 Comprendre la panne</b></p><p style="margin:0 0 6px">${EXP[n]}</p><p style="margin:0"><b>Tes preuves :</b></p><ul style="margin:4px 0;padding-left:18px">${c.m.map(m=>`<li>${m[0]} : <b>${m[1]}</b></li>`).join('')}</ul>${S.bad.length?`<p style="margin:0">Hors de cause : ${S.bad.map(i=>P[i][0]).join(', ')}. Le remplacer n’a rien changé.</p>`:''}</div>`;
  if(S.done)h+=lecon(c,P);
  h+='</div></div><div style="margin-top:10px"><button type="button" data-n>Mission suivante</button> <button type="button" data-x>Fermer</button> <button type="button" data-r>'+(armed?'Confirmer l’effacement':'Recommencer la carrière')+'</button></div>';
+  if(S.dead||S.msg)h+=`<div role="alert" style="position:sticky;bottom:0;z-index:5;margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff3cd;color:#3b2f00;border:2px solid #b8860b;font-weight:700">${S.dead?'⚡ Mission perdue : '+S.dead+' Touche « Réessayer ce client ».':'⚠️ '+S.msg}</div>`;
  d.innerHTML=h;
 }
 d.onchange=e=>{n=+e.target.value-1;next()};
