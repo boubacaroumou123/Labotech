@@ -16433,5 +16433,43 @@ CAT.filter(c=>c[0]==='Électroménager').forEach(c=>c[1].forEach(it=>{const x=D[
 const add='<br><br><b>Pannes courantes et causes probables</b><br>'+x;
 const i=it[1].lastIndexOf('<br><br><b>Attention</b>');it[1]=it[1].slice(0,i)+add+it[1].slice(i);}));})();
 </script>
+<script>
+/* ===== Photo sur les boutons du catalogue ===== */
+(()=>{const old=libShow;
+window.libShow=function(){old.apply(this,arguments);
+  const L=CAT[+$('cat').value][1],B=$('pal').querySelectorAll('button');
+  L.forEach((it,i)=>{const b=B[i];if(!b||typeof it==='string'||!PHT[it[0]]||b.querySelector('img'))return;
+    const im=document.createElement('img');im.src=PHT[it[0]];im.alt='';
+    im.style.cssText='display:block;width:100%;height:64px;object-fit:contain;background:#fff;border-radius:6px;margin:0 0 4px';
+    b.prepend(im);});};
+libShow();})();
+</script>
+<script>
+/* ===== Grandes photos sur les fiches + photos dans Fiches > Appareils ===== */
+(()=>{
+const BIG='display:block;width:100%;max-width:260px;height:auto;margin:0 auto 10px;background:#fff;border:1px solid var(--line);border-radius:10px;object-fit:contain';
+const M={0:'Réfrigérateur',1:'Machine à laver',2:'Fer à repasser',4:'Mixeur',5:'Ventilateur de table',6:'Four micro-ondes',7:'Climatiseur',10:'Téléviseur',11:'Décodeur TV',12:'Cuiseur à riz',14:'Cuisinière électrique',18:'Onduleur',19:'Projecteur solaire LED',20:'Groupe électrogène',21:'Pompe à eau',23:'Chauffe-eau électrique',25:'Parabole'};
+const big=n=>PHT[n]?`<img src="${PHT[n]}" alt="Photo : ${n}" style="${BIG}">`:'';
+const btn=(b,n)=>{if(!PHT[n])return;const im=document.createElement('img');im.src=PHT[n];im.alt='';im.style.cssText='display:block;width:100%;height:64px;object-fit:contain;background:#fff;border-radius:6px;margin:0 0 4px';b.prepend(im)};
+const oldPick=libPick;
+window.libPick=function(it){oldPick(it);if(typeof it==='string'||!PHT[it[0]])return;
+  const small=$('p').querySelector('img');if(small&&small.getAttribute('style').includes('float'))small.remove();
+  $('p').insertAdjacentHTML('afterbegin',big(it[0]));$('p').scrollIntoView({behavior:'smooth',block:'start'})};
+const oldAp=fiAppareil;
+window.fiAppareil=function(i){oldAp(i);if(M[i])$('fd').insertAdjacentHTML('afterbegin',big(M[i]))};
+const oldList=fiApShow;
+window.fiApShow=function(){oldList();const g=$('fl'),q=$('fq2').value.trim().toLowerCase();
+  const ids=AP.map((a,i)=>i).filter(i=>ATF[i]&&(!q||(AP[i][0]+' '+(AP[i][1]||'')).toLowerCase().includes(q)));
+  g.querySelectorAll('button').forEach((b,k)=>{if(M[ids[k]])btn(b,M[ids[k]])});
+  const done=Object.values(M);
+  CAT.find(c=>c[0]==='Électroménager')[1].forEach(it=>{if(done.includes(it[0])||(q&&!it[0].toLowerCase().includes(q)))return;
+    if(g.querySelector('p'))g.innerHTML='';
+    const b=document.createElement('button');b.textContent=it[0];b.className='p';btn(b,it[0]);
+    b.onclick=()=>{const f=$('fd');f.innerHTML=big(it[0])+`<b style="font-size:17px">${it[0]}</b><div class="m">${it[1]}</div>`;f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'})};
+    g.appendChild(b)});
+};
+})();
+</script>
+<style>#p,#fd{scroll-margin-top:72px}</style>
 </body>
 </html>
