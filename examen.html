@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Évaluation en ligne par compétences</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:700px;margin:auto;padding:14px}h1{font-size:1.3rem;border-bottom:4px solid #0b7a9e}input,textarea,button{font:inherit;padding:9px;margin:4px 0;box-sizing:border-box}textarea,.w{width:100%}.c{border:1px solid #8886;border-radius:8px;padding:10px;margin:10px 0;overflow-x:auto}.q{white-space:pre-wrap}#t{position:sticky;top:0;background:#0b7a9e;color:#fff;padding:6px;text-align:center;font-weight:700}#t:empty{display:none}label{display:block}</style></head><body>
+<h1>Évaluation par compétences</h1><div id="t"></div><div id="v"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const CONFIG=window.CONFIG;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),show=h=>$('v').innerHTML=h;
+const fail=e=>alert('Erreur : '+(e.message||e));
+let db,auth,timer;
+
+function accueil(){show(`<div class="c"><h2>Étudiant</h2><input class="w" id="code" placeholder="Code de l’épreuve"><input class="w" id="nom" placeholder="Nom et prénom"><button id="go">Commencer</button></div>`);
+$('code').value=new URLSearchParams(location.search).get('code')||'';
+$('go').onclick=()=>composer($('code').value.trim().toUpperCase(),$('nom').value.trim()).catch(fail);
+}
+async function composer(code,nom){
+ if(!code||!nom)return alert('Saisissez le code et votre nom.');
+ if(!auth.currentUser||!auth.currentUser.isAnonymous)await auth.signInAnonymously();
+ const ex=db.collection('exams').doc(code),e=(await ex.get()).data();if(!e)return alert('Code inconnu.');
+ const ref=ex.collection('copies').doc(auth.currentUser.uid);let s=await ref.get(),off=0;
+ if(!s.exists){const avant=Date.now();await ref.set({nom,debut:firebase.firestore.FieldValue.serverTimestamp(),rep:{},rendu:false});s=await ref.get({source:'server'});off=s.data().debut.toMillis()-avant;try{localStorage.setItem('off'+code,off)}catch(x){}}
+ else try{off=+localStorage.getItem('off'+code)||0}catch(x){}
+ const c=s.data(),rep=c.rep||{},fin=c.debut.toMillis()+e.duree*60000;
+ const merci=()=>{clearInterval(timer);$('t').textContent='';show('<p>Votre copie est terminée. Le formateur vous communiquera les résultats.</p>')};
+ if(c.rendu||Date.now()+off>=fin)return merci();
+ show(`<h2>${esc(e.titre)}</h2><p>${esc(c.nom)}</p>`+e.q.map((q,i)=>`<div class="c"><div class="q"><b>${i+1}.</b> ${esc(q.t)}</div>${q.o.length?q.o.map((o,j)=>`<label><input type="radio" name="q${i}" data-i="${i}" value="${j}" ${rep[i]===String(j)?'checked':''}> ${esc(o)}</label>`).join(''):`<textarea rows="4" data-i="${i}">${esc(rep[i]||'')}</textarea>`}</div>`).join('')+'<button id="fin">Rendre ma copie</button>');
+ document.querySelectorAll('[data-i]').forEach(x=>x.oninput=()=>{rep[x.dataset.i]=x.value;ref.update({rep}).catch(fail)});
+ let envoi=false;const rendre=()=>{if(envoi)return;envoi=true;ref.update({rep,rendu:true}).then(merci).catch(x=>{envoi=false;clearInterval(timer);fail(x)})};
+ $('fin').onclick=()=>{if(confirm('Rendre définitivement ?'))rendre()};
+ const tic=()=>{const r=Math.max(0,Math.round((fin-Date.now()-off)/1000));$('t').textContent=`Temps restant : ${Math.floor(r/60)} min ${r%60} s`;if(!r)rendre()};
+ clearInterval(timer);timer=setInterval(tic,1000);tic()}
+try{firebase.initializeApp(CONFIG);db=firebase.firestore();auth=firebase.auth();accueil()}catch(x){show('<p>Configuration Firebase à compléter.</p>')}
+</script></body></html>
