@@ -13,6 +13,7 @@ let db,auth,timer;
 
 function accueil(){show(`<div class="c"><h2>Étudiant</h2><input class="w" id="code" placeholder="Code de l’épreuve"><input class="w" id="nom" placeholder="Nom et prénom"><button id="go">Commencer</button></div>`);
 $('code').value=new URLSearchParams(location.search).get('code')||'';
+$('nom').value=new URLSearchParams(location.search).get('nom')||'';
 $('go').onclick=()=>composer($('code').value.trim().toUpperCase(),$('nom').value.trim()).catch(fail);
 }
 async function composer(code,nom){
